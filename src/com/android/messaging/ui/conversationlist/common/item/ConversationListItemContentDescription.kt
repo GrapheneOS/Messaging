@@ -12,6 +12,7 @@ import com.android.messaging.util.Dates
 @Composable
 internal fun conversationListItemContentDescription(
     item: ConversationListItemUiModel,
+    isArchivedBadgeVisible: Boolean = false,
 ): String {
     val message = conversationListItemContentDescriptionMessage(item)
     val time = remember(item.timestampMillis) {
@@ -29,8 +30,10 @@ internal fun conversationListItemContentDescription(
         spec.time,
         spec.conversationName,
     )
-    val badgeDescriptions = conversationListItemBadgeContentDescriptionResIds(item)
-        .map { resId -> stringResource(resId) }
+    val badgeDescriptions = conversationListItemBadgeContentDescriptionResIds(
+        item = item,
+        isArchivedBadgeVisible = isArchivedBadgeVisible,
+    ).map { resId -> stringResource(resId) }
 
     val messageDescription = when {
         spec.appendFailedDraftDescription -> {
@@ -91,6 +94,7 @@ private fun conversationListItemContentDescriptionMessage(
 
 internal fun conversationListItemBadgeContentDescriptionResIds(
     item: ConversationListItemUiModel,
+    isArchivedBadgeVisible: Boolean = false,
 ): List<Int> {
     return buildList {
         if (item.isUnread) {
@@ -113,6 +117,10 @@ internal fun conversationListItemBadgeContentDescriptionResIds(
 
         if (item.isPinned) {
             add(R.string.conversation_list_status_pinned)
+        }
+
+        if (isArchivedBadgeVisible) {
+            add(R.string.conversation_list_status_archived)
         }
     }
 }
