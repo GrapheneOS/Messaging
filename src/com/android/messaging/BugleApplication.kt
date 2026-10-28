@@ -29,6 +29,7 @@ import android.util.Log
 import androidx.appcompat.mms.CarrierConfigValuesLoader
 import androidx.appcompat.mms.MmsManager
 import com.android.messaging.di.receiver.IncomingSmsEntryPoint
+import com.android.messaging.domain.conversationlist.usecase.IndexMessagesForSearch
 import com.android.messaging.domain.notification.usecase.DeleteUnlistedConversationChannels
 import com.android.messaging.domain.notification.usecase.MigrateConversationNotificationChannels
 import com.android.messaging.sms.BugleUserAgentInfoLoader
@@ -58,6 +59,9 @@ open class BugleApplication :
     @Inject
     internal lateinit var migrateConversationNotificationChannels:
         MigrateConversationNotificationChannels
+
+    @Inject
+    internal lateinit var indexMessagesForSearch: IndexMessagesForSearch
 
     private var systemUncaughtExceptionHandler: Thread.UncaughtExceptionHandler? = null
 
@@ -116,6 +120,7 @@ open class BugleApplication :
             MmsConfig.load()
             runBlocking {
                 deleteUnlistedConversationChannels().collect()
+                indexMessagesForSearch()
             }
         }
     }
