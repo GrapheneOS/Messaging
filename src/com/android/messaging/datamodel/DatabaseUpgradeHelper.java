@@ -63,6 +63,9 @@ public class DatabaseUpgradeHelper {
         if (currentVersion < 5) {
             currentVersion = upgradeToVersion5(db);
         }
+        if (currentVersion < 6) {
+            currentVersion = upgradeToVersion6(db);
+        }
         // Rebuild all the views
         final Context context = Factory.get().getApplicationContext();
         DatabaseHelper.dropAllViews(db);
@@ -161,6 +164,16 @@ public class DatabaseUpgradeHelper {
         LogUtil.i(TAG, "Upgraded database to version 5");
 
         return 5;
+    }
+
+    /**
+     * Version 6 adds the full-text index that search finds messages by their text with. Opening
+     * the database sets it up, outside the upgrade's transaction, so there is nothing to do here.
+     */
+    private int upgradeToVersion6(final SQLiteDatabase db) {
+        LogUtil.i(TAG, "Upgraded database to version 6");
+
+        return 6;
     }
 
     /**
