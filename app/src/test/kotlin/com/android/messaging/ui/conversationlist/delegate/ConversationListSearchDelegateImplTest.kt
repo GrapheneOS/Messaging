@@ -2,9 +2,11 @@ package com.android.messaging.ui.conversationlist.delegate
 
 import androidx.lifecycle.SavedStateHandle
 import com.android.messaging.data.conversation.model.ConversationId
+import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.data.conversationlist.matcher.ConversationSearchMatcherImpl
 import com.android.messaging.data.conversationlist.model.ConversationListItem
 import com.android.messaging.data.conversationlist.model.SearchableConversation
+import com.android.messaging.data.conversationlist.model.SearchableMessage
 import com.android.messaging.data.conversationlist.repository.ConversationListSearchRepository
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
 import com.android.messaging.ui.conversationlist.conversationItem
@@ -41,8 +43,10 @@ internal class ConversationListSearchDelegateImplTest {
             searchable(conversationId = BOB_ID, title = "Bob"),
         ),
     )
+    private val messages = MutableStateFlow<ImmutableList<SearchableMessage>>(persistentListOf())
     private val repository = mockk<ConversationListSearchRepository> {
         every { observeSearchableConversations() } returns conversations
+        every { observeMessages(any()) } returns messages
     }
     private val itemUiMapper = mockk<ConversationListItemUiMapper> {
         every { map(any(), any(), any()) } answers {
@@ -57,6 +61,7 @@ internal class ConversationListSearchDelegateImplTest {
     }
     private val savedStateHandle = SavedStateHandle()
     private val openedConversationId = MutableStateFlow<ConversationId?>(value = null)
+    private val openedMessageId = MutableStateFlow<MessageId?>(value = null)
 
     @Test
     fun observeState_searchClosed_isInactiveWithoutReadingConversations() {
@@ -147,6 +152,58 @@ internal class ConversationListSearchDelegateImplTest {
             runCurrent()
 
             assertEquals(ConversationListSearchContentUiState.Idle, states.last().content)
+            verify(exactly = 0) { repository.observeMessages(query = "") }
+        }
+    }
+
+    @Test
+    fun setQuery_findsMessagesForTheQueryBelowTheConversations() {
+        runTest {
+            val (delegate, states) = createOpenDelegate()
+            messages.value = persistentListOf(message(conversationId = BOB_ID, text = "Ann's car"))
+
+            delegate.setQuery(query = "ann")
+            advanceTimeBy(delayTimeMillis = DEBOUNCE_MILLIS)
+            runCurrent()
+
+            assertEquals(listOf(ANNA_ID), resultIds(states))
+            assertEquals(listOf(MESSAGE_ID), resultMessageIds(states))
+            verify(exactly = 1) { repository.observeMessages(query = "ann") }
+        }
+    }
+
+    @Test
+    fun setQuery_messagesFoundOverSeveralKeystrokes_reuseTheMappedConversations() {
+        runTest {
+            val (delegate, states) = createOpenDelegate()
+            messages.value = persistentListOf(message(conversationId = BOB_ID, text = "Ann's car"))
+
+            listOf("c", "ca", "car").forEach { query ->
+                delegate.setQuery(query = query)
+                advanceTimeBy(delayTimeMillis = DEBOUNCE_MILLIS)
+                runCurrent()
+            }
+
+            assertEquals(listOf(MESSAGE_ID), resultMessageIds(states))
+            verify(exactly = 2) { itemUiMapper.map(any(), any(), any()) }
+        }
+    }
+
+    @Test
+    fun messagesChange_whileSearching_updatesResults() {
+        runTest {
+            val (delegate, states) = createOpenDelegate()
+            delegate.setQuery(query = "car")
+            advanceTimeBy(delayTimeMillis = DEBOUNCE_MILLIS)
+            runCurrent()
+
+            assertEquals(ConversationListSearchContentUiState.NoResults, states.last().content)
+
+            messages.value = persistentListOf(message(conversationId = BOB_ID, text = "New car"))
+            runCurrent()
+
+            assertEquals(emptyList<ConversationId>(), resultIds(states))
+            assertEquals(listOf(MESSAGE_ID), resultMessageIds(states))
         }
     }
 
@@ -280,6 +337,24 @@ internal class ConversationListSearchDelegateImplTest {
     }
 
     @Test
+    fun openedMessageChanges_highlightsThatMessageResult() {
+        runTest {
+            messages.value = persistentListOf(message(conversationId = BOB_ID, text = "Ann's car"))
+            openedConversationId.value = BOB_ID
+            val (delegate, states) = createOpenDelegate()
+            delegate.setQuery(query = "car")
+            advanceTimeBy(delayTimeMillis = DEBOUNCE_MILLIS)
+            runCurrent()
+            assertEquals(listOf(false), openedMessageFlags(states))
+
+            openedMessageId.value = MESSAGE_ID
+            runCurrent()
+
+            assertEquals(listOf(true), openedMessageFlags(states))
+        }
+    }
+
+    @Test
     fun restoredSearch_isActiveAtOnceAndSearchesTheQueryItIsGiven() {
         runTest {
             savedStateHandle[SEARCH_ACTIVE_KEY] = true
@@ -323,7 +398,10 @@ internal class ConversationListSearchDelegateImplTest {
 
         backgroundScope.launch {
             delegate
-                .observeState(openedConversationId = openedConversationId)
+                .observeState(
+                    openedConversationId = openedConversationId,
+                    openedMessageId = openedMessageId,
+                )
                 .collect(states::add)
         }
 
@@ -340,6 +418,32 @@ internal class ConversationListSearchDelegateImplTest {
         val content = states.last().content as ConversationListSearchContentUiState.Results
 
         return content.conversations.map { conversation -> conversation.item.isOpened }
+    }
+
+    private fun openedMessageFlags(states: List<ConversationListSearchUiState>): List<Boolean> {
+        val content = states.last().content as ConversationListSearchContentUiState.Results
+
+        return content.messages.map { message -> message.item.isOpened }
+    }
+
+    private fun resultMessageIds(states: List<ConversationListSearchUiState>): List<MessageId> {
+        val content = states.last().content as ConversationListSearchContentUiState.Results
+
+        return content.messages.map { message -> message.messageId }
+    }
+
+    private fun message(
+        conversationId: ConversationId,
+        text: String,
+    ): SearchableMessage {
+        return SearchableMessage(
+            messageId = MESSAGE_ID,
+            conversationId = conversationId,
+            text = text,
+            receivedTimestamp = 0L,
+            isIncoming = true,
+            senderName = null,
+        )
     }
 
     private fun searchable(
@@ -359,5 +463,6 @@ internal class ConversationListSearchDelegateImplTest {
         private val ANNA_ID = ConversationId("1")
         private val BOB_ID = ConversationId("2")
         private val BEA_ID = ConversationId("3")
+        private val MESSAGE_ID = MessageId("10")
     }
 }

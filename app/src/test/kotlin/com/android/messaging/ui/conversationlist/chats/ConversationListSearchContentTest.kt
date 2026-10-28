@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,6 +22,7 @@ import com.android.common.test.helpers.targetContext
 import com.android.messaging.FactoryTestAccess
 import com.android.messaging.R
 import com.android.messaging.data.conversation.model.ConversationId
+import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.testutil.installTestFactory
 import com.android.messaging.ui.conversationlist.chats.model.ConversationListAction as Action
 import com.android.messaging.ui.conversationlist.common.support.CONVERSATION_LIST_SEARCH_RESULTS_TEST_TAG
@@ -28,6 +30,7 @@ import com.android.messaging.ui.conversationlist.common.support.conversationList
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchConversationUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListSearchMessageUiModel
 import com.android.messaging.ui.core.AppTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -151,6 +154,62 @@ internal class ConversationListSearchContentTest {
     }
 
     @Test
+    fun messageResults_showUnderTheirHeadingInTheirConversationsRows() {
+        setContent(
+            content = ConversationListSearchContentUiState.Results(
+                conversations = persistentListOf(),
+                messages = persistentListOf(groupMessage()),
+            ),
+        )
+
+        composeTestRule
+            .onNodeWithText(string(R.string.conversation_list_search_messages_header))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(string(R.string.conversation_list_search_conversations_header))
+            .assertDoesNotExist()
+        composeTestRule
+            .onNode(hasContentDescription(value = MESSAGE_TEXT, substring = true))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun messageResult_clicked_opensItsConversationAtTheMessage() {
+        setContent(
+            content = ConversationListSearchContentUiState.Results(
+                conversations = persistentListOf(),
+                messages = persistentListOf(groupMessage()),
+            ),
+        )
+
+        composeTestRule.onNodeWithTag(conversationListItemTestTag(CONVERSATION_ID)).performClick()
+
+        assertEquals(
+            listOf(
+                Action.SearchMessageClicked(
+                    conversationId = CONVERSATION_ID,
+                    messageId = MESSAGE_ID,
+                ),
+            ),
+            emittedActions,
+        )
+    }
+
+    @Test
+    fun messageResult_archived_isDescribedAsArchivedWithoutALongPress() {
+        setContent(
+            content = ConversationListSearchContentUiState.Results(
+                conversations = persistentListOf(),
+                messages = persistentListOf(groupMessage(isArchived = true)),
+            ),
+        )
+
+        rowClickTarget(CONVERSATION_ID)
+            .assert(isDescribedAs(string(R.string.conversation_list_status_archived)))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnLongClick))
+    }
+
+    @Test
     fun noResults_saysSo() {
         setContent(content = ConversationListSearchContentUiState.NoResults)
 
@@ -199,6 +258,21 @@ internal class ConversationListSearchContentTest {
         )
     }
 
+    private fun groupMessage(isArchived: Boolean = false): ConversationListSearchMessageUiModel {
+        return ConversationListSearchMessageUiModel(
+            messageId = MESSAGE_ID,
+            item = previewConversationListItem(
+                conversationId = CONVERSATION_ID,
+                title = TITLE,
+                snippetText = MESSAGE_TEXT,
+                senderName = SENDER_NAME,
+                isGroup = true,
+            ),
+            snippetMatchRanges = persistentListOf(0..4),
+            isArchived = isArchived,
+        )
+    }
+
     private fun rowClickTarget(conversationId: ConversationId): SemanticsNodeInteraction {
         return composeTestRule.onNode(
             hasParent(hasTestTag(conversationListItemTestTag(conversationId))) and hasClickAction(),
@@ -219,7 +293,10 @@ internal class ConversationListSearchContentTest {
 
     private companion object {
         private const val TITLE = "Anna"
+        private const val SENDER_NAME = "Bob"
+        private const val MESSAGE_TEXT = "Lunch at noon"
         private val CONVERSATION_ID = ConversationId("1")
         private val OTHER_CONVERSATION_ID = ConversationId("2")
+        private val MESSAGE_ID = MessageId("10")
     }
 }
