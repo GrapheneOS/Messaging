@@ -161,6 +161,7 @@ internal class ConversationListNewestConversationVisibilityTest {
         viewModel = createViewModel()
         val navigation = ConversationListNavigationCallbacks(
             onNavigateToConversation = {},
+            onNavigateToMessage = { _, _ -> },
             onNavigateToNewChat = {},
             onNavigateToConversationSettings = {},
             onCloseConversation = {},
@@ -236,7 +237,7 @@ internal class ConversationListNewestConversationVisibilityTest {
 
         val searchDelegate = mockk<ConversationListSearchDelegate>(relaxed = true)
         every { searchDelegate.isActive } returns isSearchActive
-        every { searchDelegate.observeState(any()) } returns searchState
+        every { searchDelegate.observeState(any(), any()) } returns searchState
         every { searchDelegate.open() } answers {
             isSearchActive.value = true
             searchState.value = ConversationListSearchUiState(isActive = true)

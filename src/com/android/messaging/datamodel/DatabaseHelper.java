@@ -412,6 +412,56 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             "CREATE INDEX index_" + PARTS_TABLE + "_message_id ON " + PARTS_TABLE + "("
                     + PartColumns.MESSAGE_ID + ")";
 
+    public static final String PARTS_TEXT_INDEX_TABLE = "parts_fts";
+
+    public static final String PARTS_TEXT_INDEX_QUEUE_TABLE = "parts_fts_queue";
+
+    public static final String PARTS_TEXT_INDEX_QUEUE_PART_ID = "part_id";
+
+    private static final String CREATE_PARTS_TEXT_INDEX_TABLE_SQL =
+            "CREATE VIRTUAL TABLE " + PARTS_TEXT_INDEX_TABLE + " USING fts4("
+                    + PartColumns.TEXT + ", tokenize=simple)";
+
+    private static final String CREATE_PARTS_TEXT_INDEX_QUEUE_TABLE_SQL =
+            "CREATE TABLE " + PARTS_TEXT_INDEX_QUEUE_TABLE + " ("
+                    + PARTS_TEXT_INDEX_QUEUE_PART_ID + " INTEGER PRIMARY KEY)";
+
+    private static final String QUEUE_EVERY_PART_FOR_THE_TEXT_INDEX_SQL =
+            "INSERT INTO " + PARTS_TEXT_INDEX_QUEUE_TABLE
+                    + " SELECT " + PartColumns._ID + " FROM " + PARTS_TABLE
+                    + " WHERE " + PartColumns.TEXT + " IS NOT NULL";
+
+    public static final String PARTS_TEXT_INDEX_INSERT_TRIGGER =
+            PARTS_TEXT_INDEX_QUEUE_TABLE + "_after_insert";
+
+    private static final String PARTS_TEXT_INDEX_UPDATE_TRIGGER =
+            PARTS_TEXT_INDEX_QUEUE_TABLE + "_after_update";
+
+    private static final String PARTS_TEXT_INDEX_DELETE_TRIGGER =
+            PARTS_TEXT_INDEX_TABLE + "_after_delete";
+
+    private static final String QUEUE_NEW_PART_FOR_THE_TEXT_INDEX_SQL =
+            "INSERT OR IGNORE INTO " + PARTS_TEXT_INDEX_QUEUE_TABLE + " VALUES (NEW."
+                    + PartColumns._ID + ");";
+
+    private static final String REMOVE_OLD_PART_FROM_THE_TEXT_INDEX_SQL =
+            "DELETE FROM " + PARTS_TEXT_INDEX_TABLE + " WHERE docid = OLD." + PartColumns._ID
+                    + ";";
+
+    private static final String[] CREATE_PARTS_TEXT_INDEX_TRIGGER_SQLS = new String[] {
+            "CREATE TRIGGER " + PARTS_TEXT_INDEX_DELETE_TRIGGER + " AFTER DELETE ON "
+                    + PARTS_TABLE + " BEGIN " + REMOVE_OLD_PART_FROM_THE_TEXT_INDEX_SQL
+                    + " DELETE FROM " + PARTS_TEXT_INDEX_QUEUE_TABLE + " WHERE "
+                    + PARTS_TEXT_INDEX_QUEUE_PART_ID + " = OLD." + PartColumns._ID + "; END",
+            "CREATE TRIGGER " + PARTS_TEXT_INDEX_UPDATE_TRIGGER + " AFTER UPDATE OF "
+                    + PartColumns.TEXT + " ON " + PARTS_TABLE + " BEGIN "
+                    + REMOVE_OLD_PART_FROM_THE_TEXT_INDEX_SQL + " "
+                    + QUEUE_NEW_PART_FOR_THE_TEXT_INDEX_SQL + " END",
+            "CREATE TRIGGER " + PARTS_TEXT_INDEX_INSERT_TRIGGER + " AFTER INSERT ON "
+                    + PARTS_TABLE + " WHEN NEW." + PartColumns.TEXT + " IS NOT NULL BEGIN "
+                    + QUEUE_NEW_PART_FOR_THE_TEXT_INDEX_SQL + " END",
+    };
+
     // Participants table schema
     public static class ParticipantColumns implements BaseColumns {
         /* The subscription id for the sim associated with this self participant.
@@ -871,6 +921,60 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
+     * Runs in a transaction of its own, not the upgrade's: a full disk rolls back the whole
+     * transaction it hits.
+     */
+    public static void ensurePartsTextIndex(final SQLiteDatabase db) {
+        try {
+            if (hasPartsTextIndex(db)) {
+                return;
+            }
+
+            db.beginTransaction();
+            try {
+                dropPartsTextIndex(db);
+                db.execSQL(CREATE_PARTS_TEXT_INDEX_TABLE_SQL);
+                db.execSQL(CREATE_PARTS_TEXT_INDEX_QUEUE_TABLE_SQL);
+                db.execSQL(QUEUE_EVERY_PART_FOR_THE_TEXT_INDEX_SQL);
+                for (final String sql : CREATE_PARTS_TEXT_INDEX_TRIGGER_SQLS) {
+                    db.execSQL(sql);
+                }
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+        } catch (final SQLException ex) {
+            LogUtil.e(LogUtil.BUGLE_DATABASE_TAG, "Couldn't set up the parts text index", ex);
+        }
+    }
+
+    public static boolean hasPartsTextIndex(final SQLiteDatabase db) {
+        try (Cursor cursor = db.rawQuery(
+                "SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = ?",
+                new String[] {PARTS_TEXT_INDEX_INSERT_TRIGGER})) {
+            return cursor.moveToFirst();
+        }
+    }
+
+    private static void dropPartsTextIndex(final SQLiteDatabase db) {
+        final List<String> triggers = new ArrayList<>();
+        try (Cursor cursor = db.rawQuery(
+                "SELECT name FROM sqlite_master WHERE type = 'trigger'", null)) {
+            while (cursor.moveToNext()) {
+                final String trigger = cursor.getString(0);
+                if (trigger.startsWith(PARTS_TEXT_INDEX_TABLE)) {
+                    triggers.add(trigger);
+                }
+            }
+        }
+        for (final String trigger : triggers) {
+            db.execSQL("DROP TRIGGER IF EXISTS " + trigger);
+        }
+        db.execSQL("DROP TABLE IF EXISTS " + PARTS_TEXT_INDEX_QUEUE_TABLE);
+        db.execSQL("DROP TABLE IF EXISTS " + PARTS_TEXT_INDEX_TABLE);
+    }
+
+    /**
      * conversations._id names each conversation's notification channel, shortcut, widget and
      * per-conversation prefs, and all of those outlive the database: a restore brings them back
      * without it, and the OS restores notification channels on its own. A table counting from 1
@@ -909,6 +1013,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onOpen(SQLiteDatabase db) {
         unpinArchivedConversations(db);
+        ensurePartsTextIndex(db);
     }
 
     @VisibleForTesting
