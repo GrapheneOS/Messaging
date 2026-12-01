@@ -176,7 +176,7 @@ private fun LazyListScope.swipeSettingsItems(
     }
 }
 
-private val ConversationSwipeOption.labelRes: Int
+internal val ConversationSwipeOption.labelRes: Int
     get() = when (this) {
         ConversationSwipeOption.ToggleRead -> R.string.swipe_action_toggle_read
         ConversationSwipeOption.Archive -> R.string.action_archive
