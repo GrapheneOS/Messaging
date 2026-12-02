@@ -1,528 +1,131 @@
 # Screen And Layout
----
 
-## Display the application on devices with small screens
+## Screen rotation while editing an MMS
 
-### Steps
+### Preconditions
 
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the application on devices with small screens.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the application on devices with large screens
+- The device supports screen rotation.
+- A conversation is open and MMS sending is available.
 
 ### Steps
 
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the application on devices with large screens.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter text and attach a photo.
+2. Rotate the device to landscape orientation.
+3. Add more text.
+4. Return to portrait orientation.
+5. Send the MMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The recipient, text, and photo are preserved through screen rotations.
+- The recipient receives an MMS containing the final text and photo.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the application on tablets
+## Resizing the window with drafts in different conversations
+
+### Preconditions
+
+- The device supports split screen or window resizing.
 
 ### Steps
 
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the application on tablets.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Save different drafts in several conversations.
+2. Resize the Messaging window.
+3. Open the conversations in turn.
+4. Restore the original window size.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each draft remains in its own conversation.
+- The message field and send button are available.
+- Messages are not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the application on foldable devices when available
+## Switching conversations in two-pane mode
+
+### Preconditions
+
+- A two-pane layout is available on a wide screen.
+- Several conversations with different messages exist.
 
 ### Steps
 
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the application on foldable devices when available.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select a conversation in the left pane and enter a draft in the right pane.
+2. Select another conversation.
+3. Return to the conversation containing the draft.
+4. Resize the window to single-pane mode and open the conversation again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The right pane corresponds to the selected conversation.
+- The draft does not appear in other conversations.
+- The draft is preserved after switching to single-pane mode.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the application in portrait orientation
+## Screen rotation in conversation settings
+
+### Preconditions
+
+- One conversation has notifications enabled, and another has them disabled.
+- The device supports screen rotation.
 
 ### Steps
 
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the application in portrait orientation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the settings of the first conversation.
+2. Rotate the device.
+3. Return to the list and open the settings of the other conversation.
+4. Rotate the device back.
+5. Check the settings of the first conversation.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each screen displays the settings of the selected conversation.
+- Rotation does not change the notification settings.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the application in landscape orientation
+## Resizing the window while viewing a photo
+
+### Preconditions
+
+- The device supports window resizing.
+- A conversation contains several photos, and other conversations exist.
 
 ### Steps
 
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the application in landscape orientation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the photo.
+2. Resize the window.
+3. Close the viewer.
+4. Open another conversation.
+5. Return to the original conversation and open a different photo.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Closing the viewer returns to the original conversation.
+- The selected photo does not appear in other conversations.
+- The intended image is displayed when reopening the viewer.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Rotate the device while the conversation list is open
+## Screen rotation while viewing a captured photo
+
+### Preconditions
+
+- The Camera permission has been granted.
+- The draft already contains a photo.
 
 ### Steps
 
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while the conversation list is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the built-in camera and take a new photo.
+2. Rotate the device on the captured photo preview screen.
+3. Check the captured photo.
+4. Remove only the new photo and close the camera.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while a conversation is open
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while a conversation is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while the recipient selection screen is open
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while the recipient selection screen is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while the keyboard is open
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while the keyboard is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while a draft exists
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while a draft exists.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while selecting an attachment
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while selecting an attachment.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while the camera is open
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while the camera is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while Media Viewer is open
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while Media Viewer is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device during video playback
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device during video playback.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while a dialog is open
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while a dialog is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while message selection mode is active
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while message selection mode is active.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while conversation selection mode is active
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while conversation selection mode is active.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Rotate the device while settings are open
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Rotate the device while settings are open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the two-pane layout
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the two-pane layout.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select a conversation in the two-pane layout
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Select a conversation in the two-pane layout.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the two-pane layout without a selected conversation
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Display the two-pane layout without a selected conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Switch between single-pane and two-pane layouts
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Switch between single-pane and two-pane layouts.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve the selected conversation when resizing the application window
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Preserve the selected conversation when resizing the application window.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve drafts when resizing the application window
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Preserve drafts when resizing the application window.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve selected items when resizing the application window
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Preserve selected items when resizing the application window.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use the application in Split Screen mode, if supported by the system
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Use the application in Split Screen mode, if supported by the system.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Check that the feature is available in this build before running the test.
----
-
-## Resize the application window in Split Screen mode
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Resize the application window in Split Screen mode.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Return from Split Screen mode to full-screen mode
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Return from Split Screen mode to full-screen mode.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that application elements are not obscured by the system status bar
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Verify that application elements are not obscured by the system status bar.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that application elements are not obscured by the system navigation bar
-
-### Steps
-
-1. Open Messaging on the supported configuration named in the title. Set up the test conditions described above.
-2. Verify that application elements are not obscured by the system navigation bar.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The captured photo remains displayed during rotation, and photo mode is preserved.
+- After removing the new photo, the previous photo remains in the draft.
+- The message is not sent automatically.

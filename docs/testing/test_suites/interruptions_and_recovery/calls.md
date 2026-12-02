@@ -1,205 +1,83 @@
 # Calls
----
 
-## Receive an incoming call while composing a message
+## Receiving SMS during a call with a saved MMS draft
 
-### Steps
+### Preconditions
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an incoming call while composing a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive an incoming call while sending an SMS
+- The carrier supports receiving SMS during a call.
+- The conversation contains a saved draft with text and a photo.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an incoming call while sending an SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Answer an incoming call from another contact.
+2. During the call, receive an SMS in the conversation containing the draft.
+3. End the call and open that conversation.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The received SMS appears in the history.
+- The draft containing text and a photo is preserved.
+- The MMS is not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive an incoming call while sending an MMS
+## Incoming call while editing an SMS
+
+### Preconditions
+
+- A conversation is open.
+- The device can receive calls.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an incoming call while sending an MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter message text.
+2. Answer an incoming call.
+3. End the call and return to Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The entered text is preserved.
+- The message is not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive an incoming call while downloading an MMS
+## Preserving an audio attachment after a phone call
+
+### Preconditions
+
+- A conversation containing a photo in the draft is open.
+- The Microphone permission has been granted.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an incoming call while downloading an MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Record audio, stop recording, and check playback.
+2. Answer and end a phone call.
+3. Return to the draft and play the audio.
+4. Send the MMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The photo and audio are preserved after the call.
+- The recipient receives both attachments; the message is not sent to other contacts.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive an incoming call while recording audio
+## Incoming call during manual MMS download
+
+### Preconditions
+
+- Receiving MMS and phone calls are available.
+- An undownloaded MMS with a photo is available.
+- A second phone is available for calling. Choose an MMS that does not download instantly.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an incoming call while recording audio.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Tap `Download` and immediately call the test device from the other phone.
+2. Answer the call before the MMS finishes downloading.
+3. End the call and check the message.
+4. If an error occurs, tap `Download` again. Open the photo.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive an incoming call during audio playback
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an incoming call during audio playback.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive an incoming call during video playback
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an incoming call during video playback.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Initiate an outgoing call while a draft exists
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Initiate an outgoing call while a draft exists.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive an SMS during a phone call
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an SMS during a phone call.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive an MMS during a phone call
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Receive an MMS during a phone call.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Return to Messaging after ending a phone call
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Return to Messaging after ending a phone call.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Return to Messaging after declining an incoming call
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Return to Messaging after declining an incoming call.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- After downloading, the photo opens in the original message.
+- No duplicate MMS messages appear.

@@ -1,154 +1,105 @@
 # Copy
----
 
-## Copy message text
+## Copying text from SMS and MMS
 
-### Steps
+### Preconditions
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy message text.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Copy a long message
+- The conversation contains a multiline SMS with emoji, an MMS with a subject, multiline text with emoji and a photo, and an MMS without text.
+- A text editor is available for pasting text.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy a long message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the SMS, tap `Copy text` and paste the text into the editor.
+2. Repeat for the MMS with text.
+3. Select the MMS without text and check the available actions.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The entire SMS is copied, including line breaks and emoji.
+- Only the MMS text is copied, including line breaks and emoji, without the subject or photo.
+- `Copy text` is unavailable for the MMS without text.
+- The messages remain unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Copy a message containing emojis
+## Copying part of a message's text
+
+### Preconditions
+
+- The conversation contains an SMS with several words.
+- A text editor is available.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy a message containing emojis.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press a word in the middle of the message to select it.
+2. Adjust the selection boundaries if necessary.
+3. Tap `Copy` in the text selection menu.
+4. Paste the copied text into the editor.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Only the selected word is pasted, without neighboring words.
+- The original message text is unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Copy a message containing line breaks
+## Switching from text selection to message selection
+
+### Preconditions
+
+- The conversation contains an SMS with several words.
+- A text editor is available.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy a message containing line breaks.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press to select part of the text.
+2. Tap `Select message`.
+3. Check the selected message and action bar.
+4. Tap `Copy text` and paste the text into the editor.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The individual word selection disappears and the entire message is selected.
+- The full text is copied, not just the previously selected fragment.
+- Selection is cleared after copying.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Copy a message containing special characters
+## Clearing text selection when selecting another message
+
+### Preconditions
+
+- The conversation contains several SMS messages with distinguishable text.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy a message containing special characters.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select part of the text in one SMS.
+2. Select part of the text in another SMS.
+3. Tap `Copy` and paste the result into the text editor.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Selecting text in another message clears the previous selection.
+- Only the last selected fragment is copied.
+- The original messages remain unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Copy a message containing a hyperlink
+## Closing text selection using Back
+
+### Preconditions
+
+- The conversation contains an SMS with several words.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy a message containing a hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select part of the message text.
+2. Press Back.
+3. Check the screen.
+4. Press Back again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Copy text from an MMS containing an attachment
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy text from an MMS containing an attachment.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select and copy part of a message, if supported
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select and copy part of a message, if supported.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Check that the feature is available in this build before running the test.
----
-
-## Verify the copied message content in the clipboard
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Verify the copied message content in the clipboard.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The first press clears selection and leaves the conversation open.
+- The second returns to the conversation list.
+- The message is preserved.

@@ -1,239 +1,117 @@
 # Link Handling Link Detection
----
 
-## Detect an HTTP hyperlink
+## Copying a link with query parameters
 
-### Steps
+### Preconditions
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect an HTTP hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+- The conversation contains an SMS with a recognized link.
 
-### Expected Result
+### Test Data
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Detect an HTTPS hyperlink
+- `https://example.com/?a=1&b=2`.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect an HTTPS hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press the link and select `Copy link`.
+2. Paste the copied link into a text editor without sending a message.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The full link address is copied, including all parameters.
+- The browser does not open.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Detect a hyperlink without an explicitly specified protocol
+## Copying one of several links in a message
+
+### Preconditions
+
+- The conversation contains an SMS with two different links.
+
+### Test Data
+
+- `https://example.com/a https://example.com/b`.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink without an explicitly specified protocol.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press the second link and select `Copy link`.
+2. Paste the link into a text editor.
+3. Repeat for the first link.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The selected link is copied in full each time.
+- The other link is not included.
+- The browser does not open.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Detect a hyperlink containing www
+## Copying an email address and phone number from an SMS
+
+### Preconditions
+
+- The conversation contains an SMS with a recognized email address and a valid test phone number.
+
+### Test Data
+
+- `qa@example.com` and a test phone number.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink containing www.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press the email address and select `Copy email address`.
+2. Paste the result into a text editor.
+3. Repeat for the phone number using `Copy phone number`.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The corresponding email address or phone number is copied without the surrounding text.
+- The email and phone apps do not open.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Detect a shortened hyperlink
+## Copying a recognized link without surrounding characters
+
+### Preconditions
+
+- The conversation contains an SMS with a link in parentheses.
+- The system recognizes the link.
+
+### Test Data
+
+- `See (https://example.test/qa) now`.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a shortened hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press to select part of the link.
+2. Adjust the selection if necessary.
+3. Select the action for copying the recognized link.
+4. Paste the text into the editor.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The full link address is copied without parentheses or adjacent words.
+- The browser does not open.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Detect multiple hyperlinks in one message
+## Copying identical links in one message
+
+### Preconditions
+
+- The conversation contains an SMS with two identical recognized links and text between them.
+
+### Test Data
+
+- `https://example.test/a then https://example.test/a`.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect multiple hyperlinks in one message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the first link and copy it.
+2. Clear the selection and repeat for the second link.
+3. Select both links and the text between them, then use the regular copy action.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Detect a hyperlink at the beginning of a message
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink at the beginning of a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Detect a hyperlink in the middle of a message
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink in the middle of a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Detect a hyperlink at the end of a message
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink at the end of a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Detect a hyperlink containing query parameters
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink containing query parameters.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Detect a hyperlink containing Unicode characters
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink containing Unicode characters.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Detect a hyperlink adjacent to punctuation
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Detect a hyperlink adjacent to punctuation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle a malformed hyperlink
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle a malformed hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display a long hyperlink
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Display a long hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- When selected individually, only one link is copied.
+- When the entire fragment is selected, the regular copy action preserves both links and the text between them.
+- The link does not open.

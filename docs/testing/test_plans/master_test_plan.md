@@ -177,7 +177,6 @@ Reference: [Regression Checklist](../test_checklists/regression_checklist.md)
 
 Validate the release candidate against critical functional, integration, compatibility, and stability requirements.
 
-Reference: [Release Checklist](../test_checklists/release_checklist.md)
 
 ### 7.7. Non-functional Testing
 
@@ -241,7 +240,6 @@ Testing should cover applicable combinations of:
 - Language and locale.
 - Dataset size.
 
-Reference: [Test Configurations](../test_resources/test_configurations.md)
 
 ## 9. Test Data
 
@@ -265,7 +263,6 @@ Test data should include:
 
 Use synthetic or authorized test data. Personal messages and contact information must not be included in shared test artifacts.
 
-Reference: [Test Data](../test_resources/test_data.md)
 
 ## 10. Test Priorities
 
@@ -385,10 +382,6 @@ Emergency messaging must only be tested using approved, controlled test environm
 - [Test Suites](../test_suites/)
 - [Smoke Checklist](../test_checklists/smoke_checklist.md)
 - [Regression Checklist](../test_checklists/regression_checklist.md)
-- [Release Checklist](../test_checklists/release_checklist.md)
-- [Test Configurations](../test_resources/test_configurations.md)
-- [Test Data](../test_resources/test_data.md)
-- [Testing Guides](../guides/)
 
 Test documentation should remain practical, reusable, and aligned with implemented functionality.
 

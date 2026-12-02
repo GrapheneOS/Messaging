@@ -1,494 +1,267 @@
 # Android Share
----
 
-## Share text from an external application to Messaging
+## Sharing text from an MMS using Share
 
-### Steps
+### Preconditions
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share text from an external application to Messaging.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Share an image
+- An MMS with a subject, text and photos has been received.
+- An app that accepts text through `Share` is installed, such as a compatible text editor.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share an image.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the MMS and tap `Share`.
+2. Select the app and check the received content.
+3. Return to Messaging and open the original MMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Only the message text is shared to the other app, without the subject or photos.
+- The original MMS is preserved in full and selection is cleared.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Share multiple images
+## Sharing an attachment from an MMS without text
+
+### Preconditions
+
+- An MMS without text containing several different photos has been received.
+- An app that accepts photos through `Share` is installed.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share multiple images.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the entire MMS and tap `Share`.
+2. Select the app and check the shared photo.
+3. Return to Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- One photo is shared: the first available attachment.
+- The other photos are not shared; the original MMS still contains all photos.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Share a video
+## Sharing text to Messaging
+
+### Preconditions
+
+- An app that can share text and an available recipient exist.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share a video.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. In the source app, select multiline text and tap `Share > Messaging`.
+2. Select a recipient.
+3. Check the text before sending.
+4. Send the message and check it on the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Nothing is delivered before sending is confirmed.
+- The recipient receives the original text, including the line break.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Share an audio file
+## Sharing text with a subject
+
+### Preconditions
+
+- An app that supports sharing text and a subject together is installed.
+- MMS sending is available.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share an audio file.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Share text with a subject using `Share > Messaging`.
+2. Select a recipient.
+3. Check the text and subject in the composer.
+4. Send the MMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The shared subject and text appear in the composer and the received MMS.
+- The message is not delivered before sending.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Share a contact
+## Sharing photos together with an unsupported file
+
+### Preconditions
+
+- Several photos and a PDF are available in Files.
+- MMS sending is available.
+- The system Share menu allows Messaging to be selected for this set of files.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share a contact.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the photos and PDF in Files.
+2. Tap `Share > Messaging`.
+3. Check the warning and select a recipient.
+4. Check the draft and send the MMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The supported photos are added; the PDF is not added as an attachment.
+- The recipient receives the photos without the PDF.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Share a hyperlink
+## Sharing several text files
+
+### Preconditions
+
+- Several text files with distinguishable content are available in Files.
+- Messaging is available in the Share menu.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share a hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the text files and share them using `Share > Messaging`.
+2. Select a recipient and check the text.
+3. Close the draft without sending.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The contents of the files are added to the input field, separated by line breaks.
+- Nothing is sent without confirmation.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Share text and an attachment
+## Sharing text from a file
+
+### Preconditions
+
+- A text file with several lines is available in Files.
+- Messaging is available in the Share menu.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share text and an attachment.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the file and tap `Share > Messaging`.
+2. Select a recipient.
+3. Check the text and send the message.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The composer displays the file contents, including line breaks.
+- The recipient receives the original text.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Share multiple attachments of different types
+## Sharing an unsupported file
+
+### Preconditions
+
+- A PDF is available in Files.
+- Messaging is available in the Share menu for this file.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share multiple attachments of different types.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Share the PDF to Messaging.
+2. Check the app's response.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The warning `Couldn't share content` is displayed.
+- No outgoing message is created.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the recipient selection screen
+## Canceling Share after selecting a recipient
+
+### Preconditions
+
+- SMS and MMS recipients are available.
+- An app that can share text or a photo is available.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Display the recipient selection screen.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Share text to Messaging.
+2. Select a recipient.
+3. Go back and close the screen before sending.
+4. Check the conversation and the recipient's device.
+5. Repeat with a photo.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Neither the text nor the photo is sent when canceled.
+- The source app remains accessible.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display recent conversations
+## Opening Messaging through Share when it is not the default SMS app
+
+### Preconditions
+
+- Messaging was previously set up, but another app is set as the default SMS app.
+- An app that can share text is available.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Display recent conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select text in another app and tap `Share > Messaging`.
+2. Decline the request to set Messaging as the default SMS app.
+3. Return to the source app.
+4. Check the selected SMS app in `Settings > Apps > Default apps > SMS app`.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The default SMS app remains unchanged.
+- The shared text is not sent as an SMS.
+- The source app remains accessible.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the recipient selection screen when no conversations exist
+## Editing text and removing the subject on the Review screen
+
+### Preconditions
+
+- An app that supports sharing text with a subject and several available recipients exist.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Display the recipient selection screen when no conversations exist.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Share text with a subject to Messaging.
+2. Select several recipients and open `Review`.
+3. Edit the text and remove the subject.
+4. Send the message.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each selected recipient receives the edited text without the previous subject.
+- The original content is not sent instead of the edited version.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Search for a recipient on the Share screen
+## Sharing new content to a conversation with a draft
+
+### Preconditions
+
+- The conversation contains a saved draft with text, subject, and photo.
+- A different photo and text are available to share from another app.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Search for a recipient on the Share screen.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Share the new photo and text using `Share > Messaging`.
+2. Tap the conversation row with a draft.
+3. Check the input field, return to the list and reopen the conversation.
+4. Send the MMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The composer displays the shared text and photo instead of the previous draft.
+- The old subject and photo are not added.
+- The recipient receives only the new content.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Select an existing conversation
+## Sharing a text file containing only whitespace
+
+### Preconditions
+
+- A text file containing spaces and line breaks is available in Files.
+- Messaging is available in the Share menu.
 
 ### Steps
 
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Select an existing conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Share the file to Messaging.
+2. Check whether sending is available.
+3. Repeat with a normal text file.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select a new recipient
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Select a new recipient.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select a group conversation
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Select a group conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select multiple recipients
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Select multiple recipients.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Deselect one recipient
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Deselect one recipient.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Deselect all recipients
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Deselect all recipients.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the preview screen
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Display the preview screen.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Edit text before sending
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Edit text before sending.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Remove an attachment before sending
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Remove an attachment before sending.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Confirm sending shared content
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Confirm sending shared content.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Cancel sending shared content
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Cancel sending shared content.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Share an unsupported file
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share an unsupported file.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Share an inaccessible file
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share an inaccessible file.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Share multiple files containing unsupported file types
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share multiple files containing unsupported file types.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Share content to a conversation containing an existing draft
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Share content to a conversation containing an existing draft.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Reopen Messaging through Android Share
-
-### Steps
-
-1. Open the originating external app and Messaging. Set up the test conditions described above.
-2. Reopen Messaging through Android Share.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- A whitespace-only file does not create a sendable message.
+- A normal text file can be shared.

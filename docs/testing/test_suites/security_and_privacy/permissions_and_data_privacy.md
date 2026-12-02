@@ -1,222 +1,23 @@
 # Permissions And Data Privacy
----
 
-## Verify that unauthorized contact access is prevented after revoking Contacts permission
+## Restoring access after repeatedly denying the Contacts permission
 
-### Steps
+### Preconditions
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify that unauthorized contact access is prevented after revoking Contacts permission.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Access media files according to granted permissions
+- Messaging is set as the default SMS app.
+- The `SMS isn't private` warning has been acknowledged.
+- The Contacts permission has not been granted; the OS allows this state.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Access media files according to granted permissions.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Launch Messaging and tap `Next`.
+2. Deny the Contacts permission request.
+3. Repeat the request and denial until the OS stops displaying the system dialog.
+4. Open `Settings > Apps > Messaging > Permissions > Contacts` and grant the permission.
+5. Return to Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that the camera is accessed only during the corresponding user action
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify that the camera is accessed only during the corresponding user action.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display notification content when lock screen content visibility is enabled
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Display notification content when lock screen content visibility is enabled.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Hide sensitive notification content on the lock screen
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Hide sensitive notification content on the lock screen.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Suppress lock screen notifications according to system settings
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Suppress lock screen notifications according to system settings.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify contact isolation between user profiles
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify contact isolation between user profiles.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify application data isolation according to user profile restrictions
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify application data isolation according to user profile restrictions.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle corrupted URIs
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle corrupted URIs.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle malformed URIs
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle malformed URIs.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle URIs without granted read permission
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle URIs without granted read permission.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that arbitrary files cannot be accessed through external Intents
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify that arbitrary files cannot be accessed through external Intents.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that message content and personal data are not unnecessarily exposed in diagnostic logs
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify that message content and personal data are not unnecessarily exposed in diagnostic logs.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The conversation list is unavailable until the Contacts permission is granted.
+- When the system dialog no longer appears, Messaging prompts the user to open permission settings.
+- The conversation list opens after granting the Contacts permission.

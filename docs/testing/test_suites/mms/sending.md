@@ -1,507 +1,154 @@
 # Sending
----
 
-## Send an MMS containing an image
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing an image.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS containing a video
+## Sending an MMS with a subject, text, and photo
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A SIM card is active on the device, and MMS sending and receiving are available.
+- An individual conversation is open, and a photo is available to send.
 
 ### Steps
 
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing a video.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select `Show subject field` in the conversation menu and enter a subject.
+2. Enter message text and attach a photo.
+3. Send the MMS.
+4. Open the message on the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The recipient receives one MMS with the entered subject, text, and photo.
+- The subject and text are displayed separately, and the photo opens.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS containing audio
+## Sending an MMS with only a subject
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- MMS sending and receiving are available.
+- A conversation with an empty message field is open.
 
 ### Steps
 
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing audio.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select `Show subject field` and enter a subject.
+2. Do not enter any message text or add attachments.
+3. Tap the send button.
+4. Check the message on the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The message can be sent without message text or attachments.
+- The recipient receives an MMS with the entered subject.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS containing a GIF
+## Retrying MMS sending after an error
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A SIM card is active on the device, and MMS sending and receiving are available.
+- A conversation is open.
+- An MMS sending attempt fails without mobile service; manual retry is available after connectivity returns.
 
 ### Steps
 
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing a GIF.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter message text and attach a photo.
+2. Enable airplane mode and turn off Wi-Fi.
+3. Tap the send button and wait for an error.
+4. Disable airplane mode and wait for mobile service to return.
+5. Retry sending the unsent message.
+6. Check the received MMS on the other device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first attempt displays a sending error, and the message is not delivered.
+- After retrying, the recipient receives one MMS with the text and photo.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS containing a vCard
+## Sending a standard SMS after an MMS
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- SMS and MMS sending are available.
+- An individual conversation with an empty message field and no subject is open.
 
 ### Steps
 
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing a vCard.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Attach a photo and send an MMS without message text or a subject.
+2. Check the sent message and the message field.
+3. Enter a short text and send a new message.
+4. Check both messages on the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first message contains the photo without user-entered text or a subject.
+- After sending, the message field and attachments are cleared.
+- The next message is sent as a standard SMS without the photo from the previous message.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS containing multiple images
+## Viewing a previously downloaded MMS offline
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- The conversation contains a fully downloaded MMS with text and a photo.
 
 ### Steps
 
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing multiple images.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the photo and return to the conversation list.
+2. Enable airplane mode and turn off Wi-Fi.
+3. Close and relaunch Messaging.
+4. Open the conversation and the photo.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The text and photo are accessible without mobile or Wi-Fi connectivity.
+- The MMS does not need to be downloaded again. No new message appears.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS containing text and an attachment
+## Sending an MMS with a subject, text, photo, and audio recording
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- MMS sending and receiving are available.
+- Messaging has the Camera and Microphone permissions.
+- The photo and audio recording are small enough to be sent in one MMS.
 
 ### Steps
 
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing text and an attachment.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open a conversation and enter message text.
+2. Add a message subject.
+3. Open the built-in camera, take a photo, and attach it to the message.
+4. Record audio and stop recording.
+5. Check the text, subject, and attachments in the draft.
+6. Send the message and open it on the other device.
+7. Open the photo and play the audio recording.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The recipient receives one MMS with the entered subject, text, photo, and audio recording.
+- The photo opens, the audio plays, and there are no extra attachments.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS without text
+## MMS with a subject after removing the photo
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- An individual conversation is open.
+- MMS sending is available.
 
 ### Steps
 
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS without text.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter a short message.
+2. Add a subject and photo.
+3. Remove the photo, leaving the subject and text.
+4. Check the message type and send it.
+5. Open the message on the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS containing only a message subject
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing only a message subject.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS containing a subject and text
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing a subject and text.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS containing a subject, text, and an attachment
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing a subject, text, and an attachment.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS containing different supported attachment types
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS containing different supported attachment types.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send multiple consecutive MMS messages
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send multiple consecutive MMS messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS with Wi-Fi disabled
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS with Wi-Fi disabled.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS with mobile data disabled
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS with mobile data disabled.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Attempt to send an MMS without network coverage
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Attempt to send an MMS without network coverage.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send an MMS while roaming
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Send an MMS while roaming.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Attempt to send an MMS without an active SIM
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Attempt to send an MMS without an active SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the MMS sending status
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Display the MMS sending status.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display an MMS sending error
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Display an MMS sending error.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Resend a failed MMS
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Resend a failed MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify MMS content on the recipient's device
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Verify MMS content on the recipient's device.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that sent MMS messages are not duplicated
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled MMS conversation. Set up the test conditions described above.
-2. Verify that sent MMS messages are not duplicated.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- After removing the photo, the message type remains MMS.
+- The recipient sees the subject and text, with no photo in the message.

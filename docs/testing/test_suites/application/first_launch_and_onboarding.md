@@ -1,205 +1,95 @@
 # First Launch And Onboarding
----
 
-## Launch the application after a clean installation
+## Acknowledging the privacy warning independently of setting the default SMS app
 
-### Steps
+### Preconditions
 
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Launch the application after a clean installation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Launch the application after clearing application data
+- Another SMS app is installed and set as the default SMS app.
+- Clear Messaging data in system settings: Settings > Apps > Messaging > Storage & cache > Clear storage. Confirm the action.
 
 ### Steps
 
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Launch the application after clearing application data.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Launch Messaging.
+2. Tap `Next` on the `SMS isn't private` screen.
+3. Tap `Next` on the required permissions screen.
+4. Decline the request to set Messaging as the default SMS app.
+5. Close and relaunch Messaging.
+6. Tap `Next`, set Messaging as the default SMS app, and grant the required permissions.
+7. Close and relaunch Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The `SMS isn't private` warning appears on the first launch.
+- After declining the default SMS app request, the conversation list is unavailable.
+- On relaunch, the warning does not reappear; the required permissions screen opens.
+- After setting Messaging as the default SMS app and granting the required permissions, the conversation list opens.
+- The initial setup screen does not appear on the next launch.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Verify onboarding screen display
+## Setting Messaging as the default SMS app after declining the first request
+
+### Preconditions
+
+- Another SMS app is set as the default SMS app.
+- The `SMS isn't private` warning has already been acknowledged.
 
 ### Steps
 
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Verify onboarding screen display.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Launch Messaging.
+2. Tap `Next` on the required permissions screen.
+3. Decline the request to set Messaging as the default SMS app.
+4. Tap `Next` again.
+5. Set Messaging as the default SMS app.
+6. Grant any required permissions not yet granted.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After declining, the previously selected app remains the default SMS app. Messaging does not open the conversation list.
+- Messaging can be set as the default SMS app when the request is shown again.
+- After setting the default app and granting the required permissions, the conversation list opens.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Complete all onboarding steps
+## Restoring message history after switching the default SMS app
+
+### Preconditions
+
+- Messaging is set as the default SMS app.
+- There is a conversation containing received SMS messages, and another SMS app is installed.
 
 ### Steps
 
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Complete all onboarding steps.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open `Settings > Apps > Default apps > SMS app` and select another SMS app.
+2. Receive a new SMS from the same sender.
+3. Launch Messaging and set it as the default SMS app again.
+4. Open the original conversation.
+5. Send a reply and check delivery on the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The conversation displays the previous messages and the SMS received while using the other app.
+- After restoring Messaging as the default SMS app, the reply is sent once and appears in the same conversation.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Set Messaging as the default SMS application
+## Resuming initial setup after closing Messaging
+
+### Preconditions
+
+- Another app is set as the default SMS app.
+- Messaging data has been cleared through `Settings > Apps > Messaging > Storage & cache > Clear storage`.
 
 ### Steps
 
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Set Messaging as the default SMS application.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Launch Messaging without acknowledging the `SMS isn't private` warning.
+2. Go to the home screen, dismiss Messaging from Recent Apps, and launch it again.
+3. Acknowledge the warning. When asked to set the default SMS app, close Messaging in the same way and reopen it.
+4. Set Messaging as the default SMS app. When a required permission is requested, close and relaunch the app.
+5. Grant the remaining required permissions.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Decline the request to set Messaging as the default SMS application
-
-### Steps
-
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Decline the request to set Messaging as the default SMS application.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Set Messaging as the default SMS application after previously declining the request
-
-### Steps
-
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Set Messaging as the default SMS application after previously declining the request.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Change the default SMS application through system settings
-
-### Steps
-
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Change the default SMS application through system settings.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Return to Messaging after changing the default SMS application
-
-### Steps
-
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Return to Messaging after changing the default SMS application.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Close the application during onboarding
-
-### Steps
-
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Close the application during onboarding.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Relaunch the application after incomplete onboarding
-
-### Steps
-
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Relaunch the application after incomplete onboarding.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that onboarding is not displayed again after successful completion
-
-### Steps
-
-1. Open Messaging or Android application settings. Set up the test conditions described above.
-2. Verify that onboarding is not displayed again after successful completion.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The unacknowledged warning appears again. Once acknowledged, it no longer appears.
+- On relaunch, the app prompts the user to complete the remaining setup steps.
+- The conversation list opens when setup is complete.

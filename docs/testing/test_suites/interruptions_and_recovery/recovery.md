@@ -1,120 +1,61 @@
 # Recovery
----
 
-## Preserve previously received messages after interrupted operations
+## Preserving a sent SMS and an undownloaded MMS after rebooting
 
-### Steps
+### Preconditions
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Preserve previously received messages after interrupted operations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve previously sent messages after interrupted operations
+- An SMS has been sent successfully and received by the recipient.
+- `Auto-retrieve` is disabled in Messaging: with one active SIM, open `Settings > Advanced`; with multiple active SIMs, open `Settings` and select the relevant SIM.
+- Another conversation contains an undownloaded MMS with a photo.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Preserve previously sent messages after interrupted operations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Reboot and unlock the device.
+2. Open both conversations and check the sent SMS and undownloaded MMS.
+3. On the recipient's device, verify that no new SMS has appeared.
+4. In Messaging, tap `Download` and open the photo.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The previously sent SMS is preserved and is not sent again.
+- After rebooting, the MMS is waiting for manual download.
+- After tapping `Download`, the photo downloads and opens. There are no duplicates.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the actual status of an interrupted sending operation
+## Preserving an MMS draft after Force stop
+
+### Preconditions
+
+- The conversation contains a saved draft with text, subject, and photo.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Display the actual status of an interrupted sending operation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Return to the conversation list.
+2. Open `Settings > Apps > Messaging` and tap `Force stop`.
+3. Launch Messaging again and open the conversation.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The text, subject, and photo are preserved.
+- The message is not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the actual status of an interrupted downloading operation
+## Relaunching after Force stop does not duplicate a sent SMS
+
+### Preconditions
+
+- A successfully sent SMS exists, and a draft is saved in another conversation.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Display the actual status of an interrupted downloading operation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open `Settings > Apps > Messaging` and tap `Force stop`.
+2. Launch Messaging again.
+3. Check the sent SMS, the draft, and the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that attachments are not corrupted after recovery
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Verify that attachments are not corrupted after recovery.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that messages are not unintentionally resent after recovery
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Verify that messages are not unintentionally resent after recovery.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that messages are not duplicated after recovery
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Verify that messages are not duplicated after recovery.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The SMS is not sent again.
+- There is one outgoing entry in the history.
+- The other conversation's draft is preserved.

@@ -1,190 +1,51 @@
 # Conversation Settings
----
 
-## Open settings for an individual conversation
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Open settings for an individual conversation.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Open settings for a group conversation
+## Changing system notifications through Messaging settings
 
 ### Preconditions
 
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
+- Messaging notifications are enabled.
+- The conversation contains a saved text draft.
 
 ### Steps
 
-1. Open Messaging settings or the relevant conversation settings.
-2. Open settings for a group conversation.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
+1. Open Messaging settings and tap `Notifications`.
+2. Disable Messaging notifications in the system settings that open.
+3. Return to the app and open the conversation with a draft.
+4. Minimize Messaging and receive an SMS in this conversation.
+5. Check the notification shade and history.
+6. Open `Notifications` from Messaging settings again and enable notifications.
+7. Minimize the app and receive another SMS.
 
 ### Expected Result
 
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
+- System notification settings for Messaging open.
+- The draft is preserved.
+- While notifications are disabled, the first SMS appears in the history without a notification.
+- After enabling notifications, a notification appears for the next SMS.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Open settings for a conversation with an unknown phone number
+## Independent outgoing and incoming message sound settings
 
 ### Preconditions
 
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
+- Device sound is enabled, Do Not Disturb is off, and an SMS recipient is available.
+
+### Test Data
+
+- Four combinations: both enabled, only outgoing sound enabled, only in-conversation sound enabled, both disabled.
 
 ### Steps
 
-1. Open Messaging settings or the relevant conversation settings.
-2. Open settings for a conversation with an unknown phone number.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
+1. Open Settings.
+2. Set one combination of switches from Test Data.
+3. Send an SMS and receive a reply without closing the conversation.
+4. Check both sounds and the saved settings.
+5. Repeat for the other combinations.
 
 ### Expected Result
 
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Change conversation notification settings
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Change conversation notification settings.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Disable conversation notifications
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Disable conversation notifications.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Re-enable conversation notifications
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Re-enable conversation notifications.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve settings independently for different conversations
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Preserve settings independently for different conversations.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve conversation settings after archiving
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Preserve conversation settings after archiving.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve conversation settings after unarchiving
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Preserve conversation settings after unarchiving.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- Outgoing sound depends only on `Outgoing message sounds`.
+- Incoming SMS sound in an open conversation depends only on `In-conversation message sounds`.
+- Settings are preserved.

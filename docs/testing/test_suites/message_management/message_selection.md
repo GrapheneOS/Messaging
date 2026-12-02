@@ -1,239 +1,89 @@
 # Message Selection
----
 
-## Select a message using a long press
+## Available actions when selecting one or several messages
 
-### Steps
+### Preconditions
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select a message using a long press.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select an incoming message
+- The conversation contains several received SMS messages and a downloaded MMS with text and a photo.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select an incoming message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select one SMS and check the top bar actions.
+2. Select another SMS and check the actions.
+3. Deselect the second SMS and select the MMS.
+4. Deselect the first SMS, leaving only the MMS selected.
+5. Clear the remaining selection.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- For one SMS, `Copy text`, `Delete`, `Share`, `Forward` and `View details` are available. Downloading, resending and saving attachments are unavailable.
+- With several messages selected, only deletion is available.
+- With only the downloaded MMS selected, `Save attachment` is also available.
+- When nothing is selected, the action bar closes.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Select an outgoing message
+## Clearing selection when opening another conversation
+
+### Preconditions
+
+- The list contains several conversations with messages.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select an outgoing message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select a message in one conversation.
+2. Return to the list and open another conversation.
+3. Select a message there, tap `Delete` and cancel deletion.
+4. Reopen the first conversation.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Selection from the first conversation does not carry over to the second.
+- The deletion dialog applies only to the current conversation's selected message.
+- After cancellation, no messages are deleted.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Select a message containing an attachment
+## Available MMS actions before and after downloading
+
+### Preconditions
+
+- A SIM card is active on the device, and MMS receiving is available.
+- `Auto-retrieve` is disabled in `Settings > Advanced` (with multiple active SIMs, select the relevant SIM in `Settings`).
+- The conversation contains a downloaded photo-only MMS and an undownloaded MMS with text and a photo.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select a message containing an attachment.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the undownloaded MMS and check available actions.
+2. Clear selection, select the downloaded MMS and check available actions.
+3. Clear selection and tap `Download` on the undownloaded MMS.
+4. After downloading, select the message and check available actions.
+5. Copy the downloaded MMS text and check it in a text editor.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Before downloading, `Download`, `Delete` and `View details` are available; content actions are unavailable.
+- For the downloaded MMS without text, forwarding and saving the photo are available; `Copy text` is absent.
+- After downloading the MMS with text, `Copy text`, `Forward`, `Share` and `Save attachment` are available; `Download` is no longer needed.
+- The copied text matches the received message and the history contains no duplicate.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Select a failed message
+## Updating actions when the selected messages change
+
+### Preconditions
+
+- The conversation contains an SMS and a downloaded MMS with a photo and no text.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select a failed message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the SMS and MMS together.
+2. Check the top bar actions.
+3. Deselect the SMS, leaving only the MMS selected.
+4. Tap `Save attachment` and open the saved photo in Files.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select multiple messages
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select multiple messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select SMS and MMS messages simultaneously
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select SMS and MMS messages simultaneously.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select incoming and outgoing messages simultaneously
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Select incoming and outgoing messages simultaneously.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Deselect one message
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Deselect one message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Deselect all messages
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Deselect all messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Exit message selection mode
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Exit message selection mode.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the number of selected messages
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display the number of selected messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Update available actions when the selection changes
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Update available actions when the selection changes.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive a new message while message selection mode is active
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Receive a new message while message selection mode is active.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- With several messages selected, only `Delete` is available.
+- With one MMS selected, its photo actions are available.
+- The photo from the selected MMS is saved.

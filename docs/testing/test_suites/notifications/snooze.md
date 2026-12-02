@@ -1,261 +1,172 @@
 # Snooze
----
 
-## Snooze notifications for 1 hour
-
-### Preconditions
-
-- Two test conversations exist; notifications are enabled and neither is blocked or snoozed.
-
-### Steps
-
-1. Open the target conversation notification settings.
-2. Choose Snooze and select 1 hour.
-3. Receive an SMS in the target conversation while snoozed.
-4. Receive an SMS in the other conversation.
-
-### Expected Result
-
-- The target conversation is snoozed for 1 hour.
-- The other conversation remains independently configured. Verify notification suppression on device.
-
-### Source reference
-
-`SnoozeOption.kt`: OneHour, EightHours, TwentyFourHours, Always; `ConversationSnoozeQuery.kt`.
----
-
-## Snooze notifications for 8 hours
+## Disabling notifications for several conversations using Snooze
 
 ### Preconditions
 
-- Two test conversations exist; notifications are enabled and neither is blocked or snoozed.
+- Several unblocked conversations have notifications enabled.
 
 ### Steps
 
-1. Open the target conversation notification settings.
-2. Choose Snooze and select 8 hours.
-3. Receive an SMS in the target conversation while snoozed.
-4. Receive an SMS in the other conversation.
+1. Select several conversations, leaving others unselected, and set `Snooze chat` to `Always`.
+2. Minimize Messaging and receive one SMS in each conversation.
+3. In settings for one snoozed conversation, select `Unsnooze chat`.
+4. Minimize the app and receive an SMS in the unsnoozed conversation and another still-snoozed conversation.
 
 ### Expected Result
 
-- The target conversation is snoozed for 8 hours.
-- The other conversation remains independently configured. Verify notification suppression on device.
+- While Snooze is active, notifications appear only for conversations that are not snoozed.
+- After unsnoozing, a new SMS in that conversation triggers a notification. Still-snoozed conversations do not show notifications.
+- All messages are saved in their respective conversations.
 
-### Source reference
-
-`SnoozeOption.kt`: OneHour, EightHours, TwentyFourHours, Always; `ConversationSnoozeQuery.kt`.
 ---
 
-## Snooze notifications for 24 hours
+## Snoozing one conversation
 
 ### Preconditions
 
-- Two test conversations exist; notifications are enabled and neither is blocked or snoozed.
+- Several unblocked conversations have notifications enabled.
 
 ### Steps
 
-1. Open the target conversation notification settings.
-2. Choose Snooze and select 24 hours.
-3. Receive an SMS in the target conversation while snoozed.
-4. Receive an SMS in the other conversation.
+1. In settings for one conversation, select `Snooze chat > 1 hour`.
+2. Put Messaging in the background.
+3. Receive SMS messages in this and other conversations.
+4. Check notifications and open the snoozed conversation.
 
 ### Expected Result
 
-- The target conversation is snoozed for 24 hours.
-- The other conversation remains independently configured. Verify notification suppression on device.
+- Notifications appear only for the other conversations.
+- The received SMS in the snoozed conversation is preserved.
+- Snooze remains active.
 
-### Source reference
-
-`SnoozeOption.kt`: OneHour, EightHours, TwentyFourHours, Always; `ConversationSnoozeQuery.kt`.
 ---
 
-## Set Snooze to Always
+## Preserving Snooze Always after restarting
 
 ### Preconditions
 
-- Two test conversations exist; notifications are enabled and neither is blocked or snoozed.
+- Notifications are enabled; the conversation is neither blocked nor snoozed.
 
 ### Steps
 
-1. Open the target conversation notification settings.
-2. Choose Snooze and select Always.
-3. Receive an SMS in the target conversation while snoozed.
-4. Receive an SMS in the other conversation.
+1. Select `Snooze chat > Always`.
+2. Close and relaunch Messaging.
+3. Minimize the app and receive an SMS.
+4. Open conversation settings and select `Unsnooze chat`.
+5. Minimize the app and receive a new SMS.
 
 ### Expected Result
 
-- The target conversation is snoozed for Always.
-- The other conversation remains independently configured. Verify notification suppression on device.
+- After restart, Snooze remains active and the first SMS does not trigger a notification.
+- After unsnoozing, a notification appears for the next SMS.
 
-### Source reference
-
-`SnoozeOption.kt`: OneHour, EightHours, TwentyFourHours, Always; `ConversationSnoozeQuery.kt`.
 ---
 
-## Cancel Snooze
+## Receiving notifications after Snooze expires
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- Notifications are enabled.
+- The conversation is not blocked.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Cancel Snooze.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Set `Snooze chat > 1 hour`.
+2. Minimize Messaging and receive an SMS before the hour expires.
+3. Receive another SMS after the hour expires.
+4. Check notifications and conversation settings.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- Before the hour expires, the SMS is saved without a notification.
+- After Snooze expires, the new SMS triggers a notification.
+- Snooze is no longer active.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Change the Snooze duration
+## Preserving the Snooze expiry time after app restart and device reboot
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- Notifications are enabled.
+- The conversation is not blocked.
+- Automatic time is enabled.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Change the Snooze duration.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Set `Snooze chat > 1 hour` and note the time.
+2. Close and reopen Messaging, then reboot the device before the hour expires.
+3. Unlock the device, minimize Messaging and receive an SMS.
+4. Receive another SMS shortly before the hour expires.
+5. Receive a new SMS after the original hour expires.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- Before the hour expires, messages are saved without notifications.
+- After the original expiry time, a notification appears.
+- The period does not restart after app restart or device reboot.
+- All messages are preserved.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive a message while Snooze is active
+## Incoming message sound in an open snoozed conversation
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- Device sound is enabled.
+- `In-conversation message sounds` is enabled in Settings.
+- The conversation is open.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a message while Snooze is active.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Receive an SMS in the open conversation and check the sound.
+2. Set `Snooze chat > Always`.
+3. Return to the conversation and receive a new SMS.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- Before Snooze, the incoming message sound plays.
+- While Snooze is active, the new SMS appears without that sound.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive a message after Snooze expires
+## Replacing temporary Snooze with indefinite Snooze
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- There is a conversation with notifications enabled and another conversation for comparison.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a message after Snooze expires.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Enable `Snooze chat` for 1 hour.
+2. Before the hour expires, cancel Snooze and enable it with `Always`.
+3. Wait for the original hour to expire.
+4. Receive SMS messages in both conversations.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- The conversation set to `Always` does not show a notification even after the original period expires.
+- A notification appears for the other conversation.
+- Both messages are preserved.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive a message after manually cancelling Snooze
+## Independence of Snooze and in-conversation sound
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- `Snooze chat > Always` is enabled for one conversation, while notifications are enabled for another.
+- `In-conversation message sounds` is enabled in Messaging settings.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a message after manually cancelling Snooze.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Disable `In-conversation message sounds`.
+2. Minimize the app and receive SMS messages in both conversations.
+3. Enable in-conversation sound again.
+4. Check Snooze status.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Apply Snooze independently to multiple conversations
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Apply Snooze independently to multiple conversations.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve Snooze settings after restarting the application
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Preserve Snooze settings after restarting the application.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve Snooze settings after rebooting the device
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Preserve Snooze settings after rebooting the device.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- Changing in-conversation sound does not cancel Snooze.
+- While the app is minimized, a notification appears only for the conversation without Snooze.

@@ -1,392 +1,217 @@
 # Sim Selection
----
 
-## Select a SIM for sending messages
+## Sending using the selected SIM instead of the default SIM
 
-### Steps
+### Preconditions
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Select a SIM for sending messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the selected SIM in the conversation
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- One SIM is selected as the default for SMS in system settings.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display the selected SIM in the conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open a conversation and select the other SIM before sending.
+2. Send an SMS and check the sender's number on the recipient's device.
+3. Close and reopen the conversation.
+4. In another conversation, explicitly select the default SIM, then change the system default SIM and check sending in both conversations.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The SMS is sent using the manually selected SIM even if the system default SIM is different.
+- The selection is preserved when the conversation is reopened.
+- Changing the system default SIM does not override the explicit selection in either conversation.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an SMS using SIM 1
+## Independent SIM selection in different conversations
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Several conversations with available recipients exist.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Send an SMS using SIM 1.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select one SIM in one conversation and the other SIM in another conversation.
+2. Switch between the conversations and check the selected SIM.
+3. Send an SMS from each conversation and check the sender's number on the recipients' devices.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each conversation retains its own SIM selection.
+- Messages are sent from the numbers selected in the corresponding conversations.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an SMS using SIM 2
+## Manually switching SIMs with a saved draft
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- A conversation is open, and one SIM is selected.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Send an SMS using SIM 2.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter message text.
+2. Switch to the other SIM using the SIM selector in the conversation.
+3. Return to the conversation list and reopen this conversation.
+4. Send an SMS and check the sender's number.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The text is preserved when switching SIMs and reopening the conversation.
+- The SMS is sent using the selected SIM.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive an SMS on SIM 1
+## Group MMS with independent SIM settings
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Both SIMs support group MMS, and their own phone numbers are available.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Receive an SMS on SIM 1.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. In Messaging, open `Settings` and select the relevant SIM entry.
+2. Under `Group messaging`, select `Send a single MMS to all recipients` for one SIM and individual SMS mode for the other.
+3. In the group conversation, select the SIM with group mode enabled and send a message.
+4. Select the other SIM and send a new message.
+5. Check delivery on the recipients' devices.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Recipients receive a group MMS from the SIM with group mode enabled.
+- Recipients receive separate SMS messages from the other SIM.
+- The sender's numbers match the selected SIMs.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive an SMS on SIM 2
+## Independent Auto-retrieve settings for incoming MMS on different SIMs
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Both SIMs support receiving MMS, and the device is not roaming. Perform the test in the Owner profile.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Receive an SMS on SIM 2.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. In Messaging, open `Settings` and select the relevant SIM entry.
+2. Enable `Auto-retrieve` for one SIM and disable it for the other.
+3. Receive an MMS on each number. Use different photos.
+4. Wait for the MMS on the SIM with the setting enabled to download automatically.
+5. Manually download the MMS on the other SIM using `Download`.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Only the MMS on the SIM with `Auto-retrieve` enabled downloads automatically.
+- The second MMS remains pending until manually downloaded.
+- Both messages contain their corresponding photos, without duplicates.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS using SIM 1
+## Changing the selected SIM in conversation settings
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Several conversations use the same SIM. One contains a saved text draft.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Send an MMS using SIM 1.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the settings of the conversation containing the draft.
+2. Tap `Switch SIMs` and select the other SIM.
+3. Return to the conversation, check the SIM selection and text, and send an SMS.
+4. Open another conversation and check its selected SIM.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The SIM selection in the conversation containing the draft is updated, and the text is preserved until sending.
+- The SMS is sent using the SIM selected in settings.
+- The SIM selection in the other conversation is unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send an MMS using SIM 2
+## Sending the first message using the SIM selected during conversation creation
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- One SIM is the default for SMS, and a number without an existing conversation is available.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Send an MMS using SIM 2.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the new conversation screen.
+2. Before confirming the recipient, select a SIM other than the system default SIM.
+3. Select the recipient and confirm conversation creation.
+4. Send an SMS and check the sender's number on the recipient's device.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first message is sent using the selected SIM rather than the system default SIM.
+- One conversation with the selected recipient is created.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive an MMS on SIM 1
+## Selecting a SIM when forwarding to multiple recipients on the Review screen
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- An SMS is available to forward, and several recipients are available. No SIM has been manually selected in their conversations.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Receive an MMS on SIM 1.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Use `Forward` on the message and select several recipients.
+2. Open `Review` and select a SIM other than the system default SIM.
+3. Confirm sending and check the sender's numbers on the recipients' devices.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The selected recipients receive the forwarded message from the selected SIM.
+- Sending is not duplicated using the other SIM.
+- The original message remains unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive an MMS on SIM 2
+## Preserving selected SIMs in different conversations after restarting
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Different SIMs have been manually selected in different conversations.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Receive an MMS on SIM 2.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Close Messaging and reboot the device.
+2. Open the conversations and check the selected SIMs.
+3. Send an SMS from each conversation and verify the sender's number on the recipients' devices.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each conversation retains the SIM selection made before rebooting.
+- Sending uses the corresponding number.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive messages on both SIM cards simultaneously
+## Restoring the selected SIM in Review after disabling it
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending is available on both.
+- The `Review` screen is open while forwarding a message to multiple recipients.
+- The `Review` screen remains accessible after opening system SIM settings.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Receive messages on both SIM cards simultaneously.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. On the `Review` screen, select a SIM other than the default SIM.
+2. Disable the selected SIM in system settings under `Settings > Network & internet > SIMs` and return to `Review`.
+3. Check the available SIM without manually changing the selection.
+4. Enable the previously disabled SIM and return to `Review`.
+5. Check the selection and confirm sending.
+6. Check the sender's number on the recipients' devices.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive messages from the same sender on different SIM cards
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Receive messages from the same sender on different SIM cards.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send messages to the same recipient using different SIM cards
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Send messages to the same recipient using different SIM cards.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display SIM information for incoming messages
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display SIM information for incoming messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display SIM information for outgoing messages
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display SIM information for outgoing messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Switch SIM cards in an existing conversation
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Switch SIM cards in an existing conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Switch SIM cards while a draft exists
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Switch SIM cards while a draft exists.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Select SIM cards independently in different conversations
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Select SIM cards independently in different conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Change the default SIM through system settings
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Change the default SIM through system settings.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Change the default SIM while a draft exists
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Change the default SIM while a draft exists.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use the application without a configured default SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use the application without a configured default SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve the selected SIM after reopening a conversation
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Preserve the selected SIM after reopening a conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send a message using the selected SIM when another SIM is configured as the system default
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Send a message using the selected SIM when another SIM is configured as the system default.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- While the selected SIM is disabled, the other active SIM is available.
+- After re-enabling the original SIM, the original selection is restored.
+- Recipients receive the message from the originally selected number.

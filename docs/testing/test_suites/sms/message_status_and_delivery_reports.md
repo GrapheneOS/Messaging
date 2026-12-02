@@ -1,309 +1,110 @@
 # Message Status And Delivery Reports
----
 
-## Display the sending status
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Display the sending status.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the successfully sent message status
+## Delivery reports for multiple SMS messages
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A SIM card is active on the device.
+- The carrier supports delivery reports.
+- Delivery reports are enabled in `Settings > Advanced > SMS delivery reports` (with multiple SIMs, select the relevant SIM in Settings).
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Display the successfully sent message status.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Send SMS messages to different recipients.
+2. Open the details of the sent messages and check the delivery reports.
+3. After all reports are received, check the details again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each report belongs to the corresponding message.
+- The message text and recipients remain unchanged.
+- If reports arrive at different times, only the message corresponding to the received report is updated.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the failed message status
+## Disabling delivery reports after sending the first SMS
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A SIM card is active on the device. The SIM settings section is available in Messaging (`Settings > Advanced` with one active SIM).
+- The carrier supports delivery reports; `SMS delivery reports` is enabled.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Display the failed message status.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Send an SMS and wait for its delivery report.
+2. In Messaging, open `Settings > Advanced` with one active SIM. With multiple active SIMs, open `Settings` and select the relevant SIM.
+3. Disable `SMS delivery reports`.
+4. Return to the conversation, send a new SMS, and wait for delivery.
+5. Check the details of both messages.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first SMS retains its received delivery report.
+- No report is requested for the second SMS; successful sending is displayed without a delivery report.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display a delivery report
+## A new SMS sending error does not change the status of a previously sent SMS
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A conversation with an available recipient exists.
+- On the test device, sending SMS without connectivity fails instead of waiting for the network to return.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Display a delivery report.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Send an SMS and wait for it to be sent successfully.
+2. Enable airplane mode, turn off Wi-Fi, and send another SMS.
+3. Wait for an error.
+4. Restore connectivity and retry only the failed SMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first SMS remains successfully sent.
+- The error applies only to the second message.
+- After retrying, both SMS messages have been delivered once each.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send a message with delivery reports enabled
+## Opening a failed SMS from a notification
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- Several conversations exist.
+- On the test device, sending SMS without connectivity fails instead of waiting for the network to return.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Send a message with delivery reports enabled.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enable airplane mode, turn off Wi-Fi, send an SMS, and wait for an error.
+2. Put Messaging in the background.
+3. Tap the `Message not sent` notification.
+4. Restore connectivity and retry sending.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The conversation containing the failed message opens.
+- The retry sends the message to the correct recipient.
+- The error notification disappears after successful sending.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Send a message with delivery reports disabled
+## Available actions for a failed SMS and after retrying
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A conversation contains a successfully sent SMS.
+- On the test device, sending SMS without connectivity fails instead of waiting for the network to return.
+- A recipient is available for forwarding.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Send a message with delivery reports disabled.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enable airplane mode, turn off Wi-Fi, send an SMS, and wait for an error.
+2. Select the failed message and check the available actions.
+3. Restore connectivity and retry sending using `Send`.
+4. After successful sending, select the message and forward it to another recipient.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive a delayed delivery report
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Receive a delayed delivery report.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive delivery reports for multiple messages
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Receive delivery reports for multiple messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the message status when the recipient's device is unavailable
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Display the message status when the recipient's device is unavailable.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Resend a failed message
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Resend a failed message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Resend a failed message after network recovery
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Resend a failed message after network recovery.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle repeated sending failures
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Handle repeated sending failures.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve message status after restarting the application
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Preserve message status after restarting the application.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that the displayed status matches the actual sending result
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Verify that the displayed status matches the actual sending result.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- Copying and retrying are available for the failed SMS; `Forward` and `Share` are absent.
+- After successful sending, forwarding and Share are available.
+- The forwarded message reaches the correct recipient, and the previously sent SMS is unchanged.

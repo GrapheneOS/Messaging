@@ -1,324 +1,171 @@
 # Large Data Sets
----
 
-## Launch the application containing 100 messages
+## Synchronizing a large history after setting Messaging as the default SMS app
 
-### Steps
+### Preconditions
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Launch the application containing 100 messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Launch the application containing 1,000 messages
+- Another SMS app is set as default.
+- System history contains a large set of test SMS messages across several conversations (e.g., 1,000 messages total). A message list is saved for comparison.
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Launch the application containing 1,000 messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open `Settings > Apps > Default apps > SMS app` and select Messaging.
+2. Launch Messaging, complete setup and wait for the history to appear.
+3. Compare the conversation contents with the saved list. Record the history loading time.
+4. Close and reopen Messaging, then check the message count again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- All original messages are available in their corresponding conversations.
+- Messages are not duplicated after restarting.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Launch the application containing 10,000 messages
+## Scrolling through a large message history
+
+### Preconditions
+
+- There is a conversation with a large SMS history, e.g., about 1,000 messages.
+- The first and last message texts are known.
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Launch the application containing 10,000 messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the conversation and check the latest messages.
+2. Scroll to the first message.
+3. Return to the last message.
+4. Receive a new SMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first and last messages are accessible.
+- A new SMS appears once; previously saved messages do not disappear.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Open a conversation containing 100 messages
+## Quickly switching between saved drafts
+
+### Preconditions
+
+- Several conversations contain messages.
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open a conversation containing 100 messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Create different text drafts in several conversations and return to the list.
+2. Switch between these conversations several times and edit the text of only one draft.
+3. Close and reopen Messaging.
+4. Check all drafts.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The edited text is saved only in the edited conversation.
+- The other drafts remain unchanged.
+- Messages are not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Open a conversation containing 1,000 messages
+## Working with a large conversation list
+
+### Preconditions
+
+- The test profile has a large history, e.g., about 500 conversations, including pinned and archived conversations.
+- The original list state is known.
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open a conversation containing 1,000 messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the list and scroll from beginning to end.
+2. Open several conversations from different parts of the list and several archived conversations.
+3. Close and reopen Messaging.
+4. Compare the list and histories with the original state.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Conversations open; pinned and archived states are preserved.
+- Histories correspond to the selected conversations.
+- The app does not freeze or crash.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Open a conversation containing 10,000 messages
+## Downloading several MMS messages consecutively
+
+### Preconditions
+
+- MMS receiving is available.
+- `Auto-retrieve` is disabled in `Settings > Advanced` (with multiple SIMs, open settings for the relevant SIM).
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open a conversation containing 10,000 messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive several MMS messages with different photos and text.
+2. Tap `Download` for each message.
+3. Wait for the download.
+4. Close and reopen Messaging.
+5. Check the contents.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each successfully downloaded MMS contains its own photo and text.
+- Downloaded messages are not duplicated and open after restarting.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Open a conversation list containing 100 conversations
+## Receiving a series of SMS messages while viewing older messages
+
+### Preconditions
+
+- A conversation has a large message history.
+- The first and last message texts are known.
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open a conversation list containing 100 conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Scroll to older messages.
+2. Receive a series of new SMS messages.
+3. Return to the latest message.
+4. Check new and previously saved messages.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- All delivered SMS messages are accessible without duplicates.
+- Older messages do not disappear.
+- The latest message can be reached.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Open a conversation list containing 1,000 conversations
+## Repeatedly adding and removing a photo from a draft
+
+### Preconditions
+
+- A conversation with saved history is open.
+- Another conversation contains a photo.
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open a conversation list containing 1,000 conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Add a photo to the draft and remove it.
+2. Repeat 20 times, periodically returning to the list and reopening the conversation.
+3. Check the photo in the other conversation.
+4. Send a normal SMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Removed attachments do not reappear.
+- The history and photo in the other conversation are preserved.
+- SMS sending remains available.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Scroll a large conversation list
+## Preserving drafts while repeatedly switching SIMs
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Different text drafts are saved in different conversations.
 
 ### Steps
 
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Scroll a large conversation list.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the conversations in turn and change the selected SIMs without editing text.
+2. Perform 30 switches (15 in each of the selected test conversations).
+3. Restart Messaging and check drafts and SIM selections.
+4. Send the messages and compare the content and sender number on recipients' devices.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Scroll a large message history
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Scroll a large message history.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Scroll message history rapidly
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Scroll message history rapidly.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Scroll message history while receiving new messages
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Scroll message history while receiving new messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open a contact list containing a large number of contacts
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open a contact list containing a large number of contacts.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Search within a large contact list
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Search within a large contact list.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open a conversation containing a large number of attachments
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open a conversation containing a large number of attachments.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open an archive containing a large number of conversations
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Open an archive containing a large number of conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Archive a large number of conversations
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Archive a large number of conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete a large number of conversations
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Delete a large number of conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete a large number of messages
-
-### Steps
-
-1. Open Messaging with a recorded baseline dataset. Set up the test conditions described above.
-2. Delete a large number of messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- Drafts remain in their own conversations and are not mixed.
+- Each recipient receives the corresponding text from the last selected SIM.

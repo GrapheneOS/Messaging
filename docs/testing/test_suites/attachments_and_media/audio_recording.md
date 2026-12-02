@@ -1,375 +1,132 @@
 # Audio Recording
----
 
-## Grant Microphone permission
+## Canceling an audio recording and recording again
 
-### Steps
+### Preconditions
 
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Grant Microphone permission.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Deny Microphone permission
+- The Microphone permission has been granted.
+- The conversation contains a text draft.
 
 ### Steps
 
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Deny Microphone permission.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Start recording audio, say a few words and cancel the recording.
+2. Check the draft.
+3. Start a new recording, say something different and finish recording.
+4. Play the added audio.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After canceling the first recording, no audio attachment appears.
+- After completing the second recording, one audio attachment with the recorded speech is added.
+- The previous draft text is preserved.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Retry audio recording after granting permission
+## Several audio recordings in one draft
+
+### Preconditions
+
+- The Microphone permission has been granted.
+- A conversation is open and there is room for several attachments.
 
 ### Steps
 
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Retry audio recording after granting permission.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Record audio, say a few words and finish recording.
+2. Record another audio clip with different speech.
+3. Play both recordings.
+4. Remove one recording.
+5. Return to the conversation list and reopen the draft.
+6. Play the remaining recording.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Each recording plays its own speech.
+- Only the selected recording is removed.
+- The remaining recording is preserved and plays after reopening.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Start audio recording
+## Recording audio after granting Microphone permission
+
+### Preconditions
+
+- Initial setup is complete.
+- The Microphone permission has not been granted.
+- A conversation is open.
 
 ### Steps
 
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Start audio recording.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Try to start an audio recording and deny the permission request.
+2. Open `Settings > Apps > Messaging > Permissions > Microphone` and grant the permission.
+3. Return to Messaging, open the conversation and record audio.
+4. Play the recording.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After denial, audio recording is unavailable and no attachment is added.
+- After granting the permission, audio can be recorded and played.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the recording state
+## Continuing audio recording without holding the microphone button
+
+### Preconditions
+
+- The Microphone permission has been granted.
+- A conversation is open.
 
 ### Steps
 
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Display the recording state.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Press and hold the microphone button to start recording.
+2. Without releasing your finger, swipe up towards the lock icon.
+3. Release your finger and continue speaking for a few seconds.
+4. Stop recording and play the audio attachment.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After swiping up, recording continues without holding the microphone button.
+- After stopping, one audio attachment appears in the composer containing speech from before and after releasing the button.
+- Audio is not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the recording duration
+## Discarding an audio recording that is too short
+
+### Preconditions
+
+- The Microphone permission has been granted.
+- A conversation containing a text draft is open.
 
 ### Steps
 
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Display the recording duration.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Tap and immediately release the microphone button to make the recording as short as possible.
+2. Check the draft.
+3. Start recording again, hold the button for about one second and release it.
+4. Play the added audio.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- A recording shorter than 300 ms is not added.
+- A recording of about one second is added and plays.
+- The draft text is preserved.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Stop audio recording
+## Opening another conversation after finishing an audio recording
+
+### Preconditions
+
+- The Microphone permission has been granted.
+- Two conversations exist, one with a saved text draft.
 
 ### Steps
 
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Stop audio recording.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Record audio in the conversation without a draft and finish recording.
+2. Immediately return to the list and open the conversation with the text draft.
+3. Check the text and attachments.
+4. Return to the conversation where the audio was recorded and play it.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Cancel audio recording
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Cancel audio recording.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Record a short audio clip
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Record a short audio clip.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Record a long audio clip
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Record a long audio clip.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Reach the recording duration or size limit
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Reach the recording duration or size limit.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Play recorded audio
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Play recorded audio.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete recorded audio
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Delete recorded audio.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Record audio again
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Record audio again.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Add an audio recording to existing text
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Add an audio recording to existing text.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Play received audio
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Play received audio.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Pause audio playback
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Pause audio playback.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Resume audio playback
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Resume audio playback.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Replay audio
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Replay audio.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Switch between multiple audio messages
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Switch between multiple audio messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that microphone access stops after completing a recording
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Verify that microphone access stops after completing a recording.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that microphone access stops after cancelling a recording
-
-### Steps
-
-1. Open a conversation with supported test media. Set up the test conditions described above.
-2. Verify that microphone access stops after cancelling a recording.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- Audio appears only in the conversation where it was recorded and can be played.
+- The other conversation's text draft is unchanged and no audio is added to it.

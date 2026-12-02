@@ -1,106 +1,23 @@
 # Blocked Senders
----
 
-## Receive an SMS from a blocked sender
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive an SMS from a blocked sender.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an MMS from a blocked sender
+## Receiving messages while blocked and after unblocking
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- Several unblocked conversations contain messages. Notifications are allowed.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive an MMS from a blocked sender.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Open the first conversation, select `Block` and confirm.
+2. Minimize Messaging and receive one SMS from each sender.
+3. Check notifications, the archive and the blocked conversation's history.
+4. Open `Blocked contacts` and unblock the number.
+5. Minimize Messaging and receive another SMS from that number.
+6. Open the conversation.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Verify that notifications from blocked senders are suppressed
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Verify that notifications from blocked senders are suppressed.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive notifications from other senders while blocked contacts exist
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive notifications from other senders while blocked contacts exist.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive notifications after unblocking a sender
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive notifications after unblocking a sender.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- After blocking, the first conversation is archived and the number appears in `Blocked contacts`.
+- The blocked sender's message is saved without a notification. The second sender's message triggers a notification.
+- After unblocking, the number disappears from `Blocked contacts` and the conversation returns to the main list.
+- The next SMS triggers a notification. All messages from this number remain in one history without duplicates.

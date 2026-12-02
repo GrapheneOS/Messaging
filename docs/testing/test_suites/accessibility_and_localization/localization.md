@@ -1,324 +1,111 @@
 # Localization
----
 
-## Display the application in English
+## Preserving a draft when changing the language
 
-### Steps
+### Preconditions
 
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display the application in English.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the application in Russian
+- The system language is English.
+- A conversation with an empty message field is open.
 
 ### Steps
 
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display the application in Russian.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter text containing Cyrillic characters and emoji and return to the conversation list.
+2. Change the language to Arabic in system settings.
+3. Open Messaging and check the draft.
+4. Restore English and check the draft again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Available translations are displayed in the selected language.
+- The draft text and recipient remain unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the application in other supported languages
+## Sending a message with Arabic and Latin text
+
+### Preconditions
+
+- The system language is Arabic.
+- An Arabic keyboard and an SMS recipient are available.
+
+### Test Data
+
+- `مرحبا QA 123`.
 
 ### Steps
 
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display the application in other supported languages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open a conversation and enter the text from Test Data.
+2. Check the cursor position when entering digits.
+3. Send the message.
+4. Copy the received text on the other device and compare it with the original.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The send button is accessible with a right-to-left interface.
+- The recipient receives the exact text with the original character order preserved.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Change the system language while the application is open
+## Sending MMS at maximum font and display sizes
+
+### Preconditions
+
+- The device allows system Font size and Display size to be changed.
+- MMS sending is available.
 
 ### Steps
 
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Change the system language while the application is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Set maximum `Font size` and `Display size` in system settings.
+2. Open a conversation, enter text, and attach a photo.
+3. Scroll the screen or dismiss the keyboard if necessary.
+4. Check attachment controls and send the MMS.
+5. Open message details.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The message field, attachment panel, attachment removal, sending, and details are accessible without reducing the scale.
+- The recipient receives the text and photo.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display long localized strings
+## Preserving a phone number and text when changing the language
+
+### Preconditions
+
+- The system language is English.
+- A saved contact with a valid number exists.
 
 ### Steps
 
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display long localized strings.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter text containing digits, Cyrillic characters, and emoji, then save the draft.
+2. Change the system language to Russian.
+3. Open the conversation and check the number and text.
+4. Restore English and send the SMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The recipient's number remains unchanged.
+- The text is preserved without character changes in both languages.
+- The recipient receives the original text.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Verify that localized text is not truncated
+## Preserving an MMS subject when switching to a right-to-left language
+
+### Preconditions
+
+- An MMS draft contains a subject, photo, and text in different languages.
+- The system language is English.
 
 ### Steps
 
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Verify that localized text is not truncated.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Save the draft.
+2. Change the system language to Arabic.
+3. Open the draft and check the text, subject, and photo.
+4. Send the MMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that supported localizations do not contain untranslated strings
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Verify that supported localizations do not contain untranslated strings.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the RTL interface
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display the RTL interface.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display RTL messages
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display RTL messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display messages containing mixed text directions
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display messages containing mixed text directions.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display numbers within RTL messages
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display numbers within RTL messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display phone numbers within the RTL interface
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display phone numbers within the RTL interface.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display localized date formats
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display localized date formats.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display timestamps using the 12-hour format
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display timestamps using the 12-hour format.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display timestamps using the 24-hour format
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display timestamps using the 24-hour format.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display timestamps after changing the system time zone
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display timestamps after changing the system time zone.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display dates after changing the system date
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display dates after changing the system date.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display messages received before and after changing the time zone
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display messages received before and after changing the time zone.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display phone numbers according to regional settings
-
-### Steps
-
-1. Open Messaging with the relevant accessibility or locale configuration. Set up the test conditions described above.
-2. Display phone numbers according to regional settings.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The text and subject are not truncated or replaced with different characters.
+- The photo is preserved.
+- The recipient receives the original content.

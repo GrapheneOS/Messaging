@@ -1,120 +1,21 @@
 # Sim Interruptions
----
 
-## Disable a SIM while sending an SMS
+## Preserving sent SMS details after disabling a SIM
 
-### Steps
+### Preconditions
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Disable a SIM while sending an SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Disable a SIM while sending an MMS
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- A conversation with an available recipient exists.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Disable a SIM while sending an MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Send an SMS using one SIM and wait for successful sending.
+2. Disable that SIM in system settings.
+3. Open the conversation and check the status and SIM information of the previously sent message.
+4. Send a new SMS using the remaining active SIM.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Disable a SIM while downloading an MMS
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Disable a SIM while downloading an MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Change the default SIM while sending a message
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Change the default SIM while sending a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Switch the active mobile data SIM while downloading an MMS
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Switch the active mobile data SIM while downloading an MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Reactivate a SIM after a sending failure
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Reactivate a SIM after a sending failure.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Reactivate a SIM after a downloading failure
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Reactivate a SIM after a downloading failure.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The status of the previous SMS and its association with the original SIM remain unchanged.
+- The new SMS is sent using the remaining SIM.
+- Separate messages appear in the history.

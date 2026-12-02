@@ -1,154 +1,82 @@
 # Pin Unpin
----
 
-## Pin one conversation
+## Preserving read status when unpinning
 
-### Steps
+### Preconditions
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Pin one conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Pin multiple conversations
+- There are read pinned and unpinned conversations.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Pin multiple conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive one SMS in a pinned conversation and one in an unpinned conversation.
+2. Open the unpinned conversation and return to the list.
+3. Select the pinned conversation with the new SMS and tap `Unpin`.
+4. Restart Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The unpinned conversation remains unread.
+- The previously opened conversation remains read.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Unpin a conversation
+## Conversation ordering after receiving and sending messages
+
+### Preconditions
+
+- There are several unpinned conversations with different last-message times.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Unpin a conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive an SMS in the conversation at the top of the list and check the order.
+2. Send an SMS in another conversation and return to the list.
+3. Receive an SMS in another conversation and check the list. Wait at least three seconds between operations.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Receiving an SMS in the top conversation does not change the order.
+- After sending, the conversation with the outgoing SMS moves to the top; the others retain their relative order.
+- After the next incoming SMS, its conversation moves to the top, followed by the conversation with the just-sent SMS.
+- Each row displays the latest message of its own conversation.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Pin a previously unpinned conversation
+## Pinning several conversations and changing their order
+
+### Preconditions
+
+- Several conversations contain messages. There is a pinned conversation with the latest message and unpinned conversations with different last-activity times.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Pin a previously unpinned conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select several unpinned conversations, leaving others unselected, and tap `Pin`.
+2. Receive an SMS in an unpinned conversation and check the order.
+3. After a few seconds, receive an SMS in one of the newly pinned conversations and check the order.
+4. Unpin the conversations pinned in the first step and restart Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After pinning, selected conversations appear above unpinned conversations. Pinned conversations are ordered by last activity.
+- An unpinned conversation does not move above pinned conversations.
+- After receiving an SMS, the pinned conversation with the new message moves to the top of the pinned list.
+- After unpinning, the originally pinned conversation remains pinned; others are ordered by last activity. New messages are preserved.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Pin an unread conversation
+## Ordering pinned conversations after receiving an SMS
+
+### Preconditions
+
+- There are several pinned conversations with different last-activity times and unpinned conversations.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Pin an unread conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive an SMS in an unpinned conversation and check the order.
+2. After a few seconds, receive an SMS in a pinned conversation that is not at the top of the list.
+3. Check the order and restart Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Pin a conversation containing a draft
-
-### Steps
-
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Pin a conversation containing a draft.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Pin a group conversation
-
-### Steps
-
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Pin a group conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive a message in a pinned conversation
-
-### Steps
-
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Receive a message in a pinned conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve pinned conversation states after restarting the application
-
-### Steps
-
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Preserve pinned conversation states after restarting the application.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- An unpinned conversation does not move above pinned conversations.
+- After receiving an SMS, the relevant pinned conversation moves to the top of the pinned list. Unpinned conversations remain below pinned conversations.
+- After restarting, the order and latest messages are preserved.

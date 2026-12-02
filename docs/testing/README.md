@@ -8,14 +8,23 @@ QA documentation for the GrapheneOS Messaging application.
 | --- | --- |
 | [Test Plans](test_plans/) | Overall testing strategy and functional coverage. |
 | [Test Suites](test_suites/) | Detailed functional and non-functional test scenarios. |
-| [Test Checklists](test_checklists/) | Smoke, regression, and release testing checklists. |
-| [Test Resources](test_resources/) | Test configurations, test data, attachments, and scripts. |
-| [Guides](guides/) | Environment setup, test data generation, and troubleshooting. |
+| [Test Checklists](test_checklists/) | Smoke and regression testing checklists. |
+| [Investigations](investigations/) | Scenarios and questions requiring further investigation. |
 
 ## Test Plans
 
 - [Master Test Plan](test_plans/master_test_plan.md)
 - [Functional Test Plan](test_plans/functional_test_plan.md)
+
+## Test Checklists
+
+- [Smoke Checklist](test_checklists/smoke_checklist.md)
+- [Regression Checklist](test_checklists/regression_checklist.md)
+
+## Investigations
+
+- [Investigation Checklist](investigations/investigation_checklist.md)
+- [Open Questions](investigations/open_questions.md)
 
 ## Testing Principles
 
@@ -36,7 +45,7 @@ Planned features are documented separately from implemented
 functionality and are not included in active test runs until
 their requirements and implementation are available.
 
-- [Message Search](test_suites/search/README.md)
+- Message Search
 
 ## References
 

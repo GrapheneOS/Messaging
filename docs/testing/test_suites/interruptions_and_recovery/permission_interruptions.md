@@ -1,120 +1,45 @@
 # Permission Interruptions
----
 
-## Revoke Camera permission while working with attachments
+## Selecting recipients after restoring the Contacts permission
 
-### Steps
+### Preconditions
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Revoke Camera permission while working with attachments.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Revoke Microphone permission while recording audio
+- Messaging is set as the default SMS app.
+- All required permissions have been granted.
+- At least two contacts are saved on the device.
+- The OS allows the Contacts permission to be revoked without changing the default SMS app.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Revoke Microphone permission while recording audio.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the new conversation screen and select one contact without confirming creation.
+2. Open `Settings > Apps > Messaging > Permissions > Contacts` and select `Don't allow`.
+3. Return to Messaging and grant the Contacts permission.
+4. Reopen the new conversation screen and select both contacts.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Without the Contacts permission, the required permissions prompt appears.
+- After granting the permission, both contacts are available for selection.
+- Messages are not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Revoke media access permission while selecting an attachment
+## Preserving a draft when changing the default SMS app
+
+### Preconditions
+
+- Messaging is set as the default SMS app.
+- Another SMS app is installed.
+- The conversation contains a saved draft with text and a photo.
 
 ### Steps
 
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Revoke media access permission while selecting an attachment.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open the conversation containing the draft.
+2. Open `Settings > Apps > Default apps > SMS app` and select another SMS app.
+3. Launch Messaging and set it as the default SMS app again.
+4. Open the conversation and check the draft.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Revoke Contacts permission while the recipient selection screen is open
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Revoke Contacts permission while the recipient selection screen is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Revoke Notifications permission while unread messages exist
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Revoke Notifications permission while unread messages exist.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Change the default SMS application while sending a message
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Change the default SMS application while sending a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Restore the corresponding functionality after granting permission again
-
-### Steps
-
-1. Open a test conversation with a recorded pre-interruption state. Set up the test conditions described above.
-2. Restore the corresponding functionality after granting permission again.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The text and photo are preserved in the draft.
+- The message is not sent automatically.

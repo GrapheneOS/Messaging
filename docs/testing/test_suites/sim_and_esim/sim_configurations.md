@@ -1,239 +1,41 @@
 # Sim Configurations
----
 
-## Launch the application without a SIM
+## Using one active SIM and switching to the other after disabling the first
 
-### Steps
+### Preconditions
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Launch the application without a SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use the application with one physical SIM
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- A conversation with an available recipient exists.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use the application with one physical SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Disable one SIM in system settings, leaving the other active.
+2. Open a conversation, send an SMS, and receive a reply to the active number.
+3. Enable the disabled SIM and disable the previously active SIM.
+4. Send an SMS and receive a reply to the new active number.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- In each state, the SMS is sent using the only active SIM.
+- The recipient sees the corresponding sender's number.
+- Replies appear in the history and are associated with the SIM to which they were sent.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Use the application with one eSIM
+## Receiving SMS on different SIMs at the same time
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Messages can be sent to both device numbers.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use the application with one eSIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Send SMS messages from different numbers to different SIMs on the test device at nearly the same time.
+2. Open the corresponding conversations.
+3. Check the content and displayed SIM information for each incoming message.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use the application with two active physical SIM cards on a supported device
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use the application with two active physical SIM cards on a supported device.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use the application with a physical SIM and an eSIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use the application with a physical SIM and an eSIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use the application with two active eSIMs on a supported device
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use the application with two active eSIMs on a supported device.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use the application with one active and one disabled SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use the application with one active and one disabled SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display active SIM cards
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display active SIM cards.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display carrier names
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display carrier names.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display custom SIM names
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display custom SIM names.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display SIM cards with identical names
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display SIM cards with identical names.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display SIM cards with long names
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display SIM cards with long names.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the SIM selector when multiple SIM cards are active
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display the SIM selector when multiple SIM cards are active.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the interface when only one SIM is active
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Display the interface when only one SIM is active.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- Each SMS appears in the corresponding conversation, without duplicates.
+- The receiving SIM information matches the number to which the SMS was sent.

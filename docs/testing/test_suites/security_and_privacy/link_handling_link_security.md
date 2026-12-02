@@ -1,188 +1,47 @@
 # Link Handling Link Security
----
 
-## Handle hyperlinks containing unsupported URI schemes
+## Long-pressing a link without opening the browser
 
-### Steps
+### Preconditions
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle hyperlinks containing unsupported URI schemes.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+- The conversation contains an SMS with a link, and a browser is installed.
 
-### Expected Result
+### Test Data
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle malformed URLs
+- `before https://example.com/ after`.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle malformed URLs.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press the link and release your finger.
+2. Check the selection.
+3. Select `Copy link`.
+4. Paste the result into a text editor.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The browser does not launch.
+- The link is selected, and its full address is copied without adjacent words.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Handle hyperlinks containing redirects
+## Viewing an SMS containing a link without opening the browser
+
+### Preconditions
+
+- A browser is installed.
+- `YouTube link previews` is disabled in `Settings > Privacy`.
+
+### Test Data
+
+- `https://example.com/?a=1&b=2`.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle hyperlinks containing redirects.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive an SMS with a link.
+2. Open the notification and conversation without tapping the link.
+3. Return to the conversation list and reopen the conversation.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle hyperlinks containing an IP address instead of a domain name
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle hyperlinks containing an IP address instead of a domain name.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle hyperlinks containing a non-standard port
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle hyperlinks containing a non-standard port.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Handle hyperlinks containing encoded characters
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Handle hyperlinks containing encoded characters.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that hyperlinks are not opened automatically when receiving an SMS
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify that hyperlinks are not opened automatically when receiving an SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that hyperlinks are not opened automatically when viewing a message
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Verify that hyperlinks are not opened automatically when viewing a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Apply the updated link opening mode to previously received messages
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Apply the updated link opening mode to previously received messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Apply the updated link opening mode to newly received messages
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Apply the updated link opening mode to newly received messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve the selected link opening mode after restarting the application
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Preserve the selected link opening mode after restarting the application.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The browser does not open automatically when receiving or viewing the SMS.
+- The link text is preserved.

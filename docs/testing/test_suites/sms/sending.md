@@ -1,639 +1,103 @@
 # Sending
----
 
-## Send an SMS to a saved contact
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send an SMS to an unknown phone number
+## Sending several consecutive SMS messages
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- An SMS recipient is available.
+- Network connectivity is available.
 
 ### Steps
 
-1. Open Messaging and select a recipient for this test.
-2. Enter the test phone number in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
+1. Send several SMS messages in succession with distinguishable text.
+2. Open the conversation history.
+3. Check the received messages on the other device.
+4. Compare the message content and count.
 
 ### Expected Result
 
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
+- Both histories contain all sent messages.
+- The text of each message is preserved, with no duplicates or missing messages.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Send an SMS to an international phone number
+## Retrying SMS sending after network recovery
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- An SMS recipient is available.
+- On the test device, sending SMS without connectivity fails instead of waiting for the network to return.
 
 ### Steps
 
-1. Open Messaging and select a recipient for this test.
-2. Enter the test phone number in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
+1. Disable cellular service (for example, enable airplane mode and turn off Wi-Fi if it is used for SMS).
+2. Try to send an SMS and wait for an error.
+3. Restore connectivity.
+4. Retry sending the failed message.
+5. Check the conversation history and the recipient's device.
 
 ### Expected Result
 
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
+- The failed message is not displayed as successfully sent.
+- After retrying, the recipient receives the message once.
+- The history contains no extra successfully sent entry.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Send an SMS from a new conversation
+## Sending the same text again
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A conversation with an available SMS recipient is open.
 
 ### Steps
 
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
+1. Enter and send a text message.
+2. After the message field clears, enter the same text again and send it.
+3. Check the history on both devices.
 
 ### Expected Result
 
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
+- Two separate outgoing SMS messages appear in the conversation.
+- The recipient receives both messages with identical text.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Send an SMS from an existing conversation
+## Sending and receiving SMS without internet access
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A SIM card is active, and SMS is available without mobile data or Wi-Fi.
 
 ### Steps
 
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
+1. Turn off Wi-Fi and mobile data, leaving cellular service enabled.
+2. Send an SMS.
+3. Receive a reply.
+4. Return to the conversation list and reopen the conversation.
 
 ### Expected Result
 
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
+- SMS can be sent and received without internet access.
+- Both messages are saved in the history.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Send an SMS from an archived conversation
+## Replying to an SMS from a short code
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A test short code that supports sending and receiving SMS is available.
+- Do not use paid or public services.
 
 ### Steps
 
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
+1. Receive an SMS from the short code.
+2. Open the conversation and send a reply.
+3. Check that the test service receives the reply.
+4. Receive another SMS from that number.
 
 ### Expected Result
 
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send multiple consecutive messages
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send messages to different recipients consecutively
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send and receive SMS messages simultaneously
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Tap the Send button rapidly multiple times
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing one character
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter A in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing digits
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter 0123456789 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing special characters
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter ^{}[]~|€ in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing emojis
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter 🙂 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a multiline message
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter Line 1\nLine 2 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing Unicode characters
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter Привет in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing RTL text
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter مرحبا in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing a hyperlink
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter https://example.com/?a=1 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send a message containing a phone number
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter the test phone number in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Attempt to send an empty message
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter empty text in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- No false successful delivery is shown. Empty or whitespace-only input must not create an unintended empty SMS; for unavailable transport record whether dispatch is blocked, queued or fails.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Attempt to send a message containing whitespace only
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter three spaces in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- No false successful delivery is shown. Empty or whitespace-only input must not create an unintended empty SMS; for unavailable transport record whether dispatch is blocked, queued or fails.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send an SMS with Wi-Fi disabled
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send an SMS with mobile data disabled
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Attempt to send an SMS without cellular network coverage
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- No false successful delivery is shown. Empty or whitespace-only input must not create an unintended empty SMS; for unavailable transport record whether dispatch is blocked, queued or fails.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Attempt to send an SMS in airplane mode without an available SMS transport
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- No false successful delivery is shown. Empty or whitespace-only input must not create an unintended empty SMS; for unavailable transport record whether dispatch is blocked, queued or fails.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Attempt to send an SMS without an active SIM
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- No false successful delivery is shown. Empty or whitespace-only input must not create an unintended empty SMS; for unavailable transport record whether dispatch is blocked, queued or fails.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Send an SMS while internationally roaming
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Verify message content on the recipient's device
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Verify that sent messages are not duplicated
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- When sending succeeds, the recipient receives the complete message and the sender sees the correct status.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- All messages appear in one conversation with the short code.
+- The reply is addressed to the correct number.

@@ -1,155 +1,190 @@
 # Class 0 Sms
----
 
-## Receive a Class 0 SMS
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Receive a Class 0 SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display Class 0 SMS content
+## Saving Class 0 SMS
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A test sender of Class 0 SMS (a message displayed immediately on the screen) is available.
+- The device is unlocked.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Display Class 0 SMS content.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive a Class 0 SMS.
+2. Check the message text on the screen.
+3. Tap `Save`.
+4. Open the conversation list and the conversation with the sender.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The dialog closes.
+- The received message is saved in the conversation and marked as read.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display the Class 0 SMS sender
+## Dismissing Class 0 SMS without saving
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A test sender of Class 0 SMS is available.
+- The conversation with the sender contains a standard SMS.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Display the Class 0 SMS sender.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive a Class 0 SMS.
+2. Tap `Cancel`.
+3. Open the conversation with the sender.
+4. Close and reopen Messaging.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The Class 0 SMS is not saved in the history.
+- The previously received standard SMS remains accessible.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Save a Class 0 SMS
+## Automatically saving Class 0 SMS
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A test sender of Class 0 SMS is available.
+- The device screen remains on for at least five minutes.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Save a Class 0 SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive a Class 0 SMS.
+2. Do not tap `Save` or `Cancel` for five minutes.
+3. Check the conversation list without opening the conversation with the sender.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The dialog closes after approximately five minutes.
+- The message is saved as unread.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Dismiss a Class 0 SMS without saving it
+## Saving and dismissing several consecutive Class 0 SMS messages
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- Test senders of Class 0 SMS are available.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Dismiss a Class 0 SMS without saving it.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive a Class 0 SMS.
+2. Without closing the dialog, receive two more Class 0 SMS messages with different text, including one from a different sender.
+3. Save the first message, cancel the second, and save the third.
+4. Check the conversations with the senders.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The dialogs appear in the order the messages were received.
+- Only the first and third messages are saved, each in its corresponding conversation, without duplicates.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive multiple Class 0 SMS messages
+## Receiving Class 0 SMS while editing a draft
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A test sender of Class 0 SMS is available.
+- A conversation with a different contact is open.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Receive multiple Class 0 SMS messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter draft text.
+2. Receive a Class 0 SMS from another sender.
+3. Tap `Save`.
+4. Return to the draft.
+5. Open the conversation with the Class 0 SMS sender.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The Class 0 SMS is saved in the corresponding conversation.
+- The draft is unchanged and is not sent automatically.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive a Class 0 SMS while the device is locked
+## Saving one of two identical Class 0 SMS messages
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A test sender of Class 0 SMS is available.
 
 ### Steps
 
-1. Open a controlled SMS conversation. Set up the test conditions described above.
-2. Receive a Class 0 SMS while the device is locked.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive a Class 0 SMS and tap `Save`.
+2. Receive another Class 0 SMS with the same text and tap `Cancel`.
+3. Open the conversation with the sender.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Only the first message is saved in the history.
+- The second message is not added.
 
-### Review Status
+---
 
-Draft: confirm the expected behavior in the source code or on a test device.
+## Class 0 SMS auto-save after screen rotation
+
+### Preconditions
+
+- A test sender of Class 0 SMS is available.
+- Auto-rotate is enabled.
+- The screen remains on for at least five minutes.
+
+### Steps
+
+1. Receive a Class 0 SMS and note the time it appears.
+2. After two minutes, rotate the device and return it to the original orientation.
+3. Do not tap `Save` or `Cancel`.
+4. Five minutes after receiving the message, check the conversation list.
+
+### Expected Result
+
+- The same text is displayed after rotation.
+- Auto-save occurs approximately five minutes after the dialog appeared, not after rotation.
+- The history contains one unread message.
+
+---
+
+## Class 0 SMS auto-save when another message is received
+
+### Preconditions
+
+- Test senders of Class 0 SMS are available.
+- The screen remains on.
+
+### Steps
+
+1. Receive a Class 0 SMS.
+2. After 30 seconds, receive another Class 0 SMS without dismissing the first.
+3. Wait for the first message to be saved automatically.
+4. After the second dialog appears, wait 30 seconds and tap `Cancel`.
+5. Check the conversation list.
+
+### Expected Result
+
+- The first SMS is automatically saved as unread after five minutes.
+- The second dialog does not close at the same time as the first.
+- The second message is not saved after canceling.
+
+---
+
+## Class 0 SMS auto-save after putting the app in the background
+
+### Preconditions
+
+- A test sender of Class 0 SMS is available.
+- The screen remains on.
+
+### Steps
+
+1. Receive a Class 0 SMS and note the time it appears.
+2. After one minute, go to the home screen.
+3. After another minute, return to Messaging through Recent Apps.
+4. Do not tap `Save` or `Cancel`; wait until five minutes have elapsed since the dialog appeared.
+
+### Expected Result
+
+- The same message is displayed after returning.
+- It is saved automatically approximately five minutes after it first appeared.
+- The history contains one unread SMS.

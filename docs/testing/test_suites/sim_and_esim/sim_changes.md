@@ -1,307 +1,42 @@
 # Sim Changes
----
 
-## Disable the selected SIM before sending a message
+## Selecting another SIM after disabling the conversation's SIM
 
-### Steps
+### Preconditions
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Disable the selected SIM before sending a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Disable one of two active SIM cards
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- The conversation uses a SIM other than the system default SIM.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Disable one of two active SIM cards.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enter message text.
+2. Disable the selected SIM in system settings under `Settings > Network & internet > SIMs`.
+3. Return to the conversation and check the SIM selection and draft.
+4. Send an SMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The draft is preserved.
+- The unavailable SIM is not used for sending; the available default SIM is selected.
+- The recipient receives the SMS from the number of the available SIM.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Disable all SIM cards
+## Changing the default SIM before sending to a new recipient
+
+### Preconditions
+
+- Two SIM cards with different numbers are active; SMS sending and receiving are available on both.
+- Available numbers without existing conversations are available. One SIM is set as the system default for SMS.
 
 ### Steps
 
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Disable all SIM cards.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Create a conversation with a new number, do not select a SIM manually, and send an SMS.
+2. In system settings under `Settings > Network & internet > SIMs`, change the default SIM for SMS (the option may vary by OS).
+3. Create a conversation with another new number, do not select a SIM manually, and send an SMS.
+4. Check the sender's number on the recipients' devices.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Re-enable a SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Re-enable a SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Remove a physical SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Remove a physical SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Replace a physical SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Replace a physical SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Disable an eSIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Disable an eSIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Reactivate an eSIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Reactivate an eSIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Change a SIM name
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Change a SIM name.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Update the SIM selector after changing a SIM name
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Update the SIM selector after changing a SIM name.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Update the SIM selector after disabling a SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Update the SIM selector after disabling a SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Update the SIM selector after activating a SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Update the SIM selector after activating a SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use SIM cards from different carriers
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use SIM cards from different carriers.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use SIM cards from different countries
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use SIM cards from different countries.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Use a SIM while internationally roaming
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Use a SIM while internationally roaming.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve message history after replacing a SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Preserve message history after replacing a SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve settings after switching SIM cards
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Preserve settings after switching SIM cards.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Send a message after replacing a SIM
-
-### Steps
-
-1. Open Android SIM settings and a test conversation. Set up the test conditions described above.
-2. Send a message after replacing a SIM.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The first SMS is sent using the original default SIM.
+- The second SMS from the new conversation is sent using the new system default SIM.

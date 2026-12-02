@@ -1,295 +1,130 @@
 # Widget Contact Updates
----
 
-## Add a name to a contact previously displayed only by phone number
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Add a name to a contact previously displayed only by phone number.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Add an avatar to a contact previously displayed only by phone number
+## Updating a widget after saving an unknown number in Contacts
 
 ### Preconditions
 
-- Configure both widget types on the launcher with test conversations.
+- A conversation with an unknown number exists.
+- A Conversation Widget large enough to display an avatar has been added.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Add an avatar to a contact previously displayed only by phone number.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Save the number in Contacts with a name and photo.
+2. Return to the home screen.
+3. Receive an SMS from this number.
+4. Open the conversation from the widget.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
+- After updating, the saved contact details and new message are displayed.
+- The widget opens the existing conversation with its preserved history.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Add a contact name and avatar simultaneously
+## Updating a contact name and avatar in both widget types
 
 ### Preconditions
 
-- Configure both widget types on the launcher with test conversations.
+- A conversation with a saved contact exists.
+- Both widget types have been added at sizes that display avatars.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Add a contact name and avatar simultaneously.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Change the contact's name and photo in Contacts.
+2. Return to the home screen.
+3. Receive an SMS from the contact.
+4. Check both widgets.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
+- Both widgets display the new name.
+- Visible avatars match the new photo.
+- The new SMS appears in the existing conversation.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Change a contact name
+## Deleting and recreating a contact with active widgets
 
 ### Preconditions
 
-- Configure both widget types on the launcher with test conversations.
+- A saved contact with an avatar and conversation exists.
+- Both widget types have been added.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Change a contact name.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Delete the contact in Contacts.
+2. Check the widgets.
+3. Save the same number again with a different name and photo.
+4. Receive a new SMS from the contact.
+5. Check the widgets.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
+- After deletion, the number and default avatar are displayed.
+- After recreating the contact, the new name and photo are displayed.
+- The new SMS appears in the previous conversation.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Change a contact avatar
+## Updating a contact name in widgets when receiving an SMS
 
 ### Preconditions
 
-- Configure both widget types on the launcher with test conversations.
+- Both widget types have been added for a saved contact.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Change a contact avatar.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Change the contact's name in Contacts and save it.
+2. Immediately after the change, receive an SMS from the contact.
+3. Return to the home screen.
+4. Open the conversation from each widget.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
+- Both widgets display the new name and received SMS.
+- The old name does not return.
+- Both widgets open the original conversation.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Remove a contact avatar
+## Updating large avatars in widgets
 
 ### Preconditions
 
-- Configure both widget types on the launcher with test conversations.
+- Both widget types have been added with avatars displayed for saved contacts.
+- Two different photos have been prepared for avatars: one normal-sized and one 4096×4096 pixels.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Remove a contact avatar.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Set the normal-sized photo as the contact avatar. Check the app and widgets.
+2. Replace the avatar with the 4096×4096 photo.
+3. Receive an SMS from the contact and check both widgets.
+4. Open the conversation from each widget.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
+- The app and widgets display the contact's new photo.
+- The new avatar does not replace avatars of other contacts.
+- Both widgets open the correct conversation.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Remove a contact name
+## Adding a Conversation Widget for a contact without message history
 
 ### Preconditions
 
-- Configure both widget types on the launcher with test conversations.
+- A saved contact exists in Contacts without a conversation yet.
+- A Conversation List Widget has been added.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Remove a contact name.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Add a Conversation Widget and select the contact.
+2. Check that the contact has not received a message automatically.
+3. Open the new widget and send an SMS.
+4. Return to the home screen.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Delete a contact
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Delete a contact.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Recreate a previously deleted contact
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Recreate a previously deleted contact.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update contact information while Messaging is closed
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update contact information while Messaging is closed.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update contact information after receiving a new message
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update contact information after receiving a new message.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update contact information after sending a new message
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update contact information after sending a new message.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display contact information after revoking Contacts permission
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display contact information after revoking Contacts permission.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update contact information after granting Contacts permission again
-
-### Preconditions
-
-- Configure both widget types on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update contact information after granting Contacts permission again.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- Configuring the widget does not send a message.
+- After explicitly sending, the recipient receives one SMS.
+- The widget opens and displays the history of the selected contact.

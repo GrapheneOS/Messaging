@@ -1,222 +1,108 @@
 # Delete
----
 
-## Delete an incoming message
+## Selecting several messages and canceling deletion
 
-### Steps
+### Preconditions
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete an incoming message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete an outgoing message
+- The conversation contains several SMS messages.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete an outgoing message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press a message to select it.
+2. Select another message and check the counter.
+3. Deselect one of the messages.
+4. Tap `Delete` and cancel deletion.
+5. Select the message to delete again, tap `Delete` and confirm.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The counter shows the actual number of selected messages.
+- After cancellation, all messages remain in the conversation.
+- After confirmation, only the selected message is deleted; the others are preserved.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Delete an MMS
+## Receiving a new SMS after deleting the last message
+
+### Preconditions
+
+- A conversation contains only one remaining message.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete an MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Delete the last message in the conversation.
+2. Return to the list and select the same recipient by creating a conversation.
+3. Send a new SMS from that number on another device.
+4. Open the history.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The deleted message is not restored.
+- The new SMS appears in the conversation.
+- Other conversations remain unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Delete a failed message
+## Deleting one MMS among other messages
+
+### Preconditions
+
+- The conversation contains SMS messages and several downloaded MMS messages with different photos.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete a failed message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select one MMS.
+2. Tap `Delete` and confirm deletion.
+3. Open a photo from another MMS.
+4. Close and relaunch Messaging, then check the history.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- Only the selected MMS is deleted.
+- The other messages remain in their original positions.
+- Photos from the remaining MMS messages open.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Delete an undownloaded MMS
+## Preserving a photo after deleting its message
+
+### Preconditions
+
+- An MMS with a photo has been received.
+- The device has enough free storage space.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete an undownloaded MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the MMS and tap `Save attachment`.
+2. Find and open the saved photo in Files.
+3. Delete the original MMS.
+4. Close and relaunch Messaging.
+5. Open the photo in Files again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The MMS is deleted from the conversation.
+- The previously saved photo remains in Files and can be opened.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Delete multiple messages
+## Changing message selection after canceling deletion
+
+### Preconditions
+
+- The conversation contains several messages.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete multiple messages.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select several messages and tap `Delete`.
+2. Cancel deletion.
+3. Check that all messages remain.
+4. Clear the previous selection and select a different set of messages.
+5. Tap `Delete` and confirm.
+6. Open the conversation again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete SMS and MMS messages simultaneously
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete SMS and MMS messages simultaneously.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Cancel message deletion
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Cancel message deletion.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete the first message in a conversation
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete the first message in a conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete the latest message in a conversation
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete the latest message in a conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete all messages in a conversation
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete all messages in a conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Delete a message from a group conversation
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Delete a message from a group conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve unselected messages after bulk deletion
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Preserve unselected messages after bulk deletion.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- Nothing is deleted after cancellation.
+- After confirmation, only messages in the latest selection are deleted.
+- The remaining messages are preserved.

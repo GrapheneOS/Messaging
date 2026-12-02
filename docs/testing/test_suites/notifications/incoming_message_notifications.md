@@ -1,568 +1,120 @@
 # Incoming Message Notifications
----
 
-## Receive a notification for a new SMS
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification for a new SMS.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a notification for a new MMS
+## Receiving notifications after restoring Notifications permission
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- Messaging is set as the default SMS app.
+- Notifications are allowed; the conversation is neither blocked nor snoozed.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification for a new MMS.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Open `Settings > Apps > Messaging > Permissions > Notifications` and disable notifications.
+2. Close and relaunch Messaging.
+3. Send an SMS, verify delivery and minimize the app.
+4. Receive a reply SMS and check the notification shade.
+5. Allow notifications again through system settings.
+6. Receive another SMS without opening the conversation.
+7. Open the conversation and check its history.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- With notifications disabled, SMS messages can be sent and received, and onboarding does not appear.
+- No notification appears for an SMS received while notifications are disabled.
+- After restoring permission, a notification appears for the new SMS.
+- All sent and received messages appear in the conversation without duplicates.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive a notification for a group message
+## Updating a notification when several SMS messages arrive
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- Notifications are enabled.
+- The conversation with a saved contact is not open.
+- There are no Messaging notifications in the notification shade.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification for a group message.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Put Messaging in the background and receive an SMS.
+2. Expand the notification.
+3. Receive several more SMS messages from the same contact.
+4. Expand the updated notification.
+5. Open the conversation from it.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- The notification shade contains one notification for this conversation, showing received messages in arrival order.
+- All SMS messages appear in the history.
+- The notification disappears after opening the conversation.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive a notification from a saved contact
+## Checking the notification limit for different conversations
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- 41 different test numbers are available to send SMS messages.
+- Messaging notifications are allowed and previous notifications are cleared.
+- The numbers are not blocked or snoozed.
+- Android does not impose a notification limit below the Messaging limit being tested.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification from a saved contact.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Receive SMS messages from 40 different numbers without opening Messaging.
+2. Check the notifications.
+3. Receive an SMS from one more number.
+4. Tap the notification for additional conversations.
+5. Check the list.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- With 40 conversations, the additional-conversations notification does not appear.
+- After receiving an SMS from the 41st number, no more than 40 individual notifications and a notification for the remaining conversation appear.
+- Tapping the notification for additional conversations opens the list with all received SMS messages.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive a notification from an unknown phone number
+## Replying from a notification when a saved draft exists
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- The conversation contains a saved text draft.
+- One SIM is active on the device.
+- Notifications are enabled.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification from an unknown phone number.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Minimize Messaging and receive an SMS in this conversation.
+2. Tap `Reply` in the notification, enter different text and send.
+3. Open the conversation.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
+- The recipient receives the reply text, not the draft text.
+- The history contains the incoming message and sent reply.
+- The previous draft remains in the input field.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive a notification from an alphanumeric sender
+## Preserving the selected SIM after closing the notification shade
 
 ### Preconditions
 
-- Use a test sender; configure notification permission and channel unless the title changes them.
+- Two SIMs are active on the device.
+- The second SIM is selected in the first conversation and message text has been entered.
+- An SMS can be received on the first SIM in another conversation.
 
 ### Steps
 
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification from an alphanumeric sender.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
+1. Open the first conversation with the draft.
+2. Receive an SMS in the second conversation on the first SIM.
+3. Swipe down from the top edge to open the notification shade. Do not tap the notification.
+4. Swipe up to close the notification shade.
+5. Check the draft and selected SIM, then send the message.
 
 ### Expected Result
 
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a notification from a short code
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification from a short code.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display the sender's name
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display the sender's name.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display the sender's phone number
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display the sender's phone number.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display the sender's avatar
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display the sender's avatar.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display message content
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display message content.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a long message
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display a long message.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a multiline message
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display a multiline message.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display emojis
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display emojis.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a message containing an attachment
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display a message containing an attachment.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Verify notification behavior while the corresponding conversation is open
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Verify notification behavior while the corresponding conversation is open.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a notification while another conversation is open
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification while another conversation is open.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a notification while the conversation list is open
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification while the conversation list is open.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a notification while the application is in the background
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification while the application is in the background.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a notification while the application is closed
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification while the application is closed.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a notification while the device is locked
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive a notification while the device is locked.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive multiple notifications from one conversation
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive multiple notifications from one conversation.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive notifications from multiple conversations
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Receive notifications from multiple conversations.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Group notifications
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Group notifications.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update an existing notification after receiving a new message
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Update an existing notification after receiving a new message.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a message sending failure notification
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display a message sending failure notification.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display an MMS downloading failure notification, if supported
-
-### Preconditions
-
-- Use a test sender; configure notification permission and channel unless the title changes them.
-
-### Steps
-
-1. Open Messaging and prepare the conversation and notification state in the title.
-2. Display an MMS downloading failure notification, if supported.
-3. Check the Android notification shade and the corresponding conversation; compare sender, content and target with the test message.
-
-### Expected Result
-
-- Notification behavior reflects the configured permission, channel and conversation state; any notification action targets the correct conversation.
-
-### Review Status
-
-Check that the feature is available in this build before running the test.
+- After closing the shade, the original conversation is open, and the draft text and second SIM selection are preserved.
+- The message is sent using the second SIM.
+- The received SMS is saved in the second conversation.

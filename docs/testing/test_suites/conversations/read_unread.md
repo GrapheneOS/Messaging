@@ -1,154 +1,105 @@
 # Read Unread
----
 
-## Display a new conversation as unread
+## Changing read status by swiping
 
-### Steps
+### Preconditions
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Display a new conversation as unread.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Mark an existing conversation as unread after receiving a message
+- The main list contains several read conversations.
+- The interface language is English.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Mark an existing conversation as unread after receiving a message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Swipe one conversation towards `Mark as unread` until the action triggers.
+2. Check the read status of this and the other conversations.
+3. Swipe the same conversation again for `Mark as read`.
+4. Check read status and ensure the conversation did not move to `Archived`.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After the first swipe, the selected conversation is unread; after the second, it is read.
+- The other conversations remain read.
+- Conversations remain in the main list and are not archived.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Update the conversation state after opening an unread message
+## Marking archived conversations as read
+
+### Preconditions
+
+- The archive and main list contain unread conversations. No new messages arrive during the test.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Update the conversation state after opening an unread message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Open `Archived`.
+2. Select several unread conversations in the archive and tap `Mark as read`.
+3. Check the main list.
+4. Return to the archive and open one of the conversations.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The selected conversations remain archived and are displayed as read.
+- Unread conversations in the main list remain unread.
+- Histories remain unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive multiple unread messages in one conversation
+## Changing conversation read status independently
+
+### Preconditions
+
+- The list contains several read conversations.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Receive multiple unread messages in one conversation.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Receive SMS messages in different conversations.
+2. Open the first conversation and return to the list.
+3. Receive another SMS in the first conversation without opening it.
+4. Open the second conversation and return to the list.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After opening the first conversation, it is read; the second remains unread.
+- After receiving another SMS, the first conversation becomes unread again.
+- Opening the second conversation does not change the first conversation's status.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive unread messages in multiple conversations
+## Changing read status of several conversations
+
+### Preconditions
+
+- There are several read and unread conversations.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Receive unread messages in multiple conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select unread conversations and tap `Mark as read`.
+2. Select several read conversations, leaving others unselected, and tap `Mark as unread`.
+3. Open one of the conversations marked unread and return to the list.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- After the first action, all conversations are read.
+- After the second action, the selected conversations are unread; the others remain read.
+- After opening one unread conversation, the other selected conversations remain unread. Histories are unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Receive a message while the corresponding conversation is open
+## Sending failure and a new unread message in different conversations
+
+### Preconditions
+
+- There are two read conversations.
+- SMS sending and receiving are available.
+- Without connectivity, sending on the device fails rather than automatically resuming when the network is restored.
 
 ### Steps
 
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Receive a message while the corresponding conversation is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Enable airplane mode and turn off Wi-Fi.
+2. Try to send an SMS in one conversation. Wait for the sending error.
+3. Restore connectivity and receive an SMS in the other conversation.
+4. Check the list, open the unread conversation and return to the list.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Receive a message while another conversation is open
-
-### Steps
-
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Receive a message while another conversation is open.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve unread conversation states after restarting the application
-
-### Steps
-
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Preserve unread conversation states after restarting the application.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Verify that opening one unread conversation does not change the state of other unread conversations
-
-### Steps
-
-1. Open the conversation list or target conversation. Set up the test conditions described above.
-2. Verify that opening one unread conversation does not change the state of other unread conversations.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- One conversation displays a sending error; the other is marked unread.
+- After opening the unread conversation, the sending error in the other conversation remains.

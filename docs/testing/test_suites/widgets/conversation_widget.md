@@ -1,568 +1,130 @@
 # Conversation Widget
----
 
-## Add a widget for a specific conversation
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Add a widget for a specific conversation.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Select a conversation with a saved contact
+## Message limit in the Conversation Widget
 
 ### Preconditions
 
-- Configure the Conversation Widget on the launcher with test conversations.
+- A conversation contains more than 25 distinguishable messages.
+- A Conversation Widget can be added to the home screen.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Select a conversation with a saved contact.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Add a widget for this conversation.
+2. Scroll to the end of the messages in the widget and count them.
+3. Tap the action to view additional messages.
+4. Check the full conversation in Messaging.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
+- The widget displays no more than 25 messages.
+- The link opens the full history, including older messages.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Select a conversation with an unknown phone number
+## Updating widgets after deleting the newest message
 
 ### Preconditions
 
-- Configure the Conversation Widget on the launcher with test conversations.
+- A conversation contains several SMS messages.
+- A Conversation Widget for this conversation and a Conversation List Widget have been added.
+- Other conversations exist in the list.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Select a conversation with an unknown phone number.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Delete the latest SMS in the selected conversation.
+2. Return to the home screen and wait for the widgets to update.
+3. Open the conversation from the widget.
 
 ### Expected Result
 
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
+- The Conversation Widget no longer shows the deleted SMS.
+- The Conversation List Widget shows the previous message text below the conversation name.
+- Other conversations in the widget remain unchanged.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Select a group conversation
+## Updating both widget types after sending and receiving SMS
 
 ### Preconditions
 
-- Configure the Conversation Widget on the launcher with test conversations.
+- A Conversation List Widget and a Conversation Widget for one conversation have been added.
+- This and other conversations contain messages.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Select a group conversation.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Receive an SMS in the selected conversation.
+2. Check both widgets.
+3. Open the conversation from the Conversation Widget and send a reply.
+4. Return to the home screen.
 
 ### Expected Result
 
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
+- After receiving and sending, the Conversation List Widget displays the latest message text.
+- The Conversation Widget displays both new messages in chronological order.
+- Messages from other conversations do not appear in it.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Cancel conversation selection
+## Displaying an MMS in a widget before and after downloading
 
 ### Preconditions
 
-- Configure the Conversation Widget on the launcher with test conversations.
+- A SIM is active.
+- `Auto-retrieve` is disabled in settings.
+- A Conversation Widget has been added for a conversation that can receive MMS.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Cancel conversation selection.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Receive an MMS with a photo without opening the conversation.
+2. Check the widget.
+3. Open the conversation from the widget and tap `Download`.
+4. Wait for the download and return to the home screen.
 
 ### Expected Result
 
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
+- Before downloading, a pending download state is displayed; the unavailable attachment is not shown as downloaded.
+- After downloading, the received content is displayed without duplicates.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Display a contact name
+## Displaying sending failure and retry in a widget
 
 ### Preconditions
 
-- Configure the Conversation Widget on the launcher with test conversations.
+- A Conversation Widget has been added for a conversation with an available recipient.
+- On the test device, sending SMS without connectivity fails instead of waiting for the network to return.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Display a contact name.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Enable airplane mode, disable Wi-Fi and try to send an SMS.
+2. Wait for the failure and check the widget.
+3. Restore connectivity and retry sending.
+4. Check the widget again.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
+- The widget displays the sending failure.
+- After a successful retry, the error disappears.
+- The recipient receives one message and the history contains no extra entries.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Display an unknown contact's phone number
+## Updating read status in the conversation list widget
 
 ### Preconditions
 
-- Configure the Conversation Widget on the launcher with test conversations.
+- Several unread conversations exist.
+- A Conversation List Widget and a Conversation Widget for one of them have been added.
 
 ### Steps
 
-1. Record the initial widget content and corresponding conversation state.
-2. Display an unknown contact's phone number.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
+1. Open the conversation from the Conversation Widget.
+2. Return to the home screen.
+3. Check the read status in the list widget.
+4. Open another unread conversation from the list widget.
 
 ### Expected Result
 
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a contact avatar
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display a contact avatar.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a default contact avatar
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display a default contact avatar.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The displayed identity reflects the current permitted Contacts data; message history and conversation association remain unchanged.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display message history
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display message history.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display incoming messages
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display incoming messages.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display outgoing messages
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display outgoing messages.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display long messages
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display long messages.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display multiline messages
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display multiline messages.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display emojis
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display emojis.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display messages containing attachments
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display messages containing attachments.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display group conversation messages
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Display group conversation messages.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after receiving an SMS
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after receiving an SMS.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after receiving an MMS
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after receiving an MMS.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after sending a message
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after sending a message.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after deleting a message
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after deleting a message.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after deleting all messages in the conversation
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after deleting all messages in the conversation.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after deleting the associated conversation
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after deleting the associated conversation.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after archiving the associated conversation
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after archiving the associated conversation.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Update the widget after unarchiving the associated conversation
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Update the widget after unarchiving the associated conversation.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Open the corresponding conversation
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Open the corresponding conversation.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Scroll message history within the widget
-
-### Preconditions
-
-- Configure the Conversation Widget on the launcher with test conversations.
-
-### Steps
-
-1. Record the initial widget content and corresponding conversation state.
-2. Scroll message history within the widget.
-3. Return to the launcher and compare the affected widget with the conversation or Contacts data; check unrelated widgets remain associated with their original conversations.
-
-### Expected Result
-
-- The affected widget reflects the resulting data or configuration without displaying stale or unrelated conversation content.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- The opened conversation is marked as read.
+- The other conversations remain unread until opened.
+- Each conversation's history is preserved.

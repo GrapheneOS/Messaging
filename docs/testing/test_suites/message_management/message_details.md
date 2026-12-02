@@ -1,239 +1,82 @@
 # Message Details
----
 
-## Open Message Details
+## Details of incoming and outgoing SMS messages
 
-### Steps
+### Preconditions
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Open Message Details.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display details of an incoming SMS
+- The conversation contains a received and a sent SMS.
+- The numbers of both devices are known.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display details of an incoming SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the received SMS and open `View details`.
+2. Check the sender and type.
+3. Open `View details` for the sent SMS.
+4. Check the recipient and type.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The received message shows the correct sender and the sent message shows the correct recipient.
+- Both messages have type SMS.
+- The details correspond to the selected message.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display details of an outgoing SMS
+## Clearing selection after viewing message details
+
+### Preconditions
+
+- The conversation contains several SMS messages.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display details of an outgoing SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select one message and tap `View details`.
+2. Close the message details.
+3. Select another message.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first selection is cleared.
+- Only the last message is selected and the counter shows 1.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display details of an incoming MMS
+## Copying a number and time from SMS details
+
+### Preconditions
+
+- An SMS from a saved contact has been received.
+- A text editor is available.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display details of an incoming MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the SMS and open `View details`.
+2. Long-press the `From` field to copy its value and paste it into a text editor.
+3. Repeat for `Received`.
+4. Return to the message.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The pasted number and time match the `From` and `Received` values.
+- The original SMS remains unchanged.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Display details of an outgoing MMS
+## Details of received SMS and MMS messages
+
+### Preconditions
+
+- The conversation contains a received SMS and a downloaded MMS with a photo.
 
 ### Steps
 
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display details of an outgoing MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select the SMS and open `View details`.
+2. Check the `Type` field.
+3. Close the details and open `View details` for the MMS.
+4. Check `Type` and the `Size` field if displayed.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display details of a failed message
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display details of a failed message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display details of a group message
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display details of a group message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the sender's phone number
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display the sender's phone number.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the recipient's phone number
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display the recipient's phone number.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the message date and time
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display the message date and time.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the message status
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display the message status.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display information about the SIM used, if available
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Display information about the SIM used, if available.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Check that the feature is available in this build before running the test.
----
-
-## Copy available information from Message Details
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Copy available information from Message Details.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Close Message Details
-
-### Steps
-
-1. Open a conversation containing test incoming and outgoing messages. Set up the test conditions described above.
-2. Close Message Details.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The SMS has type SMS and the MMS has type MMS.
+- If the MMS size is available, `Size` displays it with a unit of measurement.
+- The SMS does not display the size of another message.

@@ -1,148 +1,90 @@
 # Data Synchronization
----
 
-## Synchronize message history after temporarily using another SMS application
-
-### Preconditions
-
-- Use a disposable test device with a supported older build and a compatible signed update. Do not clear app data.
-
-### Steps
-
-1. On the older build, create the data or configuration named in the title and record its exact values, counts and identifiers.
-2. Update Messaging without clearing its data, then open the app.
-3. Repeat the relevant operation or inspect the same records and compare with the pre-update baseline.
-
-### Expected Result
-
-- The tested data and settings remain available, without loss or duplicates. The tested feature still works.
-
-### Review Status
-
-Test the actual old and new builds. Source review alone cannot confirm update compatibility.
----
-
-## Display messages received through another SMS application
+## Restoring SMS after clearing Messaging data
 
 ### Preconditions
 
-- Use a disposable test device with a supported older build and a compatible signed update. Do not clear app data.
+- A dedicated test device is used on which Messaging data may be cleared.
+- Messaging contains a received SMS.
 
 ### Steps
 
-1. On the older build, create the data or configuration named in the title and record its exact values, counts and identifiers.
-2. Update Messaging without clearing its data, then open the app.
-3. Repeat the relevant operation or inspect the same records and compare with the pre-update baseline.
+1. Open the conversation and note the received message.
+2. Open `Settings > Apps > Messaging > Storage & cache > Clear storage` and confirm clearing data.
+3. Launch Messaging, acknowledge the warning, and complete setup.
+4. Receive another SMS from the same sender.
+5. Open the conversation.
 
 ### Expected Result
 
-- The tested data and settings remain available, without loss or duplicates. The tested feature still works.
+- The warning appears again on the first launch after clearing data.
+- After setup is complete, the previous SMS stored by Android and the new SMS appear in the same conversation without duplicates.
 
-### Review Status
-
-Test the actual old and new builds. Source review alone cannot confirm update compatibility.
 ---
 
-## Display messages sent through another SMS application
+## Preserving pinned, archived, and Snooze states after rebooting
 
 ### Preconditions
 
-- Use a disposable test device with a supported older build and a compatible signed update. Do not clear app data.
+- Pinned and archived conversations exist, as well as a conversation with `Snooze chat > Always`.
 
 ### Steps
 
-1. On the older build, create the data or configuration named in the title and record its exact values, counts and identifiers.
-2. Update Messaging without clearing its data, then open the app.
-3. Repeat the relevant operation or inspect the same records and compare with the pre-update baseline.
+1. Reboot and unlock the device.
+2. Open the main list and `Archived`.
+3. Check Snooze.
+4. Put the app in the background and receive an SMS in the snoozed conversation.
 
 ### Expected Result
 
-- The tested data and settings remain available, without loss or duplicates. The tested feature still works.
+- Pinned and archived conversations retain their states.
+- Snooze remains enabled, and the new SMS is saved without a notification.
+- Previous messages are accessible.
 
-### Review Status
-
-Test the actual old and new builds. Source review alone cannot confirm update compatibility.
 ---
 
-## Update message history after deleting messages through another SMS application
+## Synchronizing SMS deletion performed in another SMS app
 
 ### Preconditions
 
-- Use a disposable test device with a supported older build and a compatible signed update. Do not clear app data.
+- Messaging is set as the default SMS app.
+- Another SMS app that can delete an individual message is installed.
+- One conversation contains two SMS messages, and another contains at least one SMS.
 
 ### Steps
 
-1. On the older build, create the data or configuration named in the title and record its exact values, counts and identifiers.
-2. Update Messaging without clearing its data, then open the app.
-3. Repeat the relevant operation or inspect the same records and compare with the pre-update baseline.
+1. Open `Settings > Apps > Default apps > SMS app` and select another SMS app.
+2. Open the first conversation in that app and delete one of the two messages.
+3. Set Messaging as the default SMS app again through the same settings.
+4. Launch Messaging and wait for synchronization.
+5. Check both conversations.
+6. Close and relaunch Messaging, then check the history.
 
 ### Expected Result
 
-- The tested data and settings remain available, without loss or duplicates. The tested feature still works.
+- The message deleted in the other app does not appear in Messaging.
+- The remaining message in the first conversation and the history of the second conversation are preserved.
+- Relaunching does not restore the deleted message or create duplicates.
 
-### Review Status
-
-Test the actual old and new builds. Source review alone cannot confirm update compatibility.
 ---
 
-## Update read and unread states after using another SMS application
+## Synchronizing sent and received SMS after switching SMS apps
 
 ### Preconditions
 
-- Use a disposable test device with a supported older build and a compatible signed update. Do not clear app data.
+- Messaging is set as the default SMS app.
+- Another SMS app is installed.
+- Several conversations with available test numbers exist.
 
 ### Steps
 
-1. On the older build, create the data or configuration named in the title and record its exact values, counts and identifiers.
-2. Update Messaging without clearing its data, then open the app.
-3. Repeat the relevant operation or inspect the same records and compare with the pre-update baseline.
+1. Open `Settings > Apps > Default apps > SMS app` and select another SMS app.
+2. In the other app, send an SMS in the first conversation and receive an SMS in the second.
+3. Set Messaging as the default SMS app again through the same settings.
+4. Launch Messaging and wait for synchronization.
+5. Open the conversations in which SMS messages were sent and received, then restart Messaging and check them again.
 
 ### Expected Result
 
-- The tested data and settings remain available, without loss or duplicates. The tested feature still works.
-
-### Review Status
-
-Test the actual old and new builds. Source review alone cannot confirm update compatibility.
----
-
-## Verify that messages are not duplicated after synchronization
-
-### Preconditions
-
-- Use a disposable test device with a supported older build and a compatible signed update. Do not clear app data.
-
-### Steps
-
-1. On the older build, create the data or configuration named in the title and record its exact values, counts and identifiers.
-2. Update Messaging without clearing its data, then open the app.
-3. Repeat the relevant operation or inspect the same records and compare with the pre-update baseline.
-
-### Expected Result
-
-- The tested data and settings remain available, without loss or duplicates. The tested feature still works.
-
-### Review Status
-
-Test the actual old and new builds. Source review alone cannot confirm update compatibility.
----
-
-## Preserve message associations with their corresponding conversations after synchronization
-
-### Preconditions
-
-- Use a disposable test device with a supported older build and a compatible signed update. Do not clear app data.
-
-### Steps
-
-1. On the older build, create the data or configuration named in the title and record its exact values, counts and identifiers.
-2. Update Messaging without clearing its data, then open the app.
-3. Repeat the relevant operation or inspect the same records and compare with the pre-update baseline.
-
-### Expected Result
-
-- The tested data and settings remain available, without loss or duplicates. The tested feature still works.
-
-### Review Status
-
-Test the actual old and new builds. Source review alone cannot confirm update compatibility.
+- The first conversation displays the sent SMS, and the second displays the received SMS.
+- Both messages retain the correct direction without duplicates after relaunching.

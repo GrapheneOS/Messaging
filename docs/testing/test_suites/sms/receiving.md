@@ -1,529 +1,101 @@
 # Receiving
----
 
-## Receive an SMS from a saved contact
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS from an unknown phone number
+## Receiving identical SMS messages from the same sender
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- An SMS sender is available.
 
 ### Steps
 
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing the test phone number. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
+1. Receive an SMS.
+2. Ask the sender to send another SMS with the same text.
+3. Open the conversation, then close and relaunch Messaging.
 
 ### Expected Result
 
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
+- Both received SMS messages appear in the conversation.
+- After relaunch, neither message disappears nor appears again as a duplicate.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive an SMS from an international phone number
+## Sending and receiving SMS concurrently in different conversations
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- Several conversations with available recipients exist.
+- Network connectivity is available.
 
 ### Steps
 
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing the test phone number. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
+1. Send an SMS in one conversation.
+2. While sending, receive SMS messages from this recipient and another recipient.
+3. Send an SMS in another conversation.
+4. Check the history on the test device and the recipients' devices.
 
 ### Expected Result
 
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
+- Each message appears in the corresponding conversation.
+- Each recipient receives only the message addressed to them, with no duplicates.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive an SMS from an alphanumeric sender
+## Receiving SMS from saved and unknown contacts
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- Two senders are available: one is saved in Contacts, and the other is not.
+- No conversations with these senders exist yet.
 
 ### Steps
 
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
+1. Receive SMS messages from both senders.
+2. Check the conversation list.
+3. Open each conversation.
+4. Reply to the unknown sender.
 
 ### Expected Result
 
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
+- The saved contact is displayed by name and the unknown sender by number.
+- The messages appear in separate conversations.
+- Only the unknown sender receives the reply.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive an SMS from a short code
+## Receiving an SMS from a sender that does not support replies
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- A test sender with an alphanumeric name instead of a number, which does not support replies, is available.
 
 ### Steps
 
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
+1. Receive an SMS while Messaging is in the background.
+2. Open the notification shade.
+3. Check the available actions.
+4. Open the conversation.
 
 ### Expected Result
 
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
+- The notification and conversation display the sender's name and SMS text.
+- The `Reply` action is absent from the notification.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Receive an SMS containing a verification code
+## Receiving identical text from different senders
 
 ### Preconditions
 
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
+- Several SMS senders are available.
 
 ### Steps
 
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
+1. Receive identical text from different senders.
+2. Open each conversation and send distinguishable replies.
+3. Check the recipients' devices.
 
 ### Expected Result
 
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS containing a hyperlink
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing https://example.com/?a=1. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS containing a phone number
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing the test phone number. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS containing emojis
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing 🙂. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS containing Unicode characters
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing Привет. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a multiline SMS
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing Line 1\nLine 2. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive a long SMS
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive multiple consecutive SMS messages
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive SMS messages containing identical content
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive SMS messages from multiple senders simultaneously
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS while the conversation list is open
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS while the application is in the background
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS while the application is closed
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS while the device is locked
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS after cellular network coverage is restored
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS with mobile data disabled
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Receive an SMS while internationally roaming
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Attempt to reply to an alphanumeric sender
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. Open Messaging and select a recipient for this test.
-2. Enter QA-SMS-01 in the composer. Set up the required network and SIM conditions before sending.
-3. Tap Send once unless testing repeated taps. Check the message status and the receiving device.
-
-### Expected Result
-
-- No false successful delivery is shown. Empty or whitespace-only input must not create an unintended empty SMS; for unavailable transport record whether dispatch is blocked, queued or fails.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Verify that received messages are not duplicated
-
-### Preconditions
-
-- Use test phone numbers and an active SIM that supports the message type, unless the test requires otherwise.
-- Use a second test device or an approved test setup. Record the carrier and SIM.
-
-### Steps
-
-1. On the receiving device, prepare the conversation and application/network state named in the title.
-2. From the test sender, send an SMS containing QA-SMS-01. Use the sender and timing required by this test.
-3. Open the receiving conversation and compare sender, content and message count with the transmitted records.
-
-### Expected Result
-
-- Each distinct delivered SMS is represented by the correct sender and complete content; identical text alone must not be treated as a duplicate.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- The received SMS messages appear in separate conversations.
+- Each recipient receives only their own reply.
+- Messages are not merged because they contain identical text.

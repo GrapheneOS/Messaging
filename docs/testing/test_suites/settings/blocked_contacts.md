@@ -1,442 +1,109 @@
 # Blocked Contacts
----
 
-## Block a saved contact
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Block a saved contact.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Block an unknown phone number
+## Undoing blocking using Undo
 
 ### Preconditions
 
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
+- Several conversations contain SMS messages. Senders are not blocked and notifications are enabled.
 
 ### Steps
 
-1. Open Messaging settings or the relevant conversation settings.
-2. Block an unknown phone number.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
+1. Select the first conversation, choose `Block` and confirm.
+2. Check the conversation list.
+3. Tap `Undo`.
+4. Open `Blocked contacts`.
+5. Minimize Messaging and receive an SMS from the first sender.
 
 ### Expected Result
 
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
+- After blocking, the conversation disappears from the main list.
+- After undoing, the number is absent from `Blocked contacts` and the conversation returns to the list.
+- Previous and new SMS messages appear in one history. The new SMS triggers a notification.
+- The second conversation remains unchanged.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Block multiple contacts
+## Unblocking from a conversation while another draft exists
 
 ### Preconditions
 
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
+- The first conversation is blocked and archived; the second contains a saved draft.
 
 ### Steps
 
-1. Open Messaging settings or the relevant conversation settings.
-2. Block multiple contacts.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
+1. Open the first conversation from `Archived`.
+2. Tap `Unblock` on the conversation screen.
+3. Return to the main list and send an SMS in the unblocked conversation.
+4. Verify SMS receipt and open the second conversation.
 
 ### Expected Result
 
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
+- The unblocked conversation returns to the main list with its previous history; the SMS is delivered.
+- The second conversation's draft remains unchanged.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Block a contact containing multiple phone numbers
+## Canceling contact blocking
 
 ### Preconditions
 
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
+- An unblocked conversation is in the main list.
+- Notifications are enabled.
 
 ### Steps
 
-1. Open Messaging settings or the relevant conversation settings.
-2. Block a contact containing multiple phone numbers.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
+1. Open the conversation and select the contact blocking action.
+2. Tap `Cancel` in the dialog.
+3. Check `Blocked contacts` and the main list.
+4. Minimize Messaging and receive an SMS from this contact.
 
 ### Expected Result
 
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
+- The contact is not added to the blocked list.
+- The conversation remains in the main list.
+- A notification appears when the SMS arrives.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Block a contact from an open conversation
+## Unblocking one contact from Blocked contacts
 
 ### Preconditions
 
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
+- Several blocked contacts have saved histories.
+- Notifications are enabled.
 
 ### Steps
 
-1. Open Messaging settings or the relevant conversation settings.
-2. Block a contact from an open conversation.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
+1. Open `Blocked contacts`.
+2. Unblock one contact.
+3. Check the list.
+4. Minimize Messaging and receive SMS messages from the unblocked and other blocked contacts.
 
 ### Expected Result
 
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
+- The unblocked contact disappears from the blocked list; the others remain.
+- A notification appears only for the unblocked contact.
+- Received messages are saved in their corresponding conversations.
 
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
 ---
 
-## Cancel blocking from the confirmation dialog
+## Unblocking several selected contacts
 
 ### Preconditions
 
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
+- Several blocked contacts have archived conversations.
+- Notifications are enabled.
 
 ### Steps
 
-1. Open Messaging settings or the relevant conversation settings.
-2. Cancel blocking from the confirmation dialog.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
+1. Open `Blocked contacts`.
+2. Select several contacts, leaving at least one unselected.
+3. Tap `UNBLOCK`.
+4. Check the list.
+5. Minimize Messaging and receive SMS messages from selected and unselected contacts.
 
 ### Expected Result
 
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Open the blocked contact list
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Open the blocked contact list.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display an empty blocked contact list
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Display an empty blocked contact list.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display multiple blocked contacts
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Display multiple blocked contacts.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a blocked contact's name
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Display a blocked contact's name.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Display a blocked unknown phone number
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Display a blocked unknown phone number.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Unblock a contact
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Unblock a contact.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Unblock an unknown phone number
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Unblock an unknown phone number.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Block a previously unblocked contact
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Block a previously unblocked contact.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Verify the conversation state after blocking
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Verify the conversation state after blocking.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Verify the conversation state after unblocking
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Verify the conversation state after unblocking.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve message history after blocking
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Preserve message history after blocking.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve message history after unblocking
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Preserve message history after unblocking.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Change a blocked contact's name
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Change a blocked contact's name.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Delete a blocked contact from Contacts
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Delete a blocked contact from Contacts.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
----
-
-## Preserve the blocked contact list after restarting the application
-
-### Preconditions
-
-- Record the initial value of the targeted setting; use a disposable conversation for blocking tests.
-
-### Steps
-
-1. Open Messaging settings or the relevant conversation settings.
-2. Preserve the blocked contact list after restarting the application.
-3. Leave the screen and reopen the setting; inspect the targeted conversation or subscription if applicable.
-
-### Expected Result
-
-- The selected setting or action is reflected in the correct scope and does not unintentionally modify unrelated settings.
-
-### Review Status
-
-Draft: confirm the expected result against the implementation and on a test device before release testing.
+- Selected contacts are unblocked; unselected contacts remain blocked.
+- Notifications appear only for unblocked contacts.
+- Messages from blocked contacts remain archived.

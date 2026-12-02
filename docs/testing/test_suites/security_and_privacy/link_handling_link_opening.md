@@ -1,273 +1,72 @@
 # Link Handling Link Opening
----
 
-## Open a hyperlink from an incoming SMS
+## Copying and opening a link without a protocol prefix
 
-### Steps
+### Preconditions
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink from an incoming SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+- The conversation contains an SMS with a website address without `http://`.
+- A browser is installed.
 
-### Expected Result
+### Test Data
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open a hyperlink from an outgoing SMS
+- `Visit www.example.com then stop`.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink from an outgoing SMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Long-press the link and copy it.
+2. Paste it into a text editor.
+3. Clear the selection and tap the link.
+4. Check the address in the browser.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The full address is copied with `http://` added.
+- The browser opens the specified website (the browser may redirect to HTTPS if necessary).
+- Adjacent words are not included.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Open a hyperlink from an MMS
+## Tapping a link while text is selected
+
+### Preconditions
+
+- The conversation contains several SMS messages, one of which contains a link.
+- A browser is installed.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink from an MMS.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Select a word in one message.
+2. Tap a link in another message.
+3. Check whether the browser opens.
+4. Tap the link again.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
+- The first tap clears the selection without opening the browser.
+- The second tap opens the selected link.
 
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
 ---
 
-## Open a hyperlink from a group message
+## Opening an email address and a postal address from an SMS
+
+### Preconditions
+
+- An email app and a maps app are installed.
+- The SMS contains a recognized email address and postal address.
+
+### Test Data
+
+- A test email address and a valid postal address in one message.
 
 ### Steps
 
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink from a group message.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
+1. Tap the email address and check the recipient address in the email app without sending anything.
+2. Return and tap the postal address.
+3. Check the address in the maps app.
+4. Return to the SMS.
 
 ### Expected Result
 
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open each hyperlink in a message containing multiple hyperlinks
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open each hyperlink in a message containing multiple hyperlinks.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open a hyperlink in the default browser
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink in the default browser.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open a hyperlink after changing the default browser
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink after changing the default browser.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open a hyperlink without a configured default browser
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink without a configured default browser.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Attempt to open a hyperlink when no suitable application is available
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Attempt to open a hyperlink when no suitable application is available.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open a hyperlink without internet connectivity
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open a hyperlink without internet connectivity.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Pass the complete URL without losing query parameters
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Pass the complete URL without losing query parameters.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Open the same hyperlink repeatedly
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Open the same hyperlink repeatedly.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Return to the original conversation after opening a hyperlink
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Return to the original conversation after opening a hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Preserve a draft when opening a hyperlink
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Preserve a draft when opening a hyperlink.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Copy a hyperlink to the clipboard
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Copy a hyperlink to the clipboard.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Copy a long hyperlink without losing characters
-
-### Steps
-
-1. Open a test conversation or Privacy settings. Set up the test conditions described above.
-2. Copy a long hyperlink without losing characters.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- Each app displays only the corresponding address.
+- Adjacent text is not passed to the app.
+- The original SMS remains unchanged.

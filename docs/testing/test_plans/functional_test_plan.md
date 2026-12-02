@@ -92,13 +92,12 @@ Run relevant tests across the following configurations:
 
 Choose configurations based on risk, feature dependencies, and the expected impact of changes.
 
-Reference: [Test Configurations](../test_resources/test_configurations.md)
 
 ## 6. Planned Functionality
 
 | Feature | Status | Reference |
 | --- | --- | --- |
-| Message history search | Planned | [Search](../test_suites/search/README.md) |
+| Message history search | Planned | Not yet available |
 
 Recipient search and conversation selection search are separate from message history search.
 

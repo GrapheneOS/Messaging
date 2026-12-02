@@ -1,202 +1,90 @@
 # Sms Mms Conversion
----
 
-## Convert SMS to MMS when adding an attachment
+## Changing message type when entering spaces in the subject field
 
 ### Preconditions
 
-- Open an individual conversation with a phone-number recipient and active subscription.
-- No other MMS conversion condition applies.
+- An individual conversation is open and a SIM is active. The short text does not exceed SMS limits.
 
 ### Steps
 
-1. Enter short GSM-7 text.
-2. Add one supported image.
-3. Check the message type.
+1. Enter a short message.
+2. Open the subject field using `Show subject field`.
+3. Enter three spaces in the subject.
+4. Replace the spaces with ordinary subject text.
+5. Clear the subject and close the field.
 
 ### Expected Result
 
-- The draft resolves to MMS.
+- A whitespace-only subject does not change the SMS message type.
+- Entering a nonempty subject changes the type to MMS.
+- Removing the subject changes the type back to SMS.
 
-### Source reference
-
-`GetConversationDraftSendProtocol.kt`: shouldSendAsMms; `MessageTextStats`.
 ---
 
-## Convert MMS back to SMS after removing all attachments
+## Sending a short message as MMS by adding a subject
 
 ### Preconditions
 
-- Open an individual conversation with a phone-number recipient and active subscription.
-- No other MMS conversion condition applies.
-
-### Steps
-
-1. Enter short text and add an image.
-2. Remove the image.
-3. Check the message type.
-
-### Expected Result
-
-- The draft resolves to SMS.
-
-### Source reference
-
-`GetConversationDraftSendProtocol.kt`: shouldSendAsMms; `MessageTextStats`.
----
-
-## Convert SMS to MMS when adding a message subject
-
-### Preconditions
-
-- Open an individual conversation with a phone-number recipient and active subscription.
-- No other MMS conversion condition applies.
+- An individual conversation with an available MMS recipient is open. The short text alone does not require MMS.
 
 ### Steps
 
 1. Enter short text.
-2. Add a nonblank subject.
-3. Check the message type.
+2. Open the subject field using `Show subject field` and enter a subject.
+3. Remove the subject and check the message type.
+4. Add the subject again and send.
+5. Check the MMS on the recipient's device.
 
 ### Expected Result
 
-- The draft resolves to MMS.
+- With a subject, the type is MMS; without a subject, it is SMS.
+- The recipient receives one MMS with the entered subject and text.
 
-### Source reference
-
-`GetConversationDraftSendProtocol.kt`: shouldSendAsMms; `MessageTextStats`.
 ---
 
-## Convert MMS back to SMS after removing the message subject
+## Restoring different draft types after reboot
 
 ### Preconditions
 
-- Open an individual conversation with a phone-number recipient and active subscription.
-- No other MMS conversion condition applies.
+- One conversation has message history. Another contains a separate saved text draft.
+
+### Test Data
+
+- Text only; text and subject; photos without text; text, subject and photos.
 
 ### Steps
 
-1. Enter short text and a nonblank subject.
-2. Clear the subject.
-3. Check the message type.
+1. Create a draft using the first data set in the conversation with history.
+2. Return to the list, reboot and unlock the device.
+3. Open Messaging and check both drafts.
+4. Send the restored draft.
+5. Repeat for the remaining data sets without changing the other conversation's draft.
 
 ### Expected Result
 
-- The draft resolves to SMS.
+- After rebooting, the draft contains the entered text, subject and photos corresponding to the selected data set.
+- The other conversation's draft remains unchanged.
+- The recipient receives the restored draft.
 
-### Source reference
-
-`GetConversationDraftSendProtocol.kt`: shouldSendAsMms; `MessageTextStats`.
 ---
 
-## Convert a long SMS to MMS according to carrier configuration
+## Preserving the subject when editing text and removing a photo
 
 ### Preconditions
 
-- Open an individual conversation with a phone-number recipient and active subscription.
-- No other MMS conversion condition applies.
+- An individual conversation with an available MMS recipient is open. Short text alone does not convert to MMS.
 
 ### Steps
 
-1. Determine the selected subscription conversion threshold.
-2. Enter text below the threshold.
-3. Increase text until the threshold is crossed.
-4. Check the message type.
+1. Enter short text and a subject, then add a photo.
+2. Replace the entire message body with different text.
+3. Remove the photo.
+4. Return to the conversation list and reopen the conversation.
+5. Send the message and verify receipt.
 
 ### Expected Result
 
-- The protocol becomes MMS when MessageTextStats requires MMS.
-
-### Source reference
-
-`GetConversationDraftSendProtocol.kt`: shouldSendAsMms; `MessageTextStats`.
----
-
-## Convert MMS back to SMS after reducing text length when no other conversion conditions apply
-
-### Preconditions
-
-- Open an individual conversation with a phone-number recipient and active subscription.
-- No other MMS conversion condition applies.
-
-### Steps
-
-1. Enter text exceeding the configured conversion threshold.
-2. Reduce text below that threshold.
-3. Check the message type.
-
-### Expected Result
-
-- The protocol returns to SMS.
-
-### Source reference
-
-`GetConversationDraftSendProtocol.kt`: shouldSendAsMms; `MessageTextStats`.
----
-
-## Determine the message protocol when adding multiple recipients
-
-### Steps
-
-1. Open a test conversation composer. Set up the test conditions described above.
-2. Determine the message protocol when adding multiple recipients.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Determine the message protocol after changing group messaging settings
-
-### Steps
-
-1. Open a test conversation composer. Set up the test conditions described above.
-2. Determine the message protocol after changing group messaging settings.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Display the current message type
-
-### Steps
-
-1. Open a test conversation composer. Set up the test conditions described above.
-2. Display the current message type.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
----
-
-## Update the message type when editing draft content
-
-### Steps
-
-1. Open a test conversation composer. Set up the test conditions described above.
-2. Update the message type when editing draft content.
-3. Check the result on the affected screen or in the saved data. Compare it with the initial state.
-
-### Expected Result
-
-- Record what happens. Check that the app does not crash and that unrelated recipients and records are unchanged.
-
-### Review Status
-
-Draft: confirm the expected behavior in the source code or on a test device.
+- The subject remains unchanged, the body is edited and there are no attachments.
+- The message type is MMS.
+- The recipient sees only the new text and original subject.
