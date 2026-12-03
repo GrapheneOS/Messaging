@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.0"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 hilt = "2.60.1"
 jacoco = "0.8.16"
 kotlin = "2.4.21"
