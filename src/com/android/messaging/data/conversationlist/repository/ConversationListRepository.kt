@@ -1,8 +1,6 @@
 package com.android.messaging.data.conversationlist.repository
 
 import android.content.ContentResolver
-import android.database.ContentObserver
-import android.net.Uri
 import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.data.conversationlist.model.ConversationListDraft
 import com.android.messaging.data.conversationlist.model.ConversationListItem
@@ -16,6 +14,7 @@ import com.android.messaging.data.conversationlist.store.ConversationListStatusS
 import com.android.messaging.data.conversationsettings.model.SNOOZE_NEVER_EXPIRES
 import com.android.messaging.data.conversationsettings.model.SnoozeOption
 import com.android.messaging.data.conversationsettings.repository.ConversationNotificationRepository
+import com.android.messaging.data.extension.observeChanges
 import com.android.messaging.datamodel.DatabaseHelper.ParticipantColumns
 import com.android.messaging.datamodel.MessagingContentProvider
 import com.android.messaging.datamodel.data.ConversationListData
@@ -32,11 +31,9 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flatMapLatest
@@ -67,7 +64,9 @@ internal class ConversationListRepositoryImpl @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeSnapshot(mode: ConversationListMode): Flow<ConversationListSnapshot> {
         val itemsFlow = merge(
-            observeUri(MessagingContentProvider.CONVERSATIONS_URI),
+            contentResolver.observeChanges(
+                uris = listOf(MessagingContentProvider.CONVERSATIONS_URI),
+            ),
             notificationRepository.observeSnoozeChanges(),
             manualRefresh,
         )
@@ -77,12 +76,15 @@ internal class ConversationListRepositoryImpl @Inject constructor(
 
         val blockedDestinationsFlow = when (mode) {
             ConversationListMode.Inbox -> {
-                observeUri(MessagingContentProvider.PARTICIPANTS_URI)
+                contentResolver
+                    .observeChanges(uris = listOf(MessagingContentProvider.PARTICIPANTS_URI))
                     .conflate()
                     .map { queryBlockedParticipantDestinations() }
             }
 
-            ConversationListMode.Archived -> flowOf(persistentSetOf())
+            ConversationListMode.Archived,
+            ConversationListMode.All,
+            -> flowOf(persistentSetOf())
         }
 
         return combine(
@@ -175,29 +177,13 @@ internal class ConversationListRepositoryImpl @Inject constructor(
             .minOrNull()
     }
 
-    private fun observeUri(uri: Uri): Flow<Unit> {
-        return callbackFlow {
-            val observer = object : ContentObserver(null) {
-                override fun onChange(selfChange: Boolean) {
-                    trySend(Unit)
-                }
-            }
-
-            contentResolver.registerContentObserver(uri, true, observer)
-            trySend(Unit)
-
-            awaitClose {
-                contentResolver.unregisterContentObserver(observer)
-            }
-        }
-    }
-
     private fun queryConversations(
         mode: ConversationListMode,
     ): ImmutableList<ConversationListItem> {
         val selection = when (mode) {
             ConversationListMode.Inbox -> ConversationListData.WHERE_NOT_ARCHIVED
             ConversationListMode.Archived -> ConversationListData.WHERE_ARCHIVED
+            ConversationListMode.All -> null
         }
 
         val cursor = contentResolver.query(

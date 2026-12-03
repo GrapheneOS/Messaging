@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.android.messaging.data.conversation.event.ConversationArchiveEventsImpl
 import com.android.messaging.data.conversation.model.ArchivedConversation
 import com.android.messaging.data.conversation.model.ConversationId
+import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.data.conversationlist.model.ConversationListSnapshot
 import com.android.messaging.data.conversationlist.repository.ConversationListRepository
 import com.android.messaging.data.debug.DebugFeaturesProvider
@@ -15,10 +16,14 @@ import com.android.messaging.ui.conversationlist.chats.mapper.ConversationListUi
 import com.android.messaging.ui.conversationlist.chats.model.ConversationListAction as Action
 import com.android.messaging.ui.conversationlist.chats.model.ConversationListEffect as Effect
 import com.android.messaging.ui.conversationlist.chats.model.ConversationListNavEvent as NavEvent
+import com.android.messaging.ui.conversationlist.chats.model.ConversationListUiState
 import com.android.messaging.ui.conversationlist.conversationItem
 import com.android.messaging.ui.conversationlist.delegate.ConversationListActionsDelegate
 import com.android.messaging.ui.conversationlist.delegate.ConversationListOptimisticSnapshotDelegate
+import com.android.messaging.ui.conversationlist.delegate.ConversationListSearchDelegate
 import com.android.messaging.ui.conversationlist.delegate.ConversationListSelectionDelegate
+import com.android.messaging.ui.conversationlist.model.ConversationListSearchContentUiState
+import com.android.messaging.ui.conversationlist.model.ConversationListSearchUiState
 import com.android.messaging.ui.conversationlist.snapshotOf
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -27,12 +32,15 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import io.mockk.slot
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -51,6 +59,7 @@ class ConversationListViewModelTest {
     private val selectionDelegate = mockk<ConversationListSelectionDelegate>()
     private val actionsDelegate = mockk<ConversationListActionsDelegate>()
     private val optimisticSnapshotDelegate = mockk<ConversationListOptimisticSnapshotDelegate>()
+    private val searchDelegate = mockk<ConversationListSearchDelegate>()
     private val debugFeaturesProvider = mockk<DebugFeaturesProvider>()
     private val resolveContactAction = mockk<ResolveContactAction>()
     private val conversationArchiveEvents = ConversationArchiveEventsImpl()
@@ -59,6 +68,9 @@ class ConversationListViewModelTest {
     private val selectedIdsFlow = MutableStateFlow<ImmutableList<ConversationId>>(
         persistentListOf(),
     )
+    private val searchStateFlow = MutableStateFlow(ConversationListSearchUiState())
+    private val searchOpenedConversationIds = slot<Flow<ConversationId?>>()
+    private val searchOpenedMessageIds = slot<Flow<MessageId?>>()
 
     @Test
     fun init_bindsDelegates() {
@@ -66,6 +78,143 @@ class ConversationListViewModelTest {
 
         verify(exactly = 1) { optimisticSnapshotDelegate.bind(any(), any()) }
         verify(exactly = 1) { selectionDelegate.bind(any(), snapshotFlow) }
+    }
+
+    @Test
+    fun searchClicked_opensSearch() {
+        createViewModel().onAction(Action.SearchClicked)
+
+        verify(exactly = 1) { searchDelegate.open() }
+    }
+
+    @Test
+    fun searchClosed_closesSearch() {
+        createViewModel().onAction(Action.SearchClosed)
+
+        verify(exactly = 1) { searchDelegate.close() }
+    }
+
+    @Test
+    fun searchQueryChanged_passesTheQueryToSearch() {
+        createViewModel().onAction(Action.SearchQueryChanged(query = "anna"))
+
+        verify(exactly = 1) { searchDelegate.setQuery("anna") }
+    }
+
+    @Test
+    fun openedConversationChanged_isFollowedBySearch() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            viewModel.onAction(Action.OpenedConversationChanged(ConversationId("a")))
+
+            assertEquals(ConversationId("a"), searchOpenedConversationIds.captured.first())
+        }
+    }
+
+    @Test
+    fun searchConversationClicked_emitsOpenConversation() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            viewModel.navigationEvents.test {
+                viewModel.onAction(Action.SearchConversationClicked(ConversationId("a")))
+
+                assertThat(awaitItem()).isEqualTo(NavEvent.OpenConversation(ConversationId("a")))
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+    }
+
+    @Test
+    fun searchMessageClicked_highlightsThatMessageUntilAnotherConversationOpens() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            searchOpenedMessageIds.captured.test {
+                assertThat(awaitItem()).isNull()
+
+                viewModel.onAction(
+                    Action.SearchMessageClicked(
+                        conversationId = ConversationId("a"),
+                        messageId = MessageId("m"),
+                    ),
+                )
+                viewModel.onAction(Action.OpenedConversationChanged(ConversationId("a")))
+
+                assertThat(awaitItem()).isEqualTo(MessageId("m"))
+
+                viewModel.onAction(Action.OpenedConversationChanged(ConversationId("b")))
+
+                assertThat(awaitItem()).isNull()
+            }
+        }
+    }
+
+    @Test
+    fun searchConversationClicked_dropsTheOpenedMessage() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+
+            searchOpenedMessageIds.captured.test {
+                skipItems(1)
+                viewModel.onAction(
+                    Action.SearchMessageClicked(
+                        conversationId = ConversationId("a"),
+                        messageId = MessageId("m"),
+                    ),
+                )
+                skipItems(1)
+
+                viewModel.onAction(Action.SearchConversationClicked(ConversationId("a")))
+
+                assertThat(awaitItem()).isNull()
+            }
+        }
+    }
+
+    @Test
+    fun searchMessageClicked_emitsOpenMessage() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            viewModel.navigationEvents.test {
+                viewModel.onAction(
+                    Action.SearchMessageClicked(
+                        conversationId = ConversationId("a"),
+                        messageId = MessageId("m"),
+                    ),
+                )
+
+                assertThat(awaitItem()).isEqualTo(
+                    NavEvent.OpenMessage(
+                        conversationId = ConversationId("a"),
+                        messageId = MessageId("m"),
+                    ),
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+    }
+
+    @Test
+    fun uiState_carriesTheSearchState() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val searchState = ConversationListSearchUiState(
+                isActive = true,
+                content = ConversationListSearchContentUiState.NoResults,
+            )
+            snapshotFlow.value = snapshotOf(conversationItem(ConversationId("a")))
+            searchStateFlow.value = searchState
+            every {
+                uiStateMapper.map(any(), any(), any(), any(), any())
+            } returns ConversationListUiState()
+
+            val viewModel = createViewModel()
+            viewModel.uiState.test {
+                assertEquals(ConversationListSearchUiState(), awaitItem().search)
+                assertEquals(searchState, awaitItem().search)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
     }
 
     @Test
@@ -473,6 +622,17 @@ class ConversationListViewModelTest {
         every { selectionDelegate.toggle(any()) } just runs
         every { selectionDelegate.clear() } just runs
 
+        every { searchDelegate.isActive } returns MutableStateFlow(value = false)
+        every {
+            searchDelegate.observeState(
+                capture(searchOpenedConversationIds),
+                capture(searchOpenedMessageIds),
+            )
+        } returns searchStateFlow
+        every { searchDelegate.open() } just runs
+        every { searchDelegate.close() } just runs
+        every { searchDelegate.setQuery(any()) } just runs
+
         coEvery { actionsDelegate.setArchived(any(), any()) } just runs
         coEvery { actionsDelegate.setPinned(any(), any()) } just runs
         coEvery { actionsDelegate.setRead(any(), any()) } just runs
@@ -492,6 +652,7 @@ class ConversationListViewModelTest {
             selectionDelegate = selectionDelegate,
             actionsDelegate = actionsDelegate,
             optimisticSnapshotDelegate = optimisticSnapshotDelegate,
+            searchDelegate = searchDelegate,
             debugFeaturesProvider = debugFeaturesProvider,
             resolveContactAction = resolveContactAction,
             conversationArchiveEvents = conversationArchiveEvents,
