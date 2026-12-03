@@ -159,4 +159,27 @@ class ConversationListItemContentDescriptionTest {
             resIds,
         )
     }
+
+    @Test
+    fun badgeContentDescriptionResIds_archivedBadgeVisible_endsWithArchived() {
+        val item = previewConversationListItem(
+            conversationId = ConversationId("archived"),
+            title = "Bob",
+            snippetText = "Hello",
+            isPinned = true,
+        )
+
+        val resIds = conversationListItemBadgeContentDescriptionResIds(
+            item = item,
+            isArchivedBadgeVisible = true,
+        )
+
+        assertEquals(
+            listOf(
+                R.string.conversation_list_status_pinned,
+                R.string.conversation_list_status_archived,
+            ),
+            resIds,
+        )
+    }
 }

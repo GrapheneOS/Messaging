@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.NotificationsPaused
 import androidx.compose.material.icons.filled.PushPin
@@ -33,6 +34,7 @@ import com.android.messaging.R
 import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.data.conversationlist.model.ConversationListMessageStatus
 import com.android.messaging.ui.common.components.TwoLineListItem
+import com.android.messaging.ui.common.text.highlightedText
 import com.android.messaging.ui.conversationlist.common.pane.listPaneHighlightedItemColor
 import com.android.messaging.ui.conversationlist.common.support.conversationListItemTestTag
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
@@ -40,13 +42,17 @@ import com.android.messaging.ui.conversationlist.model.ConversationListItemUiMod
 import com.android.messaging.ui.conversationlist.model.ConversationListPreviewUiModel
 import com.android.messaging.ui.core.MessagingPreviewColumn
 import com.android.messaging.util.Dates
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 internal fun ConversationListItemRow(
     item: ConversationListItemUiModel,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    titleMatchRanges: ImmutableList<IntRange> = persistentListOf(),
+    isArchivedBadgeVisible: Boolean = false,
     isSelectionMode: Boolean = false,
     onAvatarMessageClick: () -> Unit = {},
     onAvatarCallClick: (() -> Unit)? = null,
@@ -67,14 +73,21 @@ internal fun ConversationListItemRow(
             )
         },
         titleContent = {
-            ConversationListItemHeader(item)
+            ConversationListItemHeader(
+                item = item,
+                titleMatchRanges = titleMatchRanges,
+                isArchivedBadgeVisible = isArchivedBadgeVisible,
+            )
         },
         modifier = modifier.testTag(
             tag = conversationListItemTestTag(item.conversationId),
         ),
         onLongClick = onLongClick,
         color = itemContainerColor(item),
-        contentDescription = conversationListItemContentDescription(item),
+        contentDescription = conversationListItemContentDescription(
+            item = item,
+            isArchivedBadgeVisible = isArchivedBadgeVisible,
+        ),
         keepLeadingContentAccessible = true,
         subtitleContent = {
             ConversationListItemBody(item)
@@ -83,7 +96,11 @@ internal fun ConversationListItemRow(
 }
 
 @Composable
-private fun ConversationListItemHeader(item: ConversationListItemUiModel) {
+private fun ConversationListItemHeader(
+    item: ConversationListItemUiModel,
+    titleMatchRanges: ImmutableList<IntRange>,
+    isArchivedBadgeVisible: Boolean,
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(ItemHeaderSpacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -98,7 +115,10 @@ private fun ConversationListItemHeader(item: ConversationListItemUiModel) {
                     weight = 1f,
                     fill = false,
                 ),
-                text = item.title.orEmpty(),
+                text = highlightedText(
+                    text = item.title.orEmpty(),
+                    matchRanges = titleMatchRanges,
+                ),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = itemUnreadFontWeight(item),
                 color = MaterialTheme.colorScheme.onSurface,
@@ -106,7 +126,10 @@ private fun ConversationListItemHeader(item: ConversationListItemUiModel) {
                 overflow = TextOverflow.Ellipsis,
             )
 
-            ConversationListItemBadges(item)
+            ConversationListItemBadges(
+                item = item,
+                isArchivedBadgeVisible = isArchivedBadgeVisible,
+            )
         }
 
         Row(
@@ -123,7 +146,10 @@ private fun ConversationListItemHeader(item: ConversationListItemUiModel) {
 }
 
 @Composable
-private fun ConversationListItemBadges(item: ConversationListItemUiModel) {
+private fun ConversationListItemBadges(
+    item: ConversationListItemUiModel,
+    isArchivedBadgeVisible: Boolean,
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(ItemBadgeSpacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -139,6 +165,10 @@ private fun ConversationListItemBadges(item: ConversationListItemUiModel) {
 
         if (item.isPinned) {
             ConversationListItemBadgeIcon(Icons.Default.PushPin)
+        }
+
+        if (isArchivedBadgeVisible) {
+            ConversationListItemBadgeIcon(Icons.Default.Archive)
         }
     }
 }
