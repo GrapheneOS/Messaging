@@ -5,10 +5,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import com.android.messaging.domain.onboarding.usecase.SelfPhoneNumberPermissionPrompt
 import com.android.messaging.domain.onboarding.usecase.ShouldShowOnboarding
 import com.android.messaging.ui.MainActivity
+import com.android.messaging.ui.conversation.entry.ConversationEntryViewModel
 import com.android.messaging.ui.conversation.entry.ConversationLaunchStore
 import com.android.messaging.ui.conversation.entry.submitIntent
 import com.android.messaging.ui.conversation.navigation.NewChatNavKey
@@ -16,6 +18,7 @@ import com.android.messaging.ui.conversation.navigation.conversationRoute
 import com.android.messaging.ui.conversationlist.navigation.goToConversationList
 import com.android.messaging.ui.core.AppTheme
 import com.android.messaging.ui.host.AppNavGraph
+import com.android.messaging.ui.host.DeviceOwnerSmsBlockViewModel
 import com.android.messaging.util.BugleActivityUtil
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -66,6 +69,8 @@ internal class ConversationActivity : ComponentActivity() {
                     selfPhoneNumberPermissionPrompt = selfPhoneNumberPermissionPrompt,
                     onAppResumed = ::resumeDataModel,
                     onFinish = ::finishAfterTransition,
+                    conversationEntryModel = hiltViewModel<ConversationEntryViewModel>(),
+                    deviceOwnerSmsBlockModel = hiltViewModel<DeviceOwnerSmsBlockViewModel>(),
                 )
             }
         }
@@ -87,7 +92,7 @@ internal class ConversationActivity : ComponentActivity() {
     }
 
     private fun resumeDataModel() {
-        BugleActivityUtil.onActivityResume(this, this)
+        BugleActivityUtil.onActivityResume()
     }
 
     private fun redirectToConversationList() {
