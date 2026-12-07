@@ -1,25 +1,25 @@
 package com.android.messaging.ui.conversation.screen
 
-import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.runtime.State
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.core.net.toUri
 import com.android.messaging.R
+import com.android.messaging.data.extension.isMessageAttachmentUri
 import com.android.messaging.ui.common.components.attachment.openAttachmentPreview
 import com.android.messaging.ui.conversation.screen.model.ConversationScreenEffect
 import com.android.messaging.ui.photoviewer.model.PhotoViewerLaunchRequest
 import com.android.messaging.ui.photoviewer.model.PhotoViewerSourceBounds
 import com.android.messaging.util.ContentType
-import com.android.messaging.util.UriUtil
+import com.android.messaging.util.LogUtil
+import com.android.messaging.util.UiUtils
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
+
+private const val LOG_TAG = "ConversationAttachmentFx"
 
 internal suspend fun openAttachmentPreviewEffect(
     context: Context,
@@ -64,34 +64,36 @@ private fun ComposeRect.toPhotoViewerSourceBounds(): PhotoViewerSourceBounds {
     )
 }
 
-internal suspend fun openShareSheet(
+internal fun openShareSheet(
     context: Context,
     attachmentContentType: String?,
     attachmentContentUri: String?,
     text: String?,
 ) {
-    val shareIntent = Intent(Intent.ACTION_SEND)
-
-    if (
-        !attachmentContentType.isNullOrBlank() &&
+    val hasAttachment = !attachmentContentType.isNullOrBlank() &&
         !attachmentContentUri.isNullOrBlank()
-    ) {
-        val normalizedAttachmentUri = normalizeAttachmentUriForIntent(
-            attachmentUri = attachmentContentUri.toUri(),
-        )
+    val attachmentUri = attachmentContentUri
+        ?.takeIf { hasAttachment }
+        ?.toUri()
 
-        shareIntent.putExtra(
-            Intent.EXTRA_STREAM,
-            normalizedAttachmentUri,
-        )
-        shareIntent.setType(attachmentContentType)
-        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    } else {
-        shareIntent.putExtra(
-            Intent.EXTRA_TEXT,
-            text.orEmpty(),
-        )
-        shareIntent.setType("text/plain")
+    if (attachmentUri != null && !attachmentUri.isMessageAttachmentUri()) {
+        LogUtil.w(LOG_TAG, "Refusing to share a URI that is not a message attachment")
+        UiUtils.showToastAtBottom(R.string.activity_not_found_message)
+        return
+    }
+
+    val shareIntent = Intent(Intent.ACTION_SEND)
+    when (attachmentUri) {
+        null -> {
+            shareIntent.putExtra(Intent.EXTRA_TEXT, text.orEmpty())
+            shareIntent.setType("text/plain")
+        }
+
+        else -> {
+            shareIntent.putExtra(Intent.EXTRA_STREAM, attachmentUri)
+            shareIntent.setType(attachmentContentType)
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 
     context.startActivity(
@@ -100,18 +102,4 @@ internal suspend fun openShareSheet(
             context.getText(R.string.action_share),
         ),
     )
-}
-
-private suspend fun normalizeAttachmentUriForIntent(
-    attachmentUri: Uri,
-): Uri {
-    return when {
-        attachmentUri.scheme != ContentResolver.SCHEME_FILE -> attachmentUri
-
-        else -> {
-            withContext(context = Dispatchers.IO) {
-                UriUtil.persistContentToScratchSpace(attachmentUri) ?: attachmentUri
-            }
-        }
-    }
 }

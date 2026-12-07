@@ -19,10 +19,7 @@ internal fun Intent.toConversationLaunchRequest(): ConversationEntryLaunchReques
         conversationId = getStringExtra(
             UIIntents.UI_INTENT_EXTRA_CONVERSATION_ID
         ).let(ConversationId::fromOrNull),
-        draftData = getParcelableExtra(
-            UIIntents.UI_INTENT_EXTRA_DRAFT_DATA,
-            MessageData::class.java,
-        ),
+        draftData = draftDataOrNull(),
         startupAttachmentUri = getStringExtra(
             UIIntents.UI_INTENT_EXTRA_ATTACHMENT_URI
         )?.takeUnless(TextUtils::isEmpty),
@@ -38,4 +35,14 @@ internal fun Intent.toConversationLaunchRequest(): ConversationEntryLaunchReques
     removeExtra(UIIntents.UI_INTENT_EXTRA_MESSAGE_ID)
 
     return launchRequest
+}
+
+/** A widget template's extras are filled in by the widget host, so a draft there is not ours. */
+private fun Intent.draftDataOrNull(): MessageData? {
+    val isWidgetLaunch = action?.startsWith(UIIntents.ACTION_WIDGET_CONVERSATION) == true
+
+    return when {
+        isWidgetLaunch -> null
+        else -> getParcelableExtra(UIIntents.UI_INTENT_EXTRA_DRAFT_DATA, MessageData::class.java)
+    }
 }

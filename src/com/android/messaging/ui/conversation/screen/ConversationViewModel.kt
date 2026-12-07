@@ -11,6 +11,7 @@ import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.data.conversation.model.ParticipantId
 import com.android.messaging.data.conversation.model.draft.ConversationDraft
 import com.android.messaging.data.conversation.model.metadata.ConversationComposerAvailability
+import com.android.messaging.data.extension.isMessageAttachmentUri
 import com.android.messaging.data.subscription.repository.ConversationSimSelectionRepository
 import com.android.messaging.datamodel.MessagingContentProvider
 import com.android.messaging.di.core.DefaultDispatcher
@@ -48,6 +49,7 @@ import com.android.messaging.ui.conversation.screen.model.ConversationScreenEffe
 import com.android.messaging.ui.conversation.screen.model.ConversationScreenNavEvent as NavEvent
 import com.android.messaging.ui.conversation.screen.model.ConversationScreenScaffoldUiState
 import com.android.messaging.util.ContentType
+import com.android.messaging.util.LogUtil
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -147,6 +149,8 @@ internal interface ConversationScreenModel :
     fun onScreenBackgrounded()
     fun onScreenStopped()
 }
+
+private const val TAG = "ConversationViewModel"
 
 @HiltViewModel
 internal class ConversationViewModel @Inject constructor(
@@ -473,6 +477,7 @@ internal class ConversationViewModel @Inject constructor(
         val imageCollectionUri = MessagingContentProvider
             .buildConversationImagesUri(conversationId.value)
             ?.toString()
+            ?.takeIf { startupAttachment.opensInPhotoViewer() } ?: return
 
         emitEffect(
             attachmentPreviewEffect(
@@ -864,3 +869,13 @@ private data class ConversationScreenDialogUiState(
     val isSubjectDialogVisible: Boolean,
     val linkConfirmation: ConversationLinkConfirmationUiState?,
 )
+
+/** A startup attachment comes from the launch intent, so it must never open in another app. */
+private fun ConversationEntryStartupAttachment.opensInPhotoViewer(): Boolean {
+    val isMessageImage = ContentType.isImageType(contentType) && contentUri.isMessageAttachmentUri()
+    if (!isMessageImage) {
+        LogUtil.w(TAG, "Ignoring a startup attachment that is not a message image")
+    }
+
+    return isMessageImage
+}

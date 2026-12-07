@@ -16,7 +16,6 @@ import com.android.messaging.ui.conversation.screen.openAttachmentPreviewEffect
 import com.android.messaging.ui.photoviewer.model.PhotoViewerLaunchRequest
 import com.android.messaging.ui.photoviewer.model.PhotoViewerSourceBounds
 import com.android.messaging.util.UiUtils
-import com.android.messaging.util.UriUtil
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -52,7 +51,6 @@ internal class ConversationAttachmentPreviewEffectTest {
         uiIntents = mockk(relaxed = true)
         mockkStatic(Factory::class)
         mockkStatic(UIIntents::class)
-        mockkStatic(UriUtil::class)
         every { Factory.get() } returns factory
         every { factory.applicationContext } returns applicationContext
         every { applicationContext.resources } returns resources
@@ -120,14 +118,14 @@ internal class ConversationAttachmentPreviewEffectTest {
                 ),
                 effect = ConversationScreenEffect.OpenAttachmentPreview(
                     contentType = "image/png",
-                    contentUri = "content://media/image/3",
+                    contentUri = "content://mms/part/3",
                     imageCollectionUri = null,
                 ),
                 onNavigateToPhotoViewer = launchRequests::add,
             )
 
             assertEquals(Intent.ACTION_VIEW, intentSlot.captured.action)
-            assertEquals(Uri.parse("content://media/image/3"), intentSlot.captured.data)
+            assertEquals(Uri.parse("content://mms/part/3"), intentSlot.captured.data)
             assertEquals("image/png", intentSlot.captured.type)
             assertTrue(
                 intentSlot.captured.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0,
@@ -137,12 +135,10 @@ internal class ConversationAttachmentPreviewEffectTest {
     }
 
     @Test
-    fun openAttachmentPreviewEffect_opensVCardViaGenericIntentWithNormalizedUri() {
+    fun openAttachmentPreviewEffect_opensVCardViaGenericIntent() {
         runTest {
-            val fileUri = Uri.parse("file:///tmp/contact.vcf")
-            val scratchUri = Uri.parse("content://scratch/contact.vcf")
+            val attachmentUri = Uri.parse("content://mms/part/4")
             val intentSlot = slot<Intent>()
-            every { UriUtil.persistContentToScratchSpace(fileUri) } returns scratchUri
             every { context.startActivity(capture(intentSlot)) } just runs
 
             openAttachmentPreviewEffect(
@@ -152,14 +148,14 @@ internal class ConversationAttachmentPreviewEffectTest {
                 ),
                 effect = ConversationScreenEffect.OpenAttachmentPreview(
                     contentType = "text/x-vcard",
-                    contentUri = fileUri.toString(),
+                    contentUri = attachmentUri.toString(),
                     imageCollectionUri = null,
                 ),
                 onNavigateToPhotoViewer = {},
             )
 
             assertEquals(Intent.ACTION_VIEW, intentSlot.captured.action)
-            assertEquals(scratchUri, intentSlot.captured.data)
+            assertEquals(attachmentUri, intentSlot.captured.data)
             assertEquals("text/x-vcard", intentSlot.captured.type)
             assertTrue(
                 intentSlot.captured.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0,
@@ -168,10 +164,9 @@ internal class ConversationAttachmentPreviewEffectTest {
     }
 
     @Test
-    fun openAttachmentPreviewEffect_opensVideoViewerWithNormalizedUri() {
+    fun openAttachmentPreviewEffect_opensVideoViewer() {
         runTest {
-            val fileUri = Uri.parse("file:///tmp/video.mp4")
-            every { UriUtil.persistContentToScratchSpace(fileUri) } returns null
+            val attachmentUri = Uri.parse("content://mms/part/5")
 
             openAttachmentPreviewEffect(
                 context = context,
@@ -180,14 +175,50 @@ internal class ConversationAttachmentPreviewEffectTest {
                 ),
                 effect = ConversationScreenEffect.OpenAttachmentPreview(
                     contentType = "video/mp4",
-                    contentUri = fileUri.toString(),
+                    contentUri = attachmentUri.toString(),
                     imageCollectionUri = null,
                 ),
                 onNavigateToPhotoViewer = {},
             )
 
             verify(exactly = 1) {
-                uiIntents.launchFullScreenVideoViewer(context, fileUri)
+                uiIntents.launchFullScreenVideoViewer(context, attachmentUri)
+            }
+        }
+    }
+
+    @Test
+    fun openAttachmentPreviewEffect_refusesUriThatIsNotAMessageAttachment() {
+        runTest {
+            mockkStatic(UiUtils::class)
+            every {
+                UiUtils.showToastAtBottom(R.string.activity_not_found_message)
+            } just runs
+            val refusedAttachments = listOf(
+                "file:///data/user/0/com.android.messaging/databases/bugle_db" to "text/plain",
+                "content://com.android.contacts/contacts/as_vcard" to "text/x-vcard",
+                "content://media/external/video/media/1" to "video/mp4",
+            )
+
+            refusedAttachments.forEach { (contentUri, contentType) ->
+                openAttachmentPreviewEffect(
+                    context = context,
+                    hostBoundsState = mutableStateOf(
+                        ComposeRect(left = 0f, top = 0f, right = 10f, bottom = 10f),
+                    ),
+                    effect = ConversationScreenEffect.OpenAttachmentPreview(
+                        contentType = contentType,
+                        contentUri = contentUri,
+                        imageCollectionUri = null,
+                    ),
+                    onNavigateToPhotoViewer = {},
+                )
+            }
+
+            verify(exactly = 0) { context.startActivity(any()) }
+            verify(exactly = 0) { uiIntents.launchFullScreenVideoViewer(any(), any()) }
+            verify(exactly = 3) {
+                UiUtils.showToastAtBottom(R.string.activity_not_found_message)
             }
         }
     }
@@ -210,7 +241,7 @@ internal class ConversationAttachmentPreviewEffectTest {
                 ),
                 effect = ConversationScreenEffect.OpenAttachmentPreview(
                     contentType = "application/pdf",
-                    contentUri = "content://media/file/1",
+                    contentUri = "content://mms/part/6",
                     imageCollectionUri = null,
                 ),
                 onNavigateToPhotoViewer = {},

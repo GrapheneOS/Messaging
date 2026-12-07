@@ -28,7 +28,7 @@ internal class ConversationViewModelAttachmentPreviewTest : BaseConversationView
                     conversationId = CONVERSATION_ID,
                     startupAttachment = ConversationEntryStartupAttachment(
                         contentType = "image/jpeg",
-                        contentUri = "content://media/image/1",
+                        contentUri = "content://mms/part/1",
                     ),
                 )
                 advanceUntilIdle()
@@ -36,7 +36,7 @@ internal class ConversationViewModelAttachmentPreviewTest : BaseConversationView
                 assertEquals(
                     ConversationScreenEffect.OpenAttachmentPreview(
                         contentType = "image/jpeg",
-                        contentUri = "content://media/image/1",
+                        contentUri = "content://mms/part/1",
                         imageCollectionUri = MessagingContentProvider
                             .buildConversationImagesUri(CONVERSATION_ID.value)
                             .toString(),
@@ -44,6 +44,51 @@ internal class ConversationViewModelAttachmentPreviewTest : BaseConversationView
                     awaitItem(),
                 )
                 cancelAndIgnoreRemainingEvents()
+            }
+        }
+    }
+
+    @Test
+    fun onOpenStartupAttachment_ignoresAnythingButAConversationImage() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val viewModel = createViewModel()
+            val untrustedStartupAttachments = listOf(
+                ConversationEntryStartupAttachment(
+                    contentType = "application/x-custom",
+                    contentUri = "file:///data/user/0/com.android.messaging/databases/bugle_db",
+                ),
+                ConversationEntryStartupAttachment(
+                    contentType = "image/jpeg",
+                    contentUri = "file:///data/user/0/com.android.messaging/databases/bugle_db",
+                ),
+                ConversationEntryStartupAttachment(
+                    contentType = "image/jpeg",
+                    contentUri = "content://com.android.contacts/contacts",
+                ),
+                ConversationEntryStartupAttachment(
+                    contentType = "application/x-custom",
+                    contentUri = "content://mms/part/1",
+                ),
+                ConversationEntryStartupAttachment(
+                    contentType = "video/mp4",
+                    contentUri = "content://mms/part/1",
+                ),
+                ConversationEntryStartupAttachment(
+                    contentType = "text/x-vcard",
+                    contentUri = "content://mms/part/1",
+                ),
+            )
+
+            viewModel.effects.test {
+                untrustedStartupAttachments.forEach { startupAttachment ->
+                    viewModel.onOpenStartupAttachment(
+                        conversationId = CONVERSATION_ID,
+                        startupAttachment = startupAttachment,
+                    )
+                }
+                advanceUntilIdle()
+
+                expectNoEvents()
             }
         }
     }

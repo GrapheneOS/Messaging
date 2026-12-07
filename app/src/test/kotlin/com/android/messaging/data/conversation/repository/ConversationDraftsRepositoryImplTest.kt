@@ -414,7 +414,7 @@ class ConversationDraftsRepositoryImplTest {
             addPart(
                 MessagePartData.createMediaMessagePart(
                     "audio/3gpp",
-                    MediaScratchFileProvider.getUriBuilder().appendPath("1.3gpp").build(),
+                    MediaScratchFileProvider.getUriBuilder().appendPath("1").build(),
                     0,
                     0,
                 ),
@@ -432,7 +432,7 @@ class ConversationDraftsRepositoryImplTest {
             addPart(
                 MessagePartData.createMediaMessagePart(
                     "image/jpeg",
-                    MediaScratchFileProvider.getUriBuilder().appendPath("1.jpg").build(),
+                    MediaScratchFileProvider.getUriBuilder().appendPath("1").build(),
                     640,
                     480,
                 ),

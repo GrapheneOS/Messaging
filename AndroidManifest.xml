@@ -163,6 +163,7 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:documentLaunchMode="always"
             android:exported="false"
+            android:requireContentUriPermissionFromCaller="read"
             android:screenOrientation="user"
             android:theme="@style/Theme.Compose"
             android:windowSoftInputMode="stateHidden|adjustResize" />

@@ -115,6 +115,34 @@ class ConversationLaunchRequestIntentTest {
         assertTrue(intent.hasExtra(UIIntents.UI_INTENT_EXTRA_CONVERSATION_ID))
     }
 
+    @Test
+    fun toConversationLaunchRequest_fromWidgetTemplate_dropsDraftFilledInByTheWidgetHost() {
+        listOf(
+            UIIntents.ACTION_WIDGET_CONVERSATION,
+            "${UIIntents.ACTION_WIDGET_CONVERSATION}$CONVERSATION_ID_VALUE",
+        ).forEach { widgetAction ->
+            val intent = Intent(widgetAction)
+                .putExtra(UIIntents.UI_INTENT_EXTRA_CONVERSATION_ID, CONVERSATION_ID_VALUE)
+                .putExtra(UIIntents.UI_INTENT_EXTRA_DRAFT_DATA, MessageData())
+
+            val request = intent.toConversationLaunchRequest()
+
+            assertNull(request.draftData)
+            assertThat(request.conversationId).isEqualTo(CONVERSATION_ID)
+            assertFalse(intent.hasExtra(UIIntents.UI_INTENT_EXTRA_DRAFT_DATA))
+        }
+    }
+
+    @Test
+    fun toConversationLaunchRequest_withAnotherAction_keepsDraft() {
+        val intent = Intent(Intent.ACTION_SENDTO)
+            .putExtra(UIIntents.UI_INTENT_EXTRA_DRAFT_DATA, MessageData())
+
+        val request = intent.toConversationLaunchRequest()
+
+        assertNotNull(request.draftData)
+    }
+
     private companion object {
         const val ATTACHMENT_URI = "content://media/external/images/media/1"
     }

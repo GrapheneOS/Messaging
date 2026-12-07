@@ -115,7 +115,7 @@ internal class ConversationScreenImmediateEffectsTest : BaseConversationScreenEf
     @Test
     fun openVideoAttachmentPreview_forwardsUriToUiIntents() {
         val uiIntents = mockk<UIIntents>(relaxed = true)
-        val contentUri = "content://attachments/video"
+        val contentUri = "content://mms/part/1"
         mockkStatic(UIIntents::class)
         every { UIIntents.get() } returns uiIntents
         setEffectsContent()
