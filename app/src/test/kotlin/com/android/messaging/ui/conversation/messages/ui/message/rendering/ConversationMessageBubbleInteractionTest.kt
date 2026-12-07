@@ -14,8 +14,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
@@ -711,6 +714,7 @@ internal class ConversationMessageBubbleInteractionTest :
     fun heldEnterKeyWithKeyRepeat_selectsOnlyTheFocusedMessageWhichKeepsFocus() {
         var selectedMessageIds by mutableStateOf(emptySet<String>())
         val focusedMessageIds = mutableListOf<String>()
+        lateinit var inputModeManager: InputModeManager
         val toggleSelection = { messageId: String ->
             selectedMessageIds = when (messageId) {
                 in selectedMessageIds -> selectedMessageIds - messageId
@@ -718,6 +722,7 @@ internal class ConversationMessageBubbleInteractionTest :
             }
         }
         composeTestRule.setContent {
+            inputModeManager = LocalInputModeManager.current
             AppTheme {
                 Column {
                     listOf(DEFAULT_MESSAGE_ID, SECOND_MESSAGE_ID).forEach { messageId ->
@@ -746,6 +751,14 @@ internal class ConversationMessageBubbleInteractionTest :
             ),
         )
 
+        // Compose tests start in touch mode, which a hardware keyboard leaves. Leaving it focuses
+        // the first message, which is not part of what this test checks.
+        composeTestRule.runOnIdle {
+            assertTrue(inputModeManager.requestInputMode(InputMode.Keyboard))
+        }
+        composeTestRule.runOnIdle {
+            focusedMessageIds.clear()
+        }
         secondMessageRow.requestFocus()
         secondMessageRow.performKeyInput {
             keyDown(key = Key.Enter)

@@ -51,7 +51,11 @@ tasks.withType<Detekt>().configureEach {
 }
 
 android {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     buildToolsVersion = "37.0.0"
 
     namespace = "com.android.messaging"
@@ -252,6 +256,8 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    // Hilt 2.61 reads Kotlin metadata with kotlin-metadata-jvm 2.3, which rejects Kotlin 2.5 classes.
+    ksp(libs.kotlin.metadata.jvm)
 
     implementation(libs.guava)
 

@@ -506,7 +506,9 @@ internal class ConversationsRepositoryImpl @Inject constructor(
                     return@use null
                 }
 
-                val participantCount = cursor.getInt(ConversationColumns.PARTICIPANT_COUNT)
+                val participantCount = cursor.getInt(
+                    columnName = ConversationColumns.PARTICIPANT_COUNT,
+                )
 
                 val otherParticipant = when {
                     participantCount == 1 -> queryConversationOtherParticipant(uri = uri)
@@ -530,7 +532,7 @@ internal class ConversationsRepositoryImpl @Inject constructor(
                     ),
                     isGroupConversation = participantCount > 1,
                     includeEmailAddress = cursor.getInt(
-                        ConversationColumns.INCLUDE_EMAIL_ADDRESS,
+                        columnName = ConversationColumns.INCLUDE_EMAIL_ADDRESS,
                     ) == 1,
                     participantCount = participantCount,
                     otherParticipantDisplayDestination = otherParticipant
@@ -541,13 +543,15 @@ internal class ConversationsRepositoryImpl @Inject constructor(
                     otherParticipantPhotoUri = otherParticipant
                         ?.profilePhotoUri
                         ?.takeIf { it.isNotBlank() },
-                    isArchived = cursor.getInt(ConversationColumns.ARCHIVE_STATUS) == 1,
+                    isArchived = cursor.getInt(
+                        columnName = ConversationColumns.ARCHIVE_STATUS,
+                    ) == 1,
                     isBlocked = otherParticipant?.isBlocked == true,
                     isSnoozed = isSnoozed,
                     composerAvailability = composerAvailability(
                         otherParticipantDestination = otherParticipantNormalizedDestination,
                     ),
-                    sortTimestamp = cursor.getLong(ConversationColumns.SORT_TIMESTAMP),
+                    sortTimestamp = cursor.getLong(columnName = ConversationColumns.SORT_TIMESTAMP),
                 )
             }
     }
