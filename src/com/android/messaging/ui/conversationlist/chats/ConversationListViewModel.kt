@@ -59,8 +59,8 @@ internal class ConversationListViewModel @Inject constructor(
     private val resolveContactAction: ResolveContactAction,
     private val debugFeaturesProvider: DebugFeaturesProvider,
     private val conversationArchiveEvents: ConversationArchiveEvents,
-    @param:DefaultDispatcher
-    private val defaultDispatcher: CoroutineDispatcher,
+    @DefaultDispatcher
+    defaultDispatcher: CoroutineDispatcher,
     @param:MainDispatcher
     private val mainDispatcher: CoroutineDispatcher,
 ) : ViewModel(),

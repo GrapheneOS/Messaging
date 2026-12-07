@@ -36,6 +36,9 @@ style:
     ignoreAnnotated:
       - Module
 
+  ExplicitCollectionElementAccessMethod:
+    active: false
+
   ForbiddenComment:
     active: false
 

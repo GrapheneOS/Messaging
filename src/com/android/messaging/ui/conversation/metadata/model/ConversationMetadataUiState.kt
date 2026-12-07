@@ -1,7 +1,6 @@
 package com.android.messaging.ui.conversation.metadata.model
 
 import androidx.compose.runtime.Immutable
-import com.android.messaging.data.conversation.model.ParticipantId
 import com.android.messaging.data.conversation.model.metadata.ConversationComposerAvailability
 import com.android.messaging.data.conversation.model.metadata.ConversationComposerDisabledReason
 

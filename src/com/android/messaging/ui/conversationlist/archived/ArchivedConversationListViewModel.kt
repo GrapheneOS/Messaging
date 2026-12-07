@@ -60,8 +60,8 @@ internal class ArchivedConversationListViewModel @Inject constructor(
     private val resolveContactAction: ResolveContactAction,
     private val conversationArchiveEvents: ConversationArchiveEvents,
     debugFeaturesProvider: DebugFeaturesProvider,
-    @param:DefaultDispatcher
-    private val defaultDispatcher: CoroutineDispatcher,
+    @DefaultDispatcher
+    defaultDispatcher: CoroutineDispatcher,
     @param:MainDispatcher
     private val mainDispatcher: CoroutineDispatcher,
 ) : ViewModel(),
