@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import com.android.messaging.R
 import com.android.messaging.ui.conversation.screen.openShareSheet
-import com.android.messaging.util.UriUtil
+import com.android.messaging.util.UiUtils
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -32,7 +32,8 @@ internal class ConversationShareSheetEffectTest {
     @Before
     fun setUp() {
         context = mockk(relaxed = true)
-        mockkStatic(UriUtil::class)
+        mockkStatic(UiUtils::class)
+        every { UiUtils.showToastAtBottom(any<Int>()) } just runs
         every { context.getText(R.string.action_share) } returns "Share"
     }
 
@@ -44,16 +45,14 @@ internal class ConversationShareSheetEffectTest {
     @Test
     fun openShareSheet_sharesAttachmentWithReadGrant() {
         runTest {
-            val fileUri = Uri.parse("file:///tmp/image.png")
-            val scratchUri = Uri.parse("content://scratch/image.png")
+            val attachmentUri = Uri.parse("content://mms/part/1")
             val chooserIntentSlot = slot<Intent>()
-            every { UriUtil.persistContentToScratchSpace(fileUri) } returns scratchUri
             every { context.startActivity(capture(chooserIntentSlot)) } just runs
 
             openShareSheet(
                 context = context,
                 attachmentContentType = "image/png",
-                attachmentContentUri = fileUri.toString(),
+                attachmentContentUri = attachmentUri.toString(),
                 text = "ignored",
             )
 
@@ -68,7 +67,7 @@ internal class ConversationShareSheetEffectTest {
             assertEquals(Intent.ACTION_SEND, sendIntent?.action)
             assertEquals("image/png", sendIntent?.type)
             assertEquals(
-                scratchUri,
+                attachmentUri,
                 sendIntent?.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java),
             )
             assertNull(sendIntent?.getStringExtra(Intent.EXTRA_TEXT))
@@ -87,7 +86,7 @@ internal class ConversationShareSheetEffectTest {
             openShareSheet(
                 context = context,
                 attachmentContentType = " ",
-                attachmentContentUri = "content://media/image/1",
+                attachmentContentUri = "content://mms/part/1",
                 text = null,
             )
 
@@ -98,35 +97,27 @@ internal class ConversationShareSheetEffectTest {
             assertEquals("text/plain", sendIntent?.type)
             assertEquals("", sendIntent?.getStringExtra(Intent.EXTRA_TEXT))
             assertNull(sendIntent?.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java))
-            verify(exactly = 0) {
-                UriUtil.persistContentToScratchSpace(any<Uri>())
-            }
         }
     }
 
     @Test
-    fun openShareSheet_keepsFileUriWhenScratchPersistenceFails() {
-        runTest {
-            val fileUri = Uri.parse("file:///tmp/video.mp4")
-            val chooserIntentSlot = slot<Intent>()
-            every { UriUtil.persistContentToScratchSpace(fileUri) } returns null
-            every { context.startActivity(capture(chooserIntentSlot)) } just runs
-
+    fun openShareSheet_refusesAttachmentThatIsNotAMessageAttachment() {
+        listOf(
+            "file:///data/user/0/com.android.messaging/databases/bugle_db",
+            "content://com.android.contacts/contacts/as_vcard",
+            "content://media/external/images/media/1",
+        ).forEach { attachmentContentUri ->
             openShareSheet(
                 context = context,
-                attachmentContentType = "video/mp4",
-                attachmentContentUri = fileUri.toString(),
-                text = null,
+                attachmentContentType = "image/png",
+                attachmentContentUri = attachmentContentUri,
+                text = "ignored",
             )
+        }
 
-            val sendIntent = chooserIntentSlot.captured
-                .getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-
-            assertEquals(
-                fileUri,
-                sendIntent?.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java),
-            )
-            assertEquals("video/mp4", sendIntent?.type)
+        verify(exactly = 0) { context.startActivity(any()) }
+        verify(exactly = 3) {
+            UiUtils.showToastAtBottom(R.string.activity_not_found_message)
         }
     }
 }

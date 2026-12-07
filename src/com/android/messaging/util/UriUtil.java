@@ -27,14 +27,11 @@ import com.android.messaging.Factory;
 import com.android.messaging.datamodel.MediaScratchFileProvider;
 import com.android.messaging.util.Assert.DoesNotRunOnMainThread;
 
-import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URL;
-import java.net.URLConnection;
 import java.util.Arrays;
 import java.util.HashSet;
 
@@ -47,8 +44,6 @@ public class UriUtil {
     private static final String SCHEME_MMSTO = "mmsto";
     public static final HashSet<String> SMS_MMS_SCHEMES = new HashSet<String>(
         Arrays.asList(SCHEME_SMS, SCHEME_MMS, SCHEME_SMSTO, SCHEME_MMSTO));
-    private static final String SCHEME_HTTP = "http";
-    private static final String SCHEME_HTTPS = "https";
 
     public static final String SCHEME_BUGLE = "bugle";
     public static final HashSet<String> SUPPORTED_SCHEME = new HashSet<String>(
@@ -182,21 +177,24 @@ public class UriUtil {
     /**
      * Persist a piece of content from the given sourceUri, byte by byte to the scratch
      * directory.
+     *
+     * The source can come from another app and the copy can be handed to one, so file:// (the
+     * app's own private files) and remote URIs are refused.
+     *
      * @return the output Uri if the operation succeeded, or null if failed.
      */
     @DoesNotRunOnMainThread
     public static Uri persistContentToScratchSpace(final Uri sourceUri) {
+        if (!isCopyableContentUri(sourceUri)) {
+            LogUtil.w(LogUtil.BUGLE_TAG, "Refusing to copy content that is not from a provider");
+            return null;
+        }
         InputStream inputStream = null;
         final Context context = Factory.get().getApplicationContext();
         try {
-            if (UriUtil.isLocalResourceUri(sourceUri)) {
-                inputStream = context.getContentResolver().openInputStream(sourceUri);
-            } else {
-                // The content is remote. Download it.
-                inputStream = getInputStreamFromRemoteUri(sourceUri);
-                if (inputStream == null) {
-                    return null;
-                }
+            inputStream = context.getContentResolver().openInputStream(sourceUri);
+            if (inputStream == null) {
+                return null;
             }
             return persistContentToScratchSpace(inputStream);
         } catch (final Exception ex) {
@@ -213,21 +211,10 @@ public class UriUtil {
         }
     }
 
-    @DoesNotRunOnMainThread
-    private static InputStream getInputStreamFromRemoteUri(final Uri sourceUri)
-            throws IOException {
-        if (isRemoteUri(sourceUri)) {
-            final URL url = new URL(sourceUri.toString());
-            final URLConnection ucon = url.openConnection();
-            return new BufferedInputStream(ucon.getInputStream());
-        } else {
-            return null;
-        }
-    }
-
-    private static boolean isRemoteUri(final Uri sourceUri) {
-        return sourceUri.getScheme().equals(SCHEME_HTTP)
-            || sourceUri.getScheme().equals(SCHEME_HTTPS);
+    private static boolean isCopyableContentUri(final Uri sourceUri) {
+        final String scheme = sourceUri == null ? null : sourceUri.getScheme();
+        return ContentResolver.SCHEME_CONTENT.equals(scheme)
+                || ContentResolver.SCHEME_ANDROID_RESOURCE.equals(scheme);
     }
 
     /**
@@ -261,17 +248,16 @@ public class UriUtil {
     @DoesNotRunOnMainThread
     public static Uri persistContent(
             final Uri sourceUri, final File outputDir, final String contentType) {
+        if (!isCopyableContentUri(sourceUri)) {
+            LogUtil.w(LogUtil.BUGLE_TAG, "Refusing to copy content that is not from a provider");
+            return null;
+        }
         InputStream inputStream = null;
         final Context context = Factory.get().getApplicationContext();
         try {
-            if (UriUtil.isLocalResourceUri(sourceUri)) {
-                inputStream = context.getContentResolver().openInputStream(sourceUri);
-            } else {
-                // The content is remote. Download it.
-                inputStream = getInputStreamFromRemoteUri(sourceUri);
-                if (inputStream == null) {
-                    return null;
-                }
+            inputStream = context.getContentResolver().openInputStream(sourceUri);
+            if (inputStream == null) {
+                return null;
             }
             return persistContent(inputStream, outputDir, contentType);
         } catch (final Exception ex) {

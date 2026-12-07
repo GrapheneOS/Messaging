@@ -64,6 +64,8 @@ public class UIIntentsImpl extends UIIntents {
             "android.telecom.extra.OUTGOING_CALL_EXTRAS";
     private static final int MUTABLE_PENDING_INTENT_FLAGS =
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE;
+    private static final int IMMUTABLE_PENDING_INTENT_FLAGS =
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
     /**
      * Get an intent which takes you to a conversation
@@ -279,12 +281,16 @@ public class UIIntentsImpl extends UIIntents {
      */
     private static PendingIntent getPendingIntentWithParentStack(final Context context,
             final Intent intent, final int requestCode) {
+        return getPendingIntentWithParentStack(context, intent, requestCode,
+                IMMUTABLE_PENDING_INTENT_FLAGS);
+    }
+
+    private static PendingIntent getPendingIntentWithParentStack(final Context context,
+            final Intent intent, final int requestCode, final int flags) {
         final TaskStackBuilder stackBuilder = TaskStackBuilder.create(context);
         // Adds the back stack for the Intent (plus the Intent itself)
         stackBuilder.addNextIntentWithParentStack(intent);
-        final PendingIntent resultPendingIntent =
-            stackBuilder.getPendingIntent(requestCode, MUTABLE_PENDING_INTENT_FLAGS);
-        return resultPendingIntent;
+        return stackBuilder.getPendingIntent(requestCode, flags);
     }
 
     @Override
@@ -351,9 +357,15 @@ public class UIIntentsImpl extends UIIntents {
             // function again on a different conversation, they'll get a new PendingIntent instead
             // of the old one.
             intent.setAction(ACTION_WIDGET_CONVERSATION + conversationId);
+        } else {
+            // The widget host can set an action the template leaves unset, and the action is
+            // what marks a widget launch, whose draft extra is dropped.
+            intent.setAction(ACTION_WIDGET_CONVERSATION);
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return getPendingIntentWithParentStack(context, intent, requestCode);
+        // Mutable: the widget host fills this template in for collection item clicks.
+        return getPendingIntentWithParentStack(context, intent, requestCode,
+                MUTABLE_PENDING_INTENT_FLAGS);
     }
 
     @Override

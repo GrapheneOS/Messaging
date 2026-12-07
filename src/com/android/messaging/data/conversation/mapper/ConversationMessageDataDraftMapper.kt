@@ -4,6 +4,7 @@ import androidx.core.net.toUri
 import com.android.messaging.data.conversation.model.ParticipantId
 import com.android.messaging.data.conversation.model.draft.ConversationDraft
 import com.android.messaging.data.conversation.model.draft.ConversationDraftAttachment
+import com.android.messaging.data.extension.isMessageAttachmentUri
 import com.android.messaging.datamodel.data.MessageData
 import com.android.messaging.datamodel.data.MessagePartData
 import com.android.messaging.util.LogUtil
@@ -47,6 +48,11 @@ internal class ConversationMessageDataDraftMapperImpl @Inject constructor() :
         return when {
             isMediaStoreUri(contentUri) -> {
                 LogUtil.w(TAG, "Dropping draft attachment backed by MediaStore URI")
+                null
+            }
+
+            contentUri != null && !contentUri.isMessageAttachmentUri() -> {
+                LogUtil.w(TAG, "Dropping draft attachment whose URI is not a message attachment")
                 null
             }
 

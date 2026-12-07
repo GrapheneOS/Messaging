@@ -80,7 +80,7 @@ internal class MainActivity : ComponentActivity() {
         this.intent = intent
 
         when {
-            shouldShowOnboarding() -> Unit
+            shouldShowOnboarding() || !intent.isSentByThisApp() -> Unit
 
             intent.goToConversationList() -> {
                 launchDestinations.trySend(rootDestinations())
@@ -100,6 +100,7 @@ internal class MainActivity : ComponentActivity() {
 
     private fun submitInitialLaunch(intent: Intent) {
         val hasLaunchPayload = !shouldShowOnboarding() &&
+            intent.isSentByThisApp() &&
             !intent.goToConversationList() &&
             conversationRoute(intent) != null
 
@@ -115,6 +116,7 @@ internal class MainActivity : ComponentActivity() {
     private fun startDestinations(intent: Intent): List<NavKey> {
         return when {
             shouldShowOnboarding() -> listOf(OnboardingNavKey)
+            !intent.isSentByThisApp() -> rootDestinations()
             intent.goToConversationList() -> rootDestinations()
             intent.goToSettings() -> rootDestinations() + SettingsNavKey
             else -> rootDestinations() + conversationRoute(intent).orEmpty()
@@ -123,5 +125,14 @@ internal class MainActivity : ComponentActivity() {
 
     private fun rootDestinations(): List<NavKey> {
         return listOf(ConversationListNavKey)
+    }
+
+    /**
+     * Only the app can address this non-exported activity directly. An intent from another app
+     * comes through the launcher alias and keeps the alias as its component: its extras are
+     * untrusted and never read.
+     */
+    private fun Intent.isSentByThisApp(): Boolean {
+        return component?.className == MainActivity::class.java.name
     }
 }

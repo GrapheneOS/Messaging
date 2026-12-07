@@ -50,7 +50,7 @@ internal class AddVCardToContactsImplTest {
             every { UriUtil.persistContentToScratchSpace(any<Uri>()) } returns scratchUri
 
             val result = useCase(
-                vCardUri = "content://vcard",
+                vCardUri = VCARD_URI,
                 displayName = "Ada Lovelace",
             )
 
@@ -63,7 +63,7 @@ internal class AddVCardToContactsImplTest {
         every { UriUtil.persistContentToScratchSpace(any<Uri>()) } returns scratchUri
 
         val result = useCase(
-            vCardUri = "content://vcard",
+            vCardUri = VCARD_URI,
             displayName = null,
         )
 
@@ -76,7 +76,7 @@ internal class AddVCardToContactsImplTest {
         every { UriUtil.persistContentToScratchSpace(any<Uri>()) } returns scratchUri
 
         val result = useCase(
-            vCardUri = "content://vcard",
+            vCardUri = VCARD_URI,
             displayName = "   ",
         )
 
@@ -85,15 +85,38 @@ internal class AddVCardToContactsImplTest {
     }
 
     @Test
+    fun invoke_uriIsNotAMessageAttachment_returnsFailedWithoutCopying() = runTest(testDispatcher) {
+        listOf(
+            "file:///data/user/0/com.android.messaging/databases/bugle_db",
+            "content://com.android.contacts/contacts/as_vcard/1",
+            "https://example.com/contact.vcf",
+        ).forEach { vCardUri ->
+            val result = useCase(
+                vCardUri = vCardUri,
+                displayName = "Ada Lovelace",
+            )
+
+            assertEquals(vCardUri, AddVCardToContactsResult.Failed, result)
+        }
+
+        verify(exactly = 0) { UriUtil.persistContentToScratchSpace(any<Uri>()) }
+        verify(exactly = 0) { MediaScratchFileProvider.addUriToDisplayNameEntry(any(), any()) }
+    }
+
+    @Test
     fun invoke_persistFails_returnsFailedAndDoesNotRegisterName() = runTest(testDispatcher) {
         every { UriUtil.persistContentToScratchSpace(any<Uri>()) } returns null
 
         val result = useCase(
-            vCardUri = "content://vcard",
+            vCardUri = VCARD_URI,
             displayName = "Ada Lovelace",
         )
 
         assertEquals(AddVCardToContactsResult.Failed, result)
         verify(exactly = 0) { MediaScratchFileProvider.addUriToDisplayNameEntry(any(), any()) }
+    }
+
+    private companion object {
+        private const val VCARD_URI = "content://mms/part/7"
     }
 }

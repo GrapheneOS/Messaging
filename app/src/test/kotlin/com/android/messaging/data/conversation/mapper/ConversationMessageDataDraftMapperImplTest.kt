@@ -31,7 +31,7 @@ class ConversationMessageDataDraftMapperImplTest {
             MessagePartData.createMediaMessagePart(
                 "Caption",
                 "image/jpeg",
-                scratchUri("1.jpg"),
+                scratchUri("1"),
                 640,
                 480,
             ),
@@ -49,7 +49,7 @@ class ConversationMessageDataDraftMapperImplTest {
             listOf(
                 createAttachment(
                     contentType = "image/jpeg",
-                    contentUri = scratchUri("1.jpg").toString(),
+                    contentUri = scratchUri("1").toString(),
                     captionText = "Caption",
                     width = 640,
                     height = 480,
@@ -101,7 +101,7 @@ class ConversationMessageDataDraftMapperImplTest {
         messageData.addPart(
             MessagePartData.createMediaMessagePart(
                 "image/png",
-                scratchUri("2.png"),
+                scratchUri("2"),
                 MessagePartData.UNSPECIFIED_SIZE,
                 MessagePartData.UNSPECIFIED_SIZE,
             ),
@@ -111,7 +111,7 @@ class ConversationMessageDataDraftMapperImplTest {
         val attachment = draft.attachments.single()
 
         assertEquals("image/png", attachment.contentType)
-        assertEquals(scratchUri("2.png").toString(), attachment.contentUri)
+        assertEquals(scratchUri("2").toString(), attachment.contentUri)
         assertEquals("", attachment.captionText)
         assertNull(attachment.width)
         assertNull(attachment.height)
@@ -127,7 +127,7 @@ class ConversationMessageDataDraftMapperImplTest {
         messageData.addPart(
             MessagePartData.createMediaMessagePart(
                 "",
-                scratchUri("3.jpg"),
+                scratchUri("3"),
                 320,
                 240,
             ),
@@ -143,7 +143,7 @@ class ConversationMessageDataDraftMapperImplTest {
         messageData.addPart(
             MessagePartData.createMediaMessagePart(
                 "audio/mp3",
-                scratchUri("4.mp3"),
+                scratchUri("4"),
                 0,
                 0,
             ),
@@ -155,7 +155,7 @@ class ConversationMessageDataDraftMapperImplTest {
             listOf(
                 createAttachment(
                     contentType = "audio/mp3",
-                    contentUri = scratchUri("4.mp3").toString(),
+                    contentUri = scratchUri("4").toString(),
                     width = 0,
                     height = 0,
                 ),
@@ -165,7 +165,7 @@ class ConversationMessageDataDraftMapperImplTest {
     }
 
     @Test
-    fun map_dropsAttachmentsBackedByMediaStoreUris() {
+    fun map_keepsOnlyAttachmentsBackedByMessageAttachmentUris() {
         val messageData = MessageData.createDraftSmsMessage(
             CONVERSATION_ID.value,
             "self-1",
@@ -175,8 +175,10 @@ class ConversationMessageDataDraftMapperImplTest {
             "content://media/picker/0/com.android.providers.media.photopicker/media/1",
             "content://media/external/images/media/1",
             "content://com.android.providers.media.documents/document/image%3A1",
-            // An authority that merely starts with "media" belongs to somebody else.
             "content://media.example/images/1",
+            "content://com.android.contacts/contacts/as_vcard/1",
+            "file:///data/user/0/com.android.messaging/databases/bugle_db",
+            "https://example.com/image.jpg",
             // Forwarding seeds a raw mms part uri, readable as the default SMS app.
             "content://mms/part/1",
         ).forEach { contentUri ->
@@ -194,12 +196,6 @@ class ConversationMessageDataDraftMapperImplTest {
 
         assertEquals(
             listOf(
-                createAttachment(
-                    contentType = "image/jpeg",
-                    contentUri = "content://media.example/images/1",
-                    width = 320,
-                    height = 240,
-                ),
                 createAttachment(
                     contentType = "image/jpeg",
                     contentUri = "content://mms/part/1",

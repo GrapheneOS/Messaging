@@ -190,10 +190,12 @@ public class WidgetConversationService extends RemoteViewsService {
                                     View.VISIBLE : View.GONE);
                             remoteViews.setImageViewBitmap(R.id.attachment,
                                     getAttachmentBitmap(part));
-                            intent.putExtra(UIIntents.UI_INTENT_EXTRA_ATTACHMENT_URI ,
-                                    uri.toString());
-                            intent.putExtra(UIIntents.UI_INTENT_EXTRA_ATTACHMENT_TYPE ,
-                                    part.getContentType());
+                            if (part.isImage()) {
+                                intent.putExtra(UIIntents.UI_INTENT_EXTRA_ATTACHMENT_URI ,
+                                        uri.toString());
+                                intent.putExtra(UIIntents.UI_INTENT_EXTRA_ATTACHMENT_TYPE ,
+                                        part.getContentType());
+                            }
                             break;
                         } else if (part.isVideo()) {
                             attachmentStringId = R.string.conversation_list_snippet_video;

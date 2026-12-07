@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import com.android.messaging.R
+import com.android.messaging.data.extension.isMessageAttachmentUri
 import com.android.messaging.ui.AttachmentSaveTask
 import com.android.messaging.ui.conversationpicker.host.share.ShareIntentActivity
 import com.android.messaging.ui.photoviewer.screen.model.PhotoViewerEffect
@@ -76,6 +77,12 @@ private fun sharePhoto(
     uri: Uri,
     contentType: String,
 ) {
+    if (!uri.isMessageAttachmentUri()) {
+        LogUtil.w(LOG_TAG, "Refusing to share a URI that is not a message attachment")
+        UiUtils.showToastAtBottom(R.string.activity_not_found_message)
+        return
+    }
+
     try {
         Intent(Intent.ACTION_SEND)
             .apply {
