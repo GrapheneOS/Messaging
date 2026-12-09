@@ -61,8 +61,8 @@ android {
     namespace = "com.android.messaging"
 
     defaultConfig {
-        versionCode = 20000000 + 18
-        versionName = "18"
+        versionCode = 20000000 + 19
+        versionName = "19"
         minSdk = 36
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
