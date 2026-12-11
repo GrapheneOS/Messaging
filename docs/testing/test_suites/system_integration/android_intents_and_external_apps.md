@@ -1,96 +1,46 @@
 # Android Intents And External Apps
 
-## Text length limit when sharing a text file
+**General conditions**
+
+- Unless specified otherwise, Messaging initial setup is complete and Messaging is the default SMS app.
+- Use separate test data and profiles for deletion, clearing app data, updates, and other actions that may change messages or settings.
+- Record original settings and data before making changes. Restore modified settings, permissions, contacts, SIM configurations, and default apps after the test.
+- UI labels refer to the English interface.
+- Establish an observation period for message delivery, synchronization, and widget refresh for the device and network in use. This is not a performance requirement.
+
+## Opening an SMS link with prefilled text
 
 ### Preconditions
 
-- Prepared text files are available in Files.
-- Messaging is available in the Share menu.
-- A text editor or character counter is available on the device.
+- A test web page contains the SMS links below. The conversation for the number in the links has no draft.
 
 ### Test Data
 
-- Text files containing Latin letters with lengths of 99,999, 100,000 and 100,001 characters.
+Replace `number` with a valid phone number.
+
+| Link | Text |
+|---|---|
+| `sms:number?body=QA%20%C3%A9%20end` | `QA é end` |
+| `sms:number?body=QA%2Bend` | `QA+end` |
+| `sms:number?body=QA%26end` | `QA&end` |
+| `sms:number?body=QA%25end` | `QA%end` |
 
 ### Steps
 
-1. Share each file in turn through `Share > Messaging`.
-2. Select a recipient.
-3. Copy the resulting text to the editor and check its length.
-4. Close without sending after each file.
+1. On the Android device running Messaging, open the test page in a mobile browser.
+2. Tap the first SMS link on the page.
+3. Verify that Messaging opens the conversation for the number in the link.
+4. Verify that the compose field contains the exact text in the table. Verify that no new outgoing SMS appears in the conversation history and that the recipient receives no SMS.
+5. Clear the compose field, return to the conversation list, and verify that the existing messages have not changed. Return to the browser.
+6. Repeat for the remaining links.
+7. Open one of the links again, edit the prefilled text, and send the SMS.
+8. Verify that the recipient receives only the SMS with the edited text.
 
 ### Expected Result
 
-- Up to 100,000 characters are shared in full.
-- For the file containing 100,001 characters, only the first 100,000 are shared.
-- The messages are not sent.
-
----
-
-## Sharing a photo with several separate recipients
-
-### Preconditions
-
-- Several MMS recipients are available.
-- An app that supports sharing a photo with text is available.
-
-### Steps
-
-1. Share a photo and text to Messaging.
-2. Select several separate recipients.
-3. Confirm sending.
-4. Open the attachment on the recipients' devices.
-
-### Expected Result
-
-- Each selected recipient receives their own copy of the photo with text.
-- Each attachment opens independently.
-
----
-
-## Opening an SMS link with spaces and Unicode characters
-
-### Preconditions
-
-- Messaging is set as the default SMS app.
-- A test page contains a prepared SMS link with a valid test phone number.
-
-### Test Data
-
-- Link: `sms:test_number?body=QA%20%C3%A9%20end`.
-
-### Steps
-
-1. Open the page in a browser and tap the SMS link.
-2. Check the recipient and text.
-3. Close without sending.
-
-### Expected Result
-
-- A conversation opens with the specified number and the text `QA é end`.
-- The text does not contain encoded representations of spaces or Unicode characters.
-- The SMS is not sent.
-
----
-
-## Opening an SMS link with an invalid phone number
-
-### Preconditions
-
-- Messaging is set as the default SMS app.
-- A test page contains an SMS link with a valid test phone number and an invalid 100-digit number.
-
-### Steps
-
-1. Tap the prepared link in a browser.
-2. Check the recipients in Messaging.
-3. Close the screen without sending the message.
-
-### Expected Result
-
-- The invalid long number is not added.
-- The valid test number remains.
-- The message is not sent.
+- Messaging opens the conversation for the specified number.
+- The prefilled text matches the table, including spaces and special characters.
+- The text can be edited before sending. No new SMS appears in the conversation or reaches the recipient before the tester sends it. Existing messages remain unchanged.
 
 ---
 
@@ -98,24 +48,22 @@
 
 ### Preconditions
 
-- An active SIM supports group MMS.
-- `Group messaging` is enabled.
-- Test phone numbers and an app that opens SMS links are available.
+- The active SIM supports group MMS, and `Group messaging` is enabled. An app that can open SMS links and two test phone numbers are available.
 
 ### Test Data
 
-- SMS link format: `smsto:number1,number2?body=Hello`. Replace the numbers with valid test phone numbers.
+- Link: `smsto:number1,number2?body=Hello`. Replace both placeholders with valid phone numbers.
 
 ### Steps
 
-1. Open the SMS link containing multiple phone numbers and text.
-2. Check the recipients and text.
+1. Open the SMS link containing the two numbers and the prefilled text.
+2. Open the group conversation settings and check the participants' numbers. Return to the compose field and verify that the prefilled text is unchanged.
 3. Send the message.
 
 ### Expected Result
 
-- A group opens with the specified recipients and text.
-- All specified recipients receive the group MMS; no additional participants are included.
+- A group conversation opens with the specified recipients and prefilled text.
+- Both recipients receive the group MMS. The group contains no other participants.
 
 ---
 
@@ -123,106 +71,94 @@
 
 ### Preconditions
 
+- There is an existing group conversation for the two recipients. Record the text of an existing message. Do not use a conversation with an important draft.
 - Group MMS is available.
-- A group conversation with test phone numbers already exists.
-- An app for opening SMS links is available.
 
 ### Test Data
 
-- SMS link: `smsto:number1;number2?body=Hello`, using valid test phone numbers.
+- Link: `smsto:number1;number2?body=Hello`. Replace both placeholders with the recipients' valid phone numbers.
 
 ### Steps
 
-1. Open the link with the same numbers separated by a semicolon.
-2. Check the group participants and message history.
-3. Send the prepared text.
+1. In the app that opens SMS links, open the SMS link with the same numbers separated by a semicolon.
+2. Verify that the existing group opens with the same participants and previous messages.
+3. Send the prefilled text.
 
 ### Expected Result
 
-- The existing group conversation opens with the same participants.
-- After sending, the new message appears in its history; no additional group is created.
+- The existing conversation opens with the same participants.
+- The new MMS appears in the existing conversation and reaches the specified recipients. No duplicate group conversation is created.
 
 ---
 
-## Opening an SMS link with a phone number in Arabic-Indic digits
+## Preserving a draft after making a call from a conversation
 
 ### Preconditions
 
-- A valid test phone number and an app for opening SMS links are available.
-
-### Test Data
-
-- Replace the digits of the test number with the corresponding characters `٠١٢٣٤٥٦٧٨٩`.
+- A one-to-one conversation has a saved text draft.
 
 ### Steps
 
-1. Open the SMS link whose phone number is written using Arabic-Indic digits.
-2. Check the recipient.
-3. Send an SMS and check receipt.
+1. Open the conversation.
+2. Tap the contact's name or number in the top bar.
+3. Tap `Make a call` next to the participant.
+4. Verify that the call uses the participant's number.
+5. End the call or dismiss the call method chooser if one appears.
+6. Return to Messaging and open the original conversation.
+7. Verify that the draft text is unchanged and no new outgoing message appears.
 
 ### Expected Result
 
-- A conversation opens with the correct number.
-- The recipient receives the SMS; no separate conversation is created because of the different number representation.
+- The call uses the participant's number.
+- The draft is unchanged on returning to Messaging.
+- No message is sent automatically.
 
 ---
 
-## Sharing several photos and text into a new draft
+## Extra Coverage
 
-### Preconditions
+### Opening SMS links with invalid recipients of 100 and 101 digits
 
-- An app that supports sharing photos with accompanying text is available.
-- The recipient is available and has no draft.
+#### Preconditions
 
-### Steps
+- Messaging is the default SMS app.
+- A test web page has two SMS links. Each includes a valid number and an invalid recipient, separated by a comma. The invalid recipient has exactly 100 digits in the first link and 101 in the second. Each link has distinct text.
+- Record the history of the conversation for the valid number. Its compose field is empty.
 
-1. Select several different photos and text in the source app.
-2. Use `Share > Messaging` and select the recipient.
-3. Check the attachments and text.
-4. Return to the conversation list and reopen the conversation.
-5. Send the MMS.
+#### Steps
 
-### Expected Result
+1. Tap the first prepared link in the browser.
+2. Verify that only the valid number remains and that the compose field contains the exact text from that link.
+3. Clear only the new draft without sending it. Check the conversation history and the valid recipient's device, then return to the browser.
+4. Repeat steps 1-3 with the second link and its distinct text. Do not send either message.
 
-- All shared photos and text are preserved in the draft.
-- The recipient receives them in one MMS.
+#### Expected Result
 
----
-
-## Returning from the Phone app with a saved draft
-
-### Preconditions
-
-- The conversation with a test phone number contains a text draft.
-- The device supports calls.
-
-### Steps
-
-1. Open conversation settings and tap `Make a call`.
-2. Cancel the call or end the test call.
-3. Return to Messaging and open the conversation.
-
-### Expected Result
-
-- Phone uses the selected contact's number.
-- The draft is preserved; no SMS is sent automatically.
+- Both invalid recipients, whether 100 or 101 digits long, are omitted.
+- Only the valid number remains, and the compose field displays the text from the corresponding link.
+- No SMS is sent.
 
 ---
 
-## Sharing an empty text file together with a photo
+### Opening an SMS link with a number in Arabic-Indic digits
 
-### Preconditions
+#### Preconditions
 
-- An empty text file and a photo are available in Files.
-- The system menu supports sharing both files to Messaging at once.
+- A conversation exists for a valid phone number written in ASCII digits. Record the text of one existing message. An active SIM and an app that can open SMS links are available.
 
-### Steps
+#### Test Data
 
-1. Select both files and tap `Share > Messaging`.
-2. Select a recipient.
-3. Check the input field and attachments.
+- Replace each digit of the number with the corresponding character in `٠١٢٣٤٥٦٧٨٩`.
 
-### Expected Result
+#### Steps
 
-- The photo is added to the message.
-- The empty file does not add extra text or blank lines.
+1. Open an SMS link that uses the Arabic-Indic version of the number and includes distinctive short text in its body parameter.
+2. Verify that the existing conversation for the correct number opens, that the previous messages remain, and that the compose field contains the exact text from the link.
+3. Send the prefilled SMS. Verify its text on the recipient's device and in the original conversation.
+
+#### Expected Result
+
+- The conversation for the correct number opens and the recipient receives the SMS.
+- Using a different set of digits does not create a duplicate conversation.
+
+---

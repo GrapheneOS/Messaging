@@ -1,67 +1,80 @@
 # Forward
 
+**General conditions**
+
+- Unless specified otherwise, Messaging initial setup is complete and Messaging is the default SMS app.
+- Use separate test data and profiles for deletion, clearing app data, updates, and other actions that may change messages or settings.
+- Record original settings and data before making changes. Restore modified settings, permissions, contacts, SIM configurations, and default apps after the test.
+- UI labels refer to the English interface.
+- Establish an observation period for message delivery, synchronization, and widget refresh for the device and network in use. This is not a performance requirement.
+
 ## Forwarding an MMS with a subject and photo
 
 ### Preconditions
 
-- The conversation contains a received MMS with a subject, text and photo.
-- Another MMS recipient is available.
+- A conversation contains a downloaded MMS with text, a subject, and a photo. The recent conversations list contains another recipient without a draft.
 
 ### Steps
 
-1. Select the MMS and tap `Forward`.
-2. Select the recipient and check the text, subject and photo before sending.
-3. Send the message.
-4. Open it on the recipient's device and check the original MMS.
+1. Long-press a blank area beside the MMS to select it.
+2. Open the selection overflow menu and choose `Forward`.
+3. Long-press the recipient and tap `Next`.
+4. Verify that the text and photo are unchanged and the subject starts with `Fwd:`.
+5. Tap `Send Message` and check the subject, text, and photo on the recipient's device.
+6. Verify that the original MMS is unchanged.
+7. Repeat with an MMS whose subject is `Fwd: Photo`. Verify that the preview and received MMS both show `Fwd: Fwd: Photo`.
 
 ### Expected Result
 
-- The recipient sees the original text and photo, with `Fwd:` added to the subject.
-- The original message is preserved unchanged.
+- Forwarding adds `Fwd:` to the MMS subject. A subject of `Fwd: Photo` becomes `Fwd: Fwd: Photo`.
+- The text and photo are preserved.
+- The recipient receives the MMS with the expected subject. The original MMS is unchanged.
 
 ---
 
-## Forwarding an SMS to several recipients
+## Forwarding an SMS to multiple recipients
 
 ### Preconditions
 
-- A received SMS is available to forward.
-- Other SMS recipients are available.
+- There is an incoming SMS with text short enough for one segment on the selected SIM.
+- Use at least two recipient devices with different numbers and the original sender's device. Each recipient has a one-to-one conversation in the recent list, and their numbers differ from the sender's. SMS sending and receiving work. Record the latest messages in those conversations.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Select several separate conversations without creating a group.
-3. Open `Review` and confirm sending.
-4. Check messages on the recipients' devices.
+1. Long-press beside the SMS outside the selectable text, then choose `Forward` from the selection overflow menu.
+2. Long-press the first recipient in `Recent conversations`, then tap the second one-to-one conversation. Do not select the original sender.
+3. Tap `Next`. Verify that the preview shows both recipients and the original text. Tap `Send Message`.
+4. Within the established delivery observation period, check the SMS history on both recipients' devices and the original sender's device. Verify that each selected recipient receives exactly one SMS with the original text and the sender does not receive it. Return to the source conversation and verify that the original SMS remains.
 
 ### Expected Result
 
-- Each selected recipient receives one SMS with the original text.
-- The message is not sent back to the original sender unless selected.
+- Each selected recipient receives exactly one SMS with the original text.
+- The original sender does not receive the forward unless selected.
 - The original SMS is preserved.
 
 ---
 
-## Forwarding an MMS with several photos to different recipients
+## Forwarding an MMS with multiple photos to different recipients
 
 ### Preconditions
 
-- An MMS containing text and several different photos has been received.
-- Other MMS recipients are available.
+- A conversation contains a fully downloaded incoming MMS with text and several different photos. Each photo opens.
+- At least two recipient devices support MMS and have existing one-to-one conversations. MMS sending and receiving work and the message fits the size limit. The original MMS can be deleted.
 
 ### Steps
 
-1. Select the MMS, tap `Forward` and select several separate recipients.
-2. Open `Review` and send the message.
-3. Open all photos on the recipients' devices.
-4. Delete the original MMS on the test device.
-5. Open the photos on the recipients' devices again.
+1. Long-press beside the MMS and choose `Forward` from the selection overflow menu. Long-press the first one-to-one conversation and tap the second.
+2. Tap `Next`. Verify that the preview shows both recipients, the original text, and all photos.
+3. Tap `Send Message`.
+4. Wait for the MMS to download on each recipient's device.
+5. Compare the received text, photo count, and photo contents with the original MMS. Open all photos in turn.
+6. On the test device, open the source conversation, select the original MMS, tap `Delete`, and confirm. Verify that the message disappears.
+7. Open the photos again on the recipients' devices.
 
 ### Expected Result
 
-- Each recipient receives the original text and all photos.
-- After deleting the original MMS, the received photos still open.
+- Each recipient gets the original text and all photos.
+- The received photos still open after the original MMS is deleted.
 
 ---
 
@@ -69,172 +82,166 @@
 
 ### Preconditions
 
-- An MMS with text and a photo but no subject has been received.
-- Another MMS recipient is available.
+- A conversation contains a downloaded MMS with text, a photo, and no subject. The other recipient's conversation has no draft.
 
 ### Steps
 
-1. Select the message and tap `Forward`.
-2. Select the recipient and check the draft before sending.
-3. Send and open the MMS on the other device.
+1. Long-press a blank area beside the original MMS to select it.
+2. Choose `Forward` from the selection overflow menu.
+3. Tap the recipient once.
+4. Verify that the draft contains the original text and photo without a subject.
+5. Send the MMS and verify the text, photo, and absence of a subject on the recipient's device.
+6. Forward the same MMS again, this time long-pressing the recipient and tapping `Next`.
+7. Verify that the preview shows the original text and photo with no subject.
+8. Tap `Send Message` and check the received MMS.
+9. Verify that the original MMS is unchanged.
 
 ### Expected Result
 
-- The text and photo are preserved.
-- No subject is added and the `Fwd:` prefix is absent.
-- The original MMS remains unchanged.
+- Both forwarding methods preserve the text and photo.
+- Neither a subject nor the `Fwd:` prefix is added.
+- The source MMS remains unchanged.
 
 ---
 
-## Forwarding an MMS that already has the Fwd: prefix
+## Canceling a forward after selecting multiple recipients
 
 ### Preconditions
 
-- An MMS with a subject already starting with `Fwd:`, text and a photo has been received.
-- Another MMS recipient is available.
+- A conversation contains a short incoming SMS whose text does not appear in the recipients' histories. Use at least two recipient devices with distinct numbers other than the original sender's, each with an existing one-to-one conversation. SMS delivery works. Record the latest messages in the recipients' conversations.
 
 ### Steps
 
-1. Select the MMS and tap `Forward`.
-2. Select the recipient and check the subject before sending.
-3. Send the MMS and open it on the recipient's device.
+1. Long-press beside the SMS and choose `Forward` from the selection overflow menu.
+2. Long-press one one-to-one conversation, tap another, and tap `Next`.
+3. Verify that the preview shows both recipients.
+4. Return from the preview to recipient selection and deselect both recipients. Use Android Back to return to the source conversation without tapping `Send Message`.
+5. Within the established delivery observation period, verify that the source SMS remains, the histories contain no new outgoing messages with its text, and neither recipient receives the SMS.
 
 ### Expected Result
 
-- `Fwd:` is added before the subject again (for example, `Fwd: Photo` becomes `Fwd: Fwd: Photo`).
-- The text and photo are preserved.
-- The original subject remains unchanged.
+- The source message is preserved.
+- No new outgoing message is created and the previously selected recipients receive nothing.
 
 ---
 
-## Canceling forwarding after selecting several recipients
+## Reopening the forwarding preview and canceling after editing text
 
 ### Preconditions
 
-- A received SMS and other available recipients exist.
+- The source conversation contains an SMS to forward. A separate recipient's device is available and has an existing one-to-one conversation. Record the latest messages in both conversations and the source SMS text. Prepare new short text that sends as SMS and has not been received by that recipient.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Select several recipients and open `Review`.
-3. Go back and exit forwarding without tapping `Send`.
-4. Check the original message and the selected recipients' conversations.
+1. Long-press beside the SMS and choose `Forward` from the selection overflow menu.
+2. Long-press the recipient's conversation and tap `Next`. Verify that the preview shows the intended recipient.
+3. Replace the original text with the short test phrase and verify that the edit is visible.
+4. Use Android Back to return to recipient selection without exiting forwarding. Verify that the recipient is still selected. Without changing the selection, tap `Next` again and verify that the preview still shows the edited text.
+5. Return to recipient selection, deselect the recipient, and use Back to exit forwarding without sending.
+6. Verify that both histories are unchanged and that the recipient does not receive either the original or edited text within the established delivery observation period.
 
 ### Expected Result
 
-- The original message is preserved.
-- No new outgoing messages appear; the selected recipients receive nothing.
+- Returning to recipient selection keeps the same recipient selected. Reopening the preview shows the edited text.
+- Exiting without sending does not add an outgoing message. The recipient receives neither the original nor edited text.
+- The source SMS is unchanged. Only edit persistence before fully exiting forwarding is tested.
 
 ---
 
-## Canceling forwarding after editing text
+## Forwarding edited text to multiple recipients
 
 ### Preconditions
 
-- An SMS is available to forward.
-- A recipient is available.
+- A conversation contains a received or successfully sent SMS with text. Use at least two recipient devices with different numbers and existing one-to-one conversations. Record the original text and prepare different short text. Both fit in one SMS segment on the selected SIM.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Select the recipient in multi-selection mode and open `Review`.
-3. Edit the text.
-4. Go back and exit without sending.
-5. Check the original conversation and the recipient's device.
+1. Long-press beside the SMS and choose `Forward` from the selection overflow menu.
+2. Long-press the first one-to-one conversation, tap the other, and tap `Next`. Verify that the preview lists both recipients.
+3. Replace the text with the prepared phrase. Verify that it is displayed and tap `Send Message`.
+4. Verify that each recipient receives exactly one SMS with the edited text. On the test device, return to the source SMS and compare it with the recorded text.
 
 ### Expected Result
 
-- The original SMS retains its initial text.
-- The recipient receives neither the original nor the edited text.
-
----
-
-## Forwarding edited text to several recipients
-
-### Preconditions
-
-- An SMS is available to forward and several recipients are available.
-
-### Steps
-
-1. Select the SMS and tap `Forward`.
-2. Select several separate recipients and open `Review`.
-3. Edit the text and tap `Send`.
-4. Check received messages and the original SMS.
-
-### Expected Result
-
-- Each recipient receives one SMS with the edited text.
+- Each recipient receives exactly one SMS with the edited text.
 - The original text is not sent instead of the edited text.
-- The original SMS remains unchanged.
+- The source SMS is unchanged.
 
 ---
 
-## Forwarding into a conversation with a saved draft
+## Forwarding an SMS to a conversation with a draft
 
 ### Preconditions
 
-- One conversation contains an SMS to forward.
-- Another conversation has a saved draft with text, a subject and a photo.
+- One conversation contains an SMS to forward. A second conversation has a saved draft with different text, a subject, and a photo. Use a draft that can be overwritten.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. In the recipient list, tap the conversation with a draft normally, without using multi-selection.
-3. Check the input field, return to the list and reopen that conversation.
-4. Send the message and check the recipient's device.
+1. Long-press a blank area beside the source SMS to select it.
+2. Choose `Forward` from the selection overflow menu.
+3. Tap the conversation with the draft once.
+4. Verify that the compose field shows the forwarded text and the previous subject and photo are absent.
+5. Return to the conversation list without sending and reopen the destination conversation.
+6. Verify that the forwarded text remains, the history is unchanged, and the recipient has not received a new SMS.
+7. Send the forwarded text and verify that the recipient receives one SMS.
+8. Open the source conversation and verify that the source SMS is unchanged.
 
 ### Expected Result
 
-- The input field shows the forwarded text instead of the old draft.
-- The previous subject and photo are not added to the forwarded message.
-- The recipient receives only the forwarded text; the original SMS is preserved.
+- The destination conversation opens with the forwarded text without the old subject or photo.
+- Leaving without sending saves the new draft and does not send it automatically.
+- Sending explicitly delivers one SMS to the recipient.
+- The original message and previous history are unchanged.
 
 ---
 
-## Expanding and collapsing Recent conversations without losing selection
+## Expanding and collapsing Recent conversations without losing the selection
 
 ### Preconditions
 
-- The main list contains more than 20 unpinned conversations with messages.
+- The list contains more than 20 unpinned, unarchived conversations with messages. It includes an SMS recipient outside the first five conversations. Keep the list order stable by avoiding new messages or other changes during the test.
 - An SMS is available to forward.
+- The recipient's conversation is in positions 6 through 20 of the full recent list.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Check the initial `Recent conversations` list.
-3. Tap `Show more` and long-press a conversation from the newly displayed rows.
-4. Tap `Show more` again, then `Show less`.
-5. Expand the list again, check the selection mark, open `Review` and send.
+1. Long-press beside the SMS and choose `Forward` from the selection overflow menu.
+2. Record which conversations appear in the initial `Recent conversations` list and its count. Verify that it shows no more than five rows and offers `Show more`.
+3. Tap `Show more` and verify that the list expands. Long-press the prepared recipient from positions 6 through 20.
+4. Tap `Show more` until `Show less` appears.
+5. After each tap, verify that the list expands and `Show less` does not appear while conversations are still hidden.
+6. Tap `Show less` and verify that the list collapses but the recipient remains selected.
+7. Expand the list again until the selected conversation appears. Verify that it remains selected, tap `Next`, and verify that it is the only recipient in the preview. Send the SMS and verify that the recipient receives exactly one SMS with the original text.
 
 ### Expected Result
 
-- Initially, up to five recent conversations appear; after the first expansion, up to 20; after the next, up to 15 more (limited to the number available).
+- The initial list shows up to five recent conversations. The first expansion shows up to 20 total; each subsequent expansion adds up to 15 rows, limited by the available entries.
 - `Show less` restores the initial list.
-- The selected conversation remains selected after collapsing, and its recipient receives one SMS.
+- The conversation stays selected after collapse, and the recipient receives one SMS.
 
 ---
 
-## Preserving selected recipients when changing the Forward search query
+## Keeping forwarding recipients selected when changing and closing search
 
 ### Preconditions
 
-- Saved contacts with different names and conversations exist.
-- An SMS is available to forward.
+- Contacts access is granted. Two test contacts have different names and different working numbers. SMS sending and receiving work on both test numbers.
+- An SMS with recorded text is available to forward. Both recipients' devices are available.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Find one recipient by name and select them with a long press.
-3. Change the search query and select another recipient.
-4. Close search.
-5. Open `Review`, check the selected recipients and send.
+1. Long-press a blank area beside the message, open the selection overflow menu, and choose `Forward`.
+2. Search for the first recipient by name and long-press to select them.
+3. Replace the query with the second contact's name. Verify that the first recipient remains selected and tap the second contact's intended number.
+4. Close search. Verify that both recipients remain selected in the selection toolbar.
+5. Reopen search. Verify that the field is empty and both recipients are still selected. Close search again.
+6. Tap `Next`, verify that the preview shows both recipients, and send the SMS. Verify that each device receives exactly one SMS with the original text. Return to the source conversation and verify that the original message remains.
 
 ### Expected Result
 
-- Changing and closing search does not clear the previous selection.
-- Both recipients receive one copy of the SMS each.
-- The original message is preserved.
+- Changing the query does not clear the selection. Closing search clears the query but preserves both recipients; reopening does not reapply the old filter.
+- Each recipient receives exactly one copy of the SMS.
+- The source message is preserved.
 
 ---
 
@@ -242,136 +249,194 @@
 
 ### Preconditions
 
-- An archived conversation with a saved contact and messages exists.
+- Messaging has access to Contacts. The archive includes a one-to-one conversation with a saved contact, known history, and no draft. That contact's device is available.
 - Another conversation contains an SMS to forward.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Check that the archived conversation is not displayed in `Recent conversations`.
-3. Find and select the recipient in `Contacts`.
-4. Send the message and check it and the previous history.
+1. Long-press beside the SMS and select `Forward` in the selection overflow menu.
+2. Expand `Recent conversations` until all rows are visible. Verify that the archived conversation is absent.
+3. Search for the contact by name and tap their number once. Verify that the existing conversation opens with its previous messages and the forwarded draft.
+4. Send the SMS.
+5. Verify that the recipient receives an SMS with the source text. On the test device, verify that the existing conversation retains its history and includes the outgoing SMS, with no duplicate conversation.
 
 ### Expected Result
 
-- The archived conversation is absent from recent conversations.
+- The archived conversation is absent from `Recent conversations`.
 - Selecting the contact opens the existing conversation without creating a duplicate.
-- The recipient receives the SMS and the previous history is preserved.
+- The recipient receives the SMS and the existing history is preserved.
 
 ---
 
-## Selecting the same recipient from Recent conversations and Contacts
+## Send button availability after clearing the forwarding preview
 
 ### Preconditions
 
-- A saved contact appears in both `Recent conversations` and `Contacts`.
-- Another recipient and an SMS to forward are available.
+- A fully downloaded incoming MMS has a known subject, text, and one prepared photo.
+- At least two recipient devices are available and have existing one-to-one conversations. SMS and MMS sending and receiving work. The selected SIM can send short plain text as SMS.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Long-press the relevant contact's conversation in `Recent conversations`, then select another recipient.
-3. Find the first contact in `Contacts` and check the selection mark.
-4. Tap their row to deselect, then tap it again.
-5. Open `Review` and send.
-6. Repeat the selection steps when sharing text from another app to Messaging via `Share`.
+1. Long-press beside the MMS and select `Forward` from the selection overflow menu.
+2. Long-press one conversation, tap the other, and tap `Next`. Verify that the preview lists both recipients and shows the subject, text, and attachment from the original message.
+3. Clear the compose field, remove the subject with `Delete subject`, and remove the photo using its remove button.
+4. Verify that `Send Message` is unavailable.
+5. Enter different short text. Verify that the send button becomes available and send it. Verify on both devices that the new text arrives as an SMS without a subject or photo. Return to the source conversation and verify that the original MMS subject, text, and photo are unchanged.
 
 ### Expected Result
 
-- Selecting the same contact is reflected in both lists.
-- Deselecting and selecting again does not add the contact twice.
-- The other recipient remains selected.
-- For both forwarding and sharing text, each selected recipient receives only one message.
-
----
-
-## Send availability after clearing a message on the Review screen
-
-### Preconditions
-
-- An MMS with a subject, text and photo exists.
-- Several recipients are available.
-
-### Steps
-
-1. Select the MMS and tap `Forward`.
-2. Select the recipients and open `Review`.
-3. Remove all text, the subject and photo.
-4. Check the `Send` button.
-5. Enter short text and send.
-
-### Expected Result
-
-- When all content is removed, `Send` is unavailable.
-- After entering text, the button becomes available again.
+- Removing all content makes the send button unavailable.
+- Entering text makes it available again.
 - Each recipient receives only the new SMS text.
-- The original MMS is preserved in full.
+- The source MMS is preserved in full.
 
 ---
 
-## Preserving recipients and edits after viewing an attachment in Review
+## Keeping recipients and edits after viewing an attachment in the forwarding preview
 
 ### Preconditions
 
-- An MMS with text and several different photos exists.
-- Several recipients are available.
+- A fully downloaded incoming MMS contains known text and several different photos, each of which opens.
+- At least two test MMS recipients have existing one-to-one conversations; sending and receiving work, and the message fits the applicable size limits.
 
 ### Steps
 
-1. Select the MMS and tap `Forward`.
-2. Select recipients and open `Review`.
-3. Edit the text.
-4. Open one photo and return to `Review`.
-5. Check the selected recipients and text, and remove another photo.
-6. Tap `Send` and check received messages.
+1. Long-press beside the MMS to select it and choose `Forward` from the selection overflow menu.
+2. Long-press the first conversation, tap the other, and tap `Next`. Verify that the preview lists both recipients and shows all original photos.
+3. Replace the text with a different test phrase and verify that it is displayed in the compose field.
+4. Open one photo and use Android Back to close it. Verify that the forwarding preview reappears.
+5. Verify that both recipients remain selected and the edited text is preserved.
+6. Choose a different photo in the draft, note its contents, and remove it.
+7. Verify that all other photos remain.
+8. Tap `Send Message`. Wait for download on each recipient's device, compare the exact edited text, and open each remaining photo. Verify that the removed photo is absent. Return to the source conversation and verify that the original text and all original photos remain.
 
 ### Expected Result
 
-- After viewing the photo, the selected recipients and edited text are preserved.
-- Only the selected photo is removed.
-- The recipients receive the edited text and remaining photos.
-- The original MMS remains unchanged.
+- Viewing a photo preserves the selected recipients and edited text.
+- Only the intended photo is removed.
+- Recipients get the edited text and remaining photos.
+- The original MMS is unchanged.
 
 ---
 
-## Forwarding a message to a group and an individual participant of that group
+## Removing one of three photos before forwarding an MMS to a new recipient
 
 ### Preconditions
 
-- An active SIM is available; SMS and group MMS are available.
-- In `Settings > Advanced > Group messaging`, `Send a single MMS to all recipients` is selected and the device's own number is entered (with multiple active SIMs, select the relevant SIM in `Settings`).
-- A group and an individual conversation with one of its participants exist, as well as an SMS to forward.
+- A conversation contains a fully downloaded MMS with text and three distinct photos, but no subject. Identify the photo to remove before forwarding. A recipient's device is available and uses a different number with no existing conversation or draft. MMS sending and receiving work and the three photos fit the size limit.
 
 ### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Select the group conversation and separately the conversation with one of its participants.
-3. On `Review`, check both selected conversations and send.
-4. Check outgoing messages and the recipients' devices.
+1. Select the original MMS and choose `Forward` from the selection overflow menu. Find the recipient by contact name or number. Tap the right number once to open the conversation.
+2. Verify that the text and all three photos match the original MMS.
+3. Remove the designated photo. Verify that the other two photos and the original text remain.
+4. Send the MMS. Verify on the recipient's device that the text and both remaining photos arrived and the removed photo is absent.
+5. Return to the source conversation. Verify that the original text and all three photos are preserved, and open each photo in turn.
 
 ### Expected Result
 
-- A group MMS is sent to the group and an SMS to the individual conversation.
-- The participant selected individually receives both group and individual messages; the other participants receive only the group message.
-- The original SMS is preserved.
+- The forwarding draft and received MMS contain only the two remaining photos and the original text.
+- The source MMS still contains all three photos and the original text.
 
 ---
 
-## Searching for a conversation outside the initial Recent conversations list
+## Extra Coverage
 
-### Preconditions
+### Changing recipients after editing a forward
 
-- Messaging contains more than five unpinned conversations with saved contacts.
+#### Preconditions
+
+- A conversation contains an SMS with known text to forward. At least two separate one-to-one conversations exist, and the recipients' devices can receive SMS. Prepare short edited text that can be sent as SMS.
+
+#### Steps
+
+1. Long-press a blank area beside the source SMS to select it and choose `Forward` from the selection overflow menu.
+2. On the recipient selection screen, long-press the first conversation, tap at least one more conversation, and tap the `Next` arrow.
+3. Verify that the preview lists the selected recipients.
+4. Edit the forwarded text.
+5. Return to the recipient list and clear all selections. Verify that no recipients are selected and sending is unavailable.
+6. Long-press one previously selected conversation to select it again and tap the `Next` arrow.
+7. Verify that the preview shows only the selected recipient and the edited text.
+8. Tap `Send Message`.
+9. Verify that the selected recipient receives the edited text and the excluded recipients do not receive this SMS.
+10. Return to the source conversation and verify that the original SMS text is unchanged.
+
+#### Expected Result
+
+- Clearing all recipients closes the preview and makes sending unavailable.
+- Selecting a recipient again preserves the edited text.
+- Only the selected recipient receives one copy of the edited message.
+- The source SMS is unchanged.
+
+---
+
+### Forwarding a message to a group and to one of its members separately
+
+#### Preconditions
+
+- An active SIM supports SMS and group MMS.
+- The SIM selected in the preview is configured to send one group MMS to all participants. Its own phone number is set in Messaging for group MMS.
+- `Recent conversations` shows a group with at least two recipients and an existing one-to-one conversation with one group member. A received or successfully sent SMS contains short text to forward. All group members' devices are available.
+
+#### Steps
+
+1. Long-press beside the SMS and choose `Forward` from the selection overflow menu.
+2. Long-press the group and then tap the one-to-one conversation with one of its members. Verify that both conversations are selected.
+3. Tap `Next`. Verify that the preview shows both conversations, choose the prepared SIM if available, and tap `Send Message`.
+4. Verify that one outgoing MMS appears in the group and one outgoing SMS appears in the one-to-one conversation. On each group member's device, check the type and number of received messages.
+5. Compare the received text with the original SMS and verify that the source SMS is unchanged.
+
+#### Expected Result
+
+- A group MMS is sent to the group and an SMS is sent in the one-to-one conversation.
+- The separately selected member receives both messages. Every other member receives only the group message.
+- The source SMS is preserved.
+
+---
+
+### Finding a conversation outside the initial Recent conversations list
+
+#### Preconditions
+
+- Messaging has access to Contacts. There are more than five unpinned, unarchived conversations with saved contacts. The intended recipient's conversation is outside the first five and its history is known.
 - An SMS is available to forward.
+- The intended recipient's conversation has no draft, or has a recorded draft that can be replaced. Use SMS text the recipients have not already received and devices available for delivery checks.
 
-### Steps
+#### Steps
 
-1. Select the SMS and tap `Forward`.
-2. Choose a contact whose conversation is not visible in the initial `Recent conversations` list.
-3. Enter the contact's name in search without tapping `Show more`.
-4. Select the conversation found and send the message.
+1. Long-press beside the SMS and choose `Forward` from the selection overflow menu.
+2. Verify that the intended conversation is absent from the initial `Recent conversations` list.
+3. Open search, enter the contact's unique saved name, and wait for the results without tapping `Show more`.
+4. Tap the intended number once. Verify that the existing conversation opens with the forwarding draft. Send the SMS once. Verify within the established delivery observation period that only the selected recipient's device receives the text.
 
-### Expected Result
+#### Expected Result
 
-- Search finds the conversation even if it is not among the first five recent conversations.
+- Search finds a saved contact outside the first five conversations. Selecting its number opens the existing conversation.
 - Only the selected recipient receives the message.
+
+---
+
+### Pinned conversations at the top of the forwarding recipient list
+
+#### Preconditions
+
+- In a test profile, use an older pinned conversation A and a newer unpinned conversation B. Both are unarchived and visible in `Recent conversations`. Record both histories and which other conversations, if any, are pinned. No new messages arrive during the test.
+- A separate conversation contains an SMS to forward. No message needs to be sent.
+
+#### Steps
+
+1. Select the original SMS and choose `Forward` from the selection overflow menu. Without searching, find A and B in `Recent conversations`, expanding the list if needed.
+2. Verify that A appears above B.
+3. Close recipient selection without selecting anyone, return to the conversation list, select A, and tap `Unpin`.
+4. Open the source conversation, select the same SMS, and choose `Forward` from the selection overflow menu again.
+5. Verify that the newer conversation B now appears above A.
+6. Close recipient selection, return to the conversation list, select A, and tap `Pin`.
+7. Verify that the source SMS and both conversation histories remain unchanged.
+
+#### Expected Result
+
+- While A is pinned, it appears above the newer unpinned B.
+- After unpinning A, the newer B appears above it. Both remain available in the list.
+- No messages are sent, no new drafts are created, and the histories remain unchanged.
+
+---
