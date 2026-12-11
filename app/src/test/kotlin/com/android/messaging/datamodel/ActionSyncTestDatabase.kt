@@ -21,3 +21,11 @@ internal fun SQLiteDatabase.simulateFullDisk() {
         cursor.moveToFirst()
     }
 }
+
+internal fun SQLiteDatabase.freeDisk() {
+    rawQuery("PRAGMA max_page_count = $UNLIMITED_PAGE_COUNT", null).use { cursor ->
+        cursor.moveToFirst()
+    }
+}
+
+private const val UNLIMITED_PAGE_COUNT = 1_073_741_823

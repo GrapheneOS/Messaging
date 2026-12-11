@@ -1,7 +1,9 @@
 package com.android.messaging.data.conversationlist.matcher
 
 import com.android.messaging.data.conversation.model.ConversationId
+import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.data.conversationlist.model.SearchableConversation
+import com.android.messaging.data.conversationlist.model.SearchableMessage
 import com.android.messaging.data.conversationlist.model.SearchableParticipant
 import com.android.messaging.ui.conversationlist.conversationItem
 import kotlinx.collections.immutable.toImmutableList
@@ -391,6 +393,165 @@ internal class ConversationSearchMatcherImplTest {
         assertEquals(
             listOf(ConversationId("b"), ConversationId("a")),
             matches.map { it.item.conversationId },
+        )
+    }
+
+    @Test
+    fun matchMessages_pairsEachMessageWithItsConversationInTheMessagesOrder() {
+        val first = searchableConversation(id = "1", title = "Anna")
+        val second = searchableConversation(id = "2", title = "Bob")
+
+        val matches = matcher.index(listOf(first, second)).matchMessages(
+            query = "lunch",
+            messages = listOf(
+                message(id = "20", conversationId = "2", text = "Lunch?"),
+                message(id = "10", conversationId = "1", text = "Lunch at noon"),
+            ),
+        )
+
+        assertEquals(
+            listOf("2" to "20", "1" to "10"),
+            matches.map { match ->
+                match.item.conversationId.value to match.message.messageId.value
+            },
+        )
+    }
+
+    @Test
+    fun matchMessages_messageOfAConversationSearchLeavesOut_isDropped() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "lunch",
+            messages = listOf(message(id = "30", conversationId = "blocked", text = "Lunch")),
+        )
+
+        assertTrue(matches.isEmpty())
+    }
+
+    @Test
+    fun matchMessages_highlightsWordStartsIgnoringCaseAndAccents() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "CAFE, pre",
+            messages = listOf(
+                message(id = "10", conversationId = "1", text = "Café? Prepare the espresso"),
+            ),
+        )
+
+        // "pre" inside "espresso" doesn't start a word, so the text index didn't match it there
+        assertEquals(listOf(0..3, 6..8), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_termFoundOnlyInsideAWord_highlightsItThere() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "car",
+            messages = listOf(message(id = "10", conversationId = "1", text = "Oscar called")),
+        )
+
+        assertEquals(listOf(2..4), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_letterAfterInWordMarks_isHighlightedWithItsMarks() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "त",
+            messages = listOf(message(id = "10", conversationId = "1", text = "नमस्ते")),
+        )
+
+        assertEquals(listOf(4..5), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_letterAfterASupplementaryLetter_doesNotStartAWord() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "𐌱",
+            messages = listOf(message(id = "10", conversationId = "1", text = "𐌰𐌱 𐌱")),
+        )
+
+        assertEquals(listOf(5..6), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_termRightAfterACharacterOfAScriptWithoutSpaces_startsAWord() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "car",
+            messages = listOf(message(id = "10", conversationId = "1", text = "Oscar 東京car")),
+        )
+
+        assertEquals(listOf(8..10), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_characterOfAScriptWithoutSpaces_startsAWordAfterALetter() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "京",
+            messages = listOf(message(id = "10", conversationId = "1", text = "x京 京")),
+        )
+
+        assertEquals(listOf(1..1, 3..3), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_markAfterACharacterOfAScriptWithoutSpaces_doesNotStartAWord() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "ာ",
+            messages = listOf(message(id = "10", conversationId = "1", text = "ာ ကာ")),
+        )
+
+        assertEquals(listOf(0..0), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_letterAfterADigitInsideAWord_doesNotStartAWord() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "car",
+            messages = listOf(message(id = "10", conversationId = "1", text = "2car car")),
+        )
+
+        assertEquals(listOf(5..7), matches.single().textMatchRanges)
+    }
+
+    @Test
+    fun matchMessages_letterAfterASpacingMarkInsideAWord_doesNotStartAWord() {
+        val conversation = searchableConversation(id = "1", title = "Anna")
+
+        val matches = matcher.index(listOf(conversation)).matchMessages(
+            query = "र",
+            messages = listOf(message(id = "10", conversationId = "1", text = "कार र")),
+        )
+
+        assertEquals(listOf(4..4), matches.single().textMatchRanges)
+    }
+
+    private fun message(
+        id: String,
+        conversationId: String,
+        text: String,
+    ): SearchableMessage {
+        return SearchableMessage(
+            messageId = MessageId(id),
+            conversationId = ConversationId(conversationId),
+            text = text,
+            receivedTimestamp = 0L,
+            isIncoming = true,
+            senderName = null,
         )
     }
 
