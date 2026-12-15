@@ -1,6 +1,5 @@
-package com.android.messaging.ui.appsettings.general.ui
+package com.android.messaging.ui.appsettings.swipe.ui
 
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
@@ -8,7 +7,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import com.android.common.test.helpers.targetContext
 import com.android.messaging.R
 import com.android.messaging.data.appsettings.model.ConversationSwipeOption
@@ -27,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w640dp-h320dp-land", fontScale = 2.0f)
-internal class AppSettingsSwipeOptionDialogSmallWindowTest {
+internal class SwipeSettingsOptionDialogSmallWindowTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -35,17 +33,19 @@ internal class AppSettingsSwipeOptionDialogSmallWindowTest {
     private val onAction: (Action) -> Unit = mockk(relaxed = true)
 
     @Test
-    fun swipeOptionDialog_lastOptionIsReachableInShortWindowWithLargeFont() {
+    fun swipeOptionDialog_lastOptionAndOkAreReachableInShortWindowWithLargeFont() {
         setContent()
 
         val title = targetContext.getString(R.string.swipe_start_to_end_pref_title)
-        composeTestRule.onNode(hasScrollAction()).performScrollToNode(hasText(title))
-        composeTestRule.onNodeWithText(title).performClick()
+        composeTestRule.onNodeWithText(title).performScrollTo().performClick()
 
         val lastOption = ConversationSwipeOption.entries.last()
         composeTestRule
             .onNode(isSelectable() and hasText(targetContext.getString(lastOption.labelRes)))
             .performScrollTo()
+            .performClick()
+        composeTestRule
+            .onNodeWithText(targetContext.getString(android.R.string.ok))
             .performClick()
 
         verify(exactly = 1) {
@@ -59,11 +59,10 @@ internal class AppSettingsSwipeOptionDialogSmallWindowTest {
     ) {
         composeTestRule.setContent {
             AppTheme {
-                AppSettingsScreen(
+                SwipeSettingsScreen(
                     appSettings = appSettings,
                     onAction = onAction,
                     onNavigateBack = {},
-                    onPrivacyClick = {},
                 )
             }
         }

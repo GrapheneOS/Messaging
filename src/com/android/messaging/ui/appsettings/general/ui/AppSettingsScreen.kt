@@ -14,10 +14,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.android.messaging.R
-import com.android.messaging.data.appsettings.model.ConversationSwipeOption
 import com.android.messaging.ui.appsettings.common.SettingsCategoryHeader
 import com.android.messaging.ui.appsettings.common.SettingsClickableItem
-import com.android.messaging.ui.appsettings.common.SettingsListItem
 import com.android.messaging.ui.appsettings.common.SettingsSwitchItem
 import com.android.messaging.ui.appsettings.common.SettingsTopAppBar
 import com.android.messaging.ui.appsettings.general.model.AppSettingsAction as Action
@@ -31,6 +29,7 @@ internal fun AppSettingsScreen(
     onAction: (Action) -> Unit,
     onNavigateBack: () -> Unit,
     onPrivacyClick: () -> Unit,
+    onSwipeSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     isTopLevel: Boolean = false,
     hasAdvancedSettings: Boolean = false,
@@ -60,17 +59,13 @@ internal fun AppSettingsScreen(
             coreSettingsItems(
                 appSettings = appSettings,
                 onAction = onAction,
-                onPrivacyClick = onPrivacyClick,
+                onSwipeSettingsClick = onSwipeSettingsClick,
+                onPrivacyClick = onPrivacyClick
             )
 
             if (isTopLevel && hasAdvancedSettings) {
                 advancedSettingsItem(onAdvancedClick)
             }
-
-            swipeSettingsItems(
-                appSettings = appSettings,
-                onAction = onAction,
-            )
 
             debugSettingsItems(
                 appSettings = appSettings,
@@ -85,6 +80,7 @@ internal fun AppSettingsScreen(
 private fun LazyListScope.coreSettingsItems(
     appSettings: AppSettingsUiState,
     onAction: (Action) -> Unit,
+    onSwipeSettingsClick: () -> Unit,
     onPrivacyClick: () -> Unit,
 ) {
     item(key = "default_sms_app") {
@@ -127,6 +123,13 @@ private fun LazyListScope.coreSettingsItems(
         )
     }
 
+    item(key = "swipe_settings") {
+        SettingsClickableItem(
+            title = stringResource(R.string.swipe_settings_activity_title),
+            onClick = onSwipeSettingsClick,
+        )
+    }
+
     item(key = "privacy") {
         SettingsClickableItem(
             title = stringResource(R.string.privacy_settings_activity_title),
@@ -143,45 +146,6 @@ private fun LazyListScope.advancedSettingsItem(onAdvancedClick: () -> Unit) {
         )
     }
 }
-
-private fun LazyListScope.swipeSettingsItems(
-    appSettings: AppSettingsUiState,
-    onAction: (Action) -> Unit,
-) {
-    item(key = "swipe_divider") {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    }
-    item(key = "swipe_category_header") {
-        SettingsCategoryHeader(
-            title = stringResource(R.string.swipe_category_pref_title),
-        )
-    }
-    item(key = "swipe_start_to_end_action") {
-        SettingsListItem(
-            title = stringResource(R.string.swipe_start_to_end_pref_title),
-            options = ConversationSwipeOption.entries,
-            selectedOption = appSettings.conversationSwipeSettings.startToEnd,
-            optionLabel = { stringResource(it.labelRes) },
-            onOptionSelected = { onAction(Action.ConversationSwipeStartToEndOptionChanged(it)) },
-        )
-    }
-    item(key = "swipe_end_to_start_action") {
-        SettingsListItem(
-            title = stringResource(R.string.swipe_end_to_start_pref_title),
-            options = ConversationSwipeOption.entries,
-            selectedOption = appSettings.conversationSwipeSettings.endToStart,
-            optionLabel = { stringResource(it.labelRes) },
-            onOptionSelected = { onAction(Action.ConversationSwipeEndToStartOptionChanged(it)) },
-        )
-    }
-}
-
-internal val ConversationSwipeOption.labelRes: Int
-    get() = when (this) {
-        ConversationSwipeOption.ToggleRead -> R.string.swipe_action_toggle_read
-        ConversationSwipeOption.Archive -> R.string.action_archive
-        ConversationSwipeOption.Delete -> R.string.action_delete
-    }
 
 private fun LazyListScope.debugSettingsItems(
     appSettings: AppSettingsUiState,
@@ -248,6 +212,7 @@ private fun AppSettingsScreenTopLevelPreview() {
             onAction = {},
             onNavigateBack = {},
             onPrivacyClick = {},
+            onSwipeSettingsClick = {},
             isTopLevel = true,
             hasAdvancedSettings = true,
             onAdvancedClick = {},
@@ -271,6 +236,7 @@ private fun AppSettingsScreenDebugPreview() {
             onAction = {},
             onNavigateBack = {},
             onPrivacyClick = {},
+            onSwipeSettingsClick = {},
         )
     }
 }

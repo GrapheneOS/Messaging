@@ -159,7 +159,7 @@ internal fun <T> SettingsListItem(
             options = options,
             selectedOption = selectedOption,
             optionLabel = optionLabel,
-            onOptionSelected = { option ->
+            onConfirm = { option ->
                 onOptionSelected(option)
                 isDialogVisible = false
             },
@@ -174,9 +174,11 @@ private fun <T> SettingsSingleChoiceDialog(
     options: List<T>,
     selectedOption: T,
     optionLabel: @Composable (T) -> String,
-    onOptionSelected: (T) -> Unit,
+    onConfirm: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var pendingOption by rememberSaveable { mutableStateOf(selectedOption) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -191,13 +193,18 @@ private fun <T> SettingsSingleChoiceDialog(
                 options.forEach { option ->
                     SettingsChoiceOption(
                         text = optionLabel(option),
-                        selected = option == selectedOption,
-                        onClick = { onOptionSelected(option) },
+                        selected = option == pendingOption,
+                        onClick = { pendingOption = option },
                     )
                 }
             }
         },
         confirmButton = {
+            TextButton(onClick = { onConfirm(pendingOption) }) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(text = stringResource(android.R.string.cancel))
             }
@@ -395,7 +402,7 @@ private fun SettingsSingleChoiceDialogPreview() {
             options = listOf("Archive", "Delete", "Mark as read"),
             selectedOption = "Delete",
             optionLabel = { it },
-            onOptionSelected = {},
+            onConfirm = {},
             onDismiss = {},
         )
     }

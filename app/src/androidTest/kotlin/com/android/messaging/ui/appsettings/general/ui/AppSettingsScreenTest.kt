@@ -2,18 +2,13 @@ package com.android.messaging.ui.appsettings.general.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.android.messaging.R
-import com.android.messaging.data.appsettings.model.ConversationSwipeOption
-import com.android.messaging.data.appsettings.model.ConversationSwipeSettings
 import com.android.messaging.ui.appsettings.general.model.AppSettingsAction as Action
 import com.android.messaging.ui.appsettings.general.model.AppSettingsUiState
 import com.android.messaging.ui.core.AppTheme
@@ -166,98 +161,6 @@ class AppSettingsScreenTest {
     }
 
     @Test
-    fun swipeSection_showsSelectedOptionForEachDirection() {
-        val appSettings = AppSettingsUiState(
-            conversationSwipeSettings = ConversationSwipeSettings(
-                startToEnd = ConversationSwipeOption.Delete,
-                endToStart = ConversationSwipeOption.ToggleRead,
-            ),
-        )
-
-        setContent(appSettings = appSettings)
-
-        val categoryTitle = composeTestRule.activity.getString(R.string.swipe_category_pref_title)
-        scrollToText(text = categoryTitle)
-        composeTestRule.onNodeWithText(categoryTitle).assertIsDisplayed()
-
-        val startToEndTitle = composeTestRule.activity.getString(
-            R.string.swipe_start_to_end_pref_title,
-        )
-        scrollToText(text = startToEndTitle)
-        composeTestRule
-            .onNode(hasText(startToEndTitle) and hasText(string(R.string.action_delete)))
-            .assertIsDisplayed()
-
-        val endToStartTitle = composeTestRule.activity.getString(
-            R.string.swipe_end_to_start_pref_title,
-        )
-        scrollToText(text = endToStartTitle)
-        composeTestRule
-            .onNode(
-                hasText(endToStartTitle) and hasText(string(R.string.swipe_action_toggle_read)),
-            )
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun swipeStartToEndSelection_delegatesToScreenModelAndClosesDialog() {
-        setContent()
-
-        val title = composeTestRule.activity.getString(R.string.swipe_start_to_end_pref_title)
-        scrollToText(text = title)
-        composeTestRule.onNodeWithText(title).performClick()
-
-        composeTestRule.onNode(isDialog()).assertIsDisplayed()
-        composeTestRule
-            .onNode(isSelectable() and hasText(string(R.string.swipe_action_toggle_read)))
-            .assertIsSelected()
-        composeTestRule
-            .onNode(isSelectable() and hasText(string(R.string.action_delete)))
-            .performClick()
-
-        verify(exactly = 1) {
-            onAction(
-                Action.ConversationSwipeStartToEndOptionChanged(ConversationSwipeOption.Delete),
-            )
-        }
-        composeTestRule.onNode(isDialog()).assertDoesNotExist()
-    }
-
-    @Test
-    fun swipeEndToStartSelection_delegatesToScreenModel() {
-        setContent()
-
-        val title = composeTestRule.activity.getString(R.string.swipe_end_to_start_pref_title)
-        scrollToText(text = title)
-        composeTestRule.onNodeWithText(title).performClick()
-
-        composeTestRule
-            .onNode(isSelectable() and hasText(string(R.string.swipe_action_toggle_read)))
-            .performClick()
-
-        verify(exactly = 1) {
-            onAction(
-                Action.ConversationSwipeEndToStartOptionChanged(ConversationSwipeOption.ToggleRead),
-            )
-        }
-    }
-
-    @Test
-    fun swipeOptionDialog_cancelClosesWithoutChangingOption() {
-        setContent()
-
-        val title = composeTestRule.activity.getString(R.string.swipe_end_to_start_pref_title)
-        scrollToText(text = title)
-        composeTestRule.onNodeWithText(title).performClick()
-        composeTestRule.onNodeWithText(string(android.R.string.cancel)).performClick()
-
-        composeTestRule.onNode(isDialog()).assertDoesNotExist()
-        verify(exactly = 0) {
-            onAction(any<Action.ConversationSwipeEndToStartOptionChanged>())
-        }
-    }
-
-    @Test
     fun licensesClick_delegatesToScreenModel() {
         setContent()
 
@@ -281,6 +184,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = { privacyClicks += 1 },
+                    onSwipeSettingsClick = {},
                 )
             }
         }
@@ -297,6 +201,32 @@ class AppSettingsScreenTest {
     }
 
     @Test
+    fun swipeSettings_clickDelegatesToCallback() {
+        var swipeSettingsClicks = 0
+
+        composeTestRule.setContent {
+            AppTheme {
+                AppSettingsScreen(
+                    appSettings = AppSettingsUiState(),
+                    onAction = onAction,
+                    onNavigateBack = {},
+                    onPrivacyClick = {},
+                    onSwipeSettingsClick = { swipeSettingsClicks += 1 },
+                )
+            }
+        }
+
+        val swipeSettingsTitle = string(R.string.swipe_settings_activity_title)
+        scrollToText(text = swipeSettingsTitle)
+        composeTestRule.onNodeWithText(swipeSettingsTitle).assertIsDisplayed()
+        composeTestRule.onNodeWithText(swipeSettingsTitle).performClick()
+
+        composeTestRule.runOnIdle {
+            assertEquals(1, swipeSettingsClicks)
+        }
+    }
+
+    @Test
     fun advancedSettings_shownWhenTopLevel() {
         var advancedClicks = 0
 
@@ -307,6 +237,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = {},
+                    onSwipeSettingsClick = {},
                     isTopLevel = true,
                     hasAdvancedSettings = true,
                     onAdvancedClick = { advancedClicks += 1 },
@@ -332,6 +263,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = {},
+                    onSwipeSettingsClick = {},
                     isTopLevel = false,
                 )
             }
@@ -359,6 +291,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = {},
+                    onSwipeSettingsClick = {},
                 )
             }
         }
