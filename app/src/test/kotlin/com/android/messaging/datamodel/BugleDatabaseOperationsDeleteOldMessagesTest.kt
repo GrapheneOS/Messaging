@@ -7,6 +7,7 @@ import com.android.messaging.datamodel.DatabaseHelper.ParticipantColumns
 import com.android.messaging.datamodel.data.MessageData
 import com.android.messaging.testutil.installTestFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -40,19 +41,19 @@ internal class BugleDatabaseOperationsDeleteOldMessagesTest {
             ageMillis = CUTOFF + 1L, // older, but drafts are never counted
         )
 
-        assertEquals(2L, countOldMessages())
+        assertEquals(2, countOldMessages())
     }
 
     @Test
     fun deleteOldMessages_reportsWhichConversationsLostMessagesAndWhichWereRemoved() {
         val mixed = seedConversation()
         seedMessage(mixed, status = INCOMING, ageMillis = CUTOFF + 1)
-        seedMessage(mixed, status = INCOMING, ageMillis = CUTOFF - 1)
+        val mixedNewest = seedMessage(mixed, status = INCOMING, ageMillis = CUTOFF - 1)
         val emptied = seedConversation()
         seedMessage(emptied, status = INCOMING, ageMillis = CUTOFF + 1)
         val draftOnly = seedConversation()
         seedMessage(draftOnly, status = INCOMING, ageMillis = CUTOFF + 1)
-        seedMessage(
+        val draft = seedMessage(
             draftOnly,
             status = MessageData.BUGLE_STATUS_OUTGOING_DRAFT,
             ageMillis = CUTOFF + 1,
@@ -62,6 +63,7 @@ internal class BugleDatabaseOperationsDeleteOldMessagesTest {
 
         val deletion = deleteOldMessages()
 
+        assertEquals(3, deletion.deletedMessageCount)
         assertEquals(
             setOf(mixed.toString(), emptied.toString(), draftOnly.toString()),
             deletion.affectedConversationIds,
@@ -73,18 +75,62 @@ internal class BugleDatabaseOperationsDeleteOldMessagesTest {
         assertEquals(1L, countRows(DatabaseHelper.MESSAGES_TABLE, draftOnly))
         assertEquals(1L, countRows(DatabaseHelper.CONVERSATIONS_TABLE, draftOnly))
         assertEquals(1L, countRows(DatabaseHelper.MESSAGES_TABLE, untouched))
+        // A conversation that keeps a newest message keeps describing it
+        assertEquals(
+            mixedNewest.toString(),
+            conversationValue(mixed, ConversationColumns.LATEST_MESSAGE_ID),
+        )
+        assertEquals("snippet", conversationValue(mixed, ConversationColumns.SNIPPET_TEXT))
+        // One left with a draft only no longer describes a deleted message
+        assertNull(conversationValue(draftOnly, ConversationColumns.LATEST_MESSAGE_ID))
+        assertNull(conversationValue(draftOnly, ConversationColumns.SNIPPET_TEXT))
+        assertEquals(
+            (NOW - CUTOFF - 1).toString(),
+            conversationValue(draftOnly, ConversationColumns.SORT_TIMESTAMP),
+        )
+        // Sorted by the draft it has left
+        assertEquals(
+            messageValue(draft, MessageColumns.RECEIVED_TIMESTAMP),
+            conversationValue(draftOnly, ConversationColumns.SORT_TIMESTAMP),
+        )
+    }
+
+    @Test
+    fun deleteOldMessages_deletesFailedMessagesButNotDrafts() {
+        val conversation = seedConversation()
+        seedMessage(
+            conversation,
+            status = MessageData.BUGLE_STATUS_OUTGOING_FAILED,
+            ageMillis = CUTOFF + 1,
+        )
+        seedMessage(
+            conversation,
+            status = MessageData.BUGLE_STATUS_OUTGOING_DRAFT,
+            ageMillis = CUTOFF + 1,
+        )
+
+        val deletion = deleteOldMessages()
+
+        assertEquals(1, deletion.deletedMessageCount)
+        assertEquals(1L, countRows(DatabaseHelper.MESSAGES_TABLE, conversation))
+        assertNull(conversationValue(conversation, ConversationColumns.LATEST_MESSAGE_ID))
     }
 
     @Test
     fun deleteOldMessages_whenNothingIsOld_changesNothing() {
         val conversation = seedConversation()
-        seedMessage(conversation, status = INCOMING, ageMillis = CUTOFF - 1)
+        val newest = seedMessage(conversation, status = INCOMING, ageMillis = CUTOFF - 1)
 
         val deletion = deleteOldMessages()
 
+        assertEquals(0, deletion.deletedMessageCount)
         assertTrue(deletion.affectedConversationIds.isEmpty())
         assertTrue(deletion.deletedConversationIds.isEmpty())
         assertEquals(1L, countRows(DatabaseHelper.MESSAGES_TABLE, conversation))
+        assertEquals(
+            newest.toString(),
+            conversationValue(conversation, ConversationColumns.LATEST_MESSAGE_ID),
+        )
     }
 
     /** Database work is only allowed off the main thread. */
@@ -96,7 +142,7 @@ internal class BugleDatabaseOperationsDeleteOldMessagesTest {
         return requireNotNull(result).getOrThrow()
     }
 
-    private fun countOldMessages(): Long =
+    private fun countOldMessages(): Int =
         onWorker { BugleDatabaseOperations.countMessagesOlderThan(database, NOW - CUTOFF) }
 
     private fun deleteOldMessages(): BugleDatabaseOperations.OldMessageDeletion =
@@ -125,6 +171,17 @@ internal class BugleDatabaseOperationsDeleteOldMessagesTest {
             ),
         )
         assertTrue(messageId >= 0)
+        // Inserting a message makes it the one the conversation row describes
+        database.update(
+            DatabaseHelper.CONVERSATIONS_TABLE,
+            contentValuesOf(
+                ConversationColumns.LATEST_MESSAGE_ID to messageId,
+                ConversationColumns.SNIPPET_TEXT to "snippet",
+                ConversationColumns.SORT_TIMESTAMP to NOW - ageMillis,
+            ),
+            "_id=?",
+            arrayOf(conversationId.toString()),
+        )
         return messageId
     }
 
@@ -145,6 +202,31 @@ internal class BugleDatabaseOperationsDeleteOldMessagesTest {
     private fun countRows(table: String, conversationId: Long): Long {
         val idColumn = if (table == DatabaseHelper.CONVERSATIONS_TABLE) "_id" else "conversation_id"
         return database.queryNumEntries(table, "$idColumn=?", arrayOf(conversationId.toString()))
+    }
+
+    private fun conversationValue(conversationId: Long, column: String): String? =
+        onWorker {
+            database.query(
+                DatabaseHelper.CONVERSATIONS_TABLE,
+                arrayOf(column),
+                "_id=?",
+                arrayOf(conversationId.toString()),
+                null,
+                null,
+                null,
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        }
+
+    private fun messageValue(messageId: Long, column: String): String? = onWorker {
+        database.query(
+            DatabaseHelper.MESSAGES_TABLE,
+            arrayOf(column),
+            "_id=?",
+            arrayOf(messageId.toString()),
+            null,
+            null,
+            null,
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
     }
 
     private companion object {

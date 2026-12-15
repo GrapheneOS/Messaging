@@ -1,5 +1,6 @@
 package com.android.messaging.datamodel.action
 
+import android.app.job.JobScheduler
 import android.content.Context
 import androidx.core.content.contentValuesOf
 import com.android.messaging.FactoryTestAccess
@@ -31,15 +32,19 @@ import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -172,8 +177,11 @@ internal class DeleteOldMessagesActionTest {
         // A draft keeps its conversation alive
         assertEquals(1L, countMessages(seeded.draftOnly))
         assertEquals(1L, countRows(DatabaseHelper.CONVERSATIONS_TABLE, seeded.draftOnly))
-        val cutoffRange = (now - 30 * DAY_MILLIS)..(now - 30 * DAY_MILLIS + MINUTE_MILLIS)
-        assertTrue(cutoff.captured in cutoffRange)
+        // The cutoff falls on a whole second so that it converts exactly for MMS
+        assertEquals(0L, cutoff.captured % 1000)
+        val earliestCutoff = now - 30 * DAY_MILLIS - SECOND_MILLIS
+        val latestCutoff = now - 30 * DAY_MILLIS + MINUTE_MILLIS
+        assertTrue(cutoff.captured in earliestCutoff..latestCutoff)
         verify(exactly = 1) { MmsUtils.deleteOldMessages(cutoff.captured) }
         verify(exactly = 1) {
             MessagingContentProvider.notifyMessagesChanged(seeded.mixed.toString())
@@ -187,7 +195,11 @@ internal class DeleteOldMessagesActionTest {
         verify(exactly = 0) {
             MessagingContentProvider.notifyMessagesChanged(seeded.untouched.toString())
         }
-        verify(exactly = 1) { MessagingContentProvider.notifyConversationListChanged() }
+        // The UI learns about the deletion before telephony, which can take seconds
+        verifyOrder {
+            MessagingContentProvider.notifyMessagesChanged(any())
+            MmsUtils.deleteOldMessages(any())
+        }
         verify(exactly = 1) {
             WidgetConversationProvider.notifyConversationDeleted(context, seeded.emptied.toString())
         }
@@ -236,6 +248,81 @@ internal class DeleteOldMessagesActionTest {
         assertEquals(1L, countMessages(conversation))
         verify(exactly = 0) { MmsUtils.deleteOldMessages(any()) }
         verify(exactly = 0) { MessagingContentProvider.notifyConversationListChanged() }
+    }
+
+    @Test
+    fun doBackgroundWork_leavesTheLatestMessageOfASurvivingConversationAndDropsItForADraft() {
+        setRetentionDays(days = 30)
+        queuePassWithRetentionOn()
+        val seeded = runOnWorkerResult {
+            seedConversations().also { startedAction.captured.doBackgroundWork() }
+        }
+
+        // Still has a newest message: its metadata still points at it
+        assertEquals(
+            onlyMessageId(seeded.mixed, excludeDrafts = true).toString(),
+            conversationValue(seeded.mixed, ConversationColumns.LATEST_MESSAGE_ID),
+        )
+        assertEquals("snippet", conversationValue(seeded.mixed, ConversationColumns.SNIPPET_TEXT))
+        // Only a draft left: it looks like a conversation that never held a message
+        assertNull(conversationValue(seeded.draftOnly, ConversationColumns.LATEST_MESSAGE_ID))
+        assertNull(conversationValue(seeded.draftOnly, ConversationColumns.SNIPPET_TEXT))
+        assertEquals(
+            conversationValue(seeded.draftOnly, ConversationColumns.SORT_TIMESTAMP),
+            databaseValue(
+                DatabaseHelper.MESSAGES_TABLE,
+                MessageColumns.RECEIVED_TIMESTAMP,
+                seeded.draftOnly,
+            ),
+        )
+    }
+
+    @Test
+    fun doBackgroundWork_deletesFailedMessagesButNeverDrafts() {
+        setRetentionDays(days = 30)
+        queuePassWithRetentionOn()
+        val conversation = runOnWorkerResult {
+            seedConversation(
+                name = "F",
+                SeedMessage(MessageData.BUGLE_STATUS_OUTGOING_FAILED, 40 * DAY_MILLIS),
+                SeedMessage(MessageData.BUGLE_STATUS_OUTGOING_DRAFT, 40 * DAY_MILLIS),
+            ).also { startedAction.captured.doBackgroundWork() }
+        }
+
+        assertEquals(1L, countMessages(conversation))
+        assertEquals(
+            MessageData.BUGLE_STATUS_OUTGOING_DRAFT,
+            onlyMessageStatus(conversation),
+        )
+    }
+
+    @Test
+    fun doBackgroundWork_whenTheSmsRoleMovedOnAfterQueuing_doesNothing() {
+        setRetentionDays(days = 30)
+        queuePassWithRetentionOn()
+        isDefaultSmsApp = false
+        val conversation = runOnWorkerResult {
+            seedConversation(name = "A", oldMessage()).also {
+                startedAction.captured.doBackgroundWork()
+            }
+        }
+
+        assertEquals(1L, countMessages(conversation))
+        verify(exactly = 0) { MmsUtils.deleteOldMessages(any()) }
+        verify(exactly = 0) { MessagingContentProvider.notifyMessagesChanged(any()) }
+    }
+
+    @Test
+    fun executeAction_keepsTheDailyJobInStepWithTheSetting() {
+        val jobScheduler = context.getSystemService(JobScheduler::class.java)
+        setRetentionDays(days = 0)
+        DeleteOldMessagesAction.deleteOldMessages()
+        assertNull(shadowOf(jobScheduler).getPendingJob(RETENTION_JOB_ID))
+
+        setRetentionDays(days = 30)
+        DeleteOldMessagesAction.deleteOldMessages()
+        assertTrue(startedAction.captured.executeAndRequestWork())
+        assertNotNull(shadowOf(jobScheduler).getPendingJob(RETENTION_JOB_ID))
     }
 
     @Test
@@ -340,6 +427,18 @@ internal class DeleteOldMessagesActionTest {
             )
             assertTrue("message insert failed", messageId >= 0)
         }
+        // Describe the newest message the way inserting it would
+        val (newestId, newestTimestamp) = newestMessage(conversationId)
+        database.update(
+            DatabaseHelper.CONVERSATIONS_TABLE,
+            contentValuesOf(
+                ConversationColumns.LATEST_MESSAGE_ID to newestId,
+                ConversationColumns.SNIPPET_TEXT to "snippet",
+                ConversationColumns.SORT_TIMESTAMP to newestTimestamp,
+            ),
+            "_id=?",
+            arrayOf(conversationId.toString()),
+        )
         return conversationId
     }
 
@@ -356,11 +455,11 @@ internal class DeleteOldMessagesActionTest {
         assertTrue("part insert failed", partId >= 0)
     }
 
-    private fun onlyMessageId(conversationId: Long): Long {
+    private fun onlyMessageId(conversationId: Long, excludeDrafts: Boolean = false): Long {
         return database.query(
             DatabaseHelper.MESSAGES_TABLE,
             arrayOf(MessageColumns._ID),
-            "${MessageColumns.CONVERSATION_ID}=?",
+            selectionFor(conversationId, excludeDrafts),
             arrayOf(conversationId.toString()),
             null,
             null,
@@ -368,6 +467,70 @@ internal class DeleteOldMessagesActionTest {
         ).use { cursor ->
             assertTrue(cursor.moveToFirst())
             cursor.getLong(0)
+        }
+    }
+
+    private fun onlyMessageStatus(conversationId: Long): Int = runOnWorkerResult {
+        database.query(
+            DatabaseHelper.MESSAGES_TABLE,
+            arrayOf(MessageColumns.STATUS),
+            selectionFor(conversationId, excludeDrafts = false),
+            arrayOf(conversationId.toString()),
+            null,
+            null,
+            null,
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            cursor.getInt(0)
+        }
+    }
+
+    private fun selectionFor(conversationId: Long, excludeDrafts: Boolean): String {
+        val selection = StringBuilder("${MessageColumns.CONVERSATION_ID}=?")
+        if (excludeDrafts) {
+            val drafts = MessageData.BUGLE_STATUS_OUTGOING_DRAFT
+            selection.append(" AND ${MessageColumns.STATUS}!=$drafts")
+        }
+        return selection.toString()
+    }
+
+    private fun conversationValue(conversationId: Long, column: String): String? =
+        databaseValue(DatabaseHelper.CONVERSATIONS_TABLE, column, conversationId)
+
+    /** A column of the only row of [table] whose `_id` or `conversation_id` is [id]. */
+    private fun databaseValue(table: String, column: String, id: Long): String? =
+        runOnWorkerResult {
+            val idColumn = when (table) {
+                DatabaseHelper.CONVERSATIONS_TABLE -> "_id"
+                else -> "conversation_id"
+            }
+            database.query(
+                table,
+                arrayOf(column),
+                "$idColumn=?",
+                arrayOf(id.toString()),
+                null,
+                null,
+                null,
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }
+
+    /** The newest message, which the conversation row's metadata describes. */
+    private fun newestMessage(conversationId: Long): Pair<Long, Long> {
+        return database.query(
+            DatabaseHelper.MESSAGES_TABLE,
+            arrayOf(MessageColumns._ID, MessageColumns.RECEIVED_TIMESTAMP),
+            "${MessageColumns.CONVERSATION_ID}=?",
+            arrayOf(conversationId.toString()),
+            null,
+            null,
+            "${MessageColumns.RECEIVED_TIMESTAMP} DESC",
+            "1",
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            cursor.getLong(0) to cursor.getLong(1)
         }
     }
 
@@ -396,5 +559,7 @@ internal class DeleteOldMessagesActionTest {
     private companion object {
         private const val DAY_MILLIS = 24L * 60 * 60 * 1000
         private const val MINUTE_MILLIS = 60L * 1000
+        private const val RETENTION_JOB_ID = 1002
+        private const val SECOND_MILLIS = 1000L
     }
 }

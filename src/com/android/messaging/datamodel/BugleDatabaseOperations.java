@@ -531,25 +531,29 @@ public class BugleDatabaseOperations {
     }
 
     /**
-     * Count the messages received at or before a timestamp, ignoring drafts.
+     * Count the messages received at or before a timestamp, excluding drafts.
      */
     @DoesNotRunOnMainThread
-    public static long countMessagesOlderThan(final DatabaseWrapper dbWrapper,
+    public static int countMessagesOlderThan(final DatabaseWrapper dbWrapper,
             final long cutoffTimestamp) {
         Assert.isNotMainThread();
-        return dbWrapper.queryNumEntries(DatabaseHelper.MESSAGES_TABLE,
+        return (int) dbWrapper.queryNumEntries(DatabaseHelper.MESSAGES_TABLE,
                 getOldMessageSelection(), getOldMessageSelectionArgs(cutoffTimestamp));
     }
 
     /**
-     * Delete the messages received at or before a timestamp, ignoring drafts, along with their
+     * Delete the messages received at or before a timestamp, excluding drafts, along with their
      * parts, and drop the conversations that are left without any messages at all, drafts
      * included.
      * <p>
      * The deletion runs in a single transaction so that sync never observes a conversation
-     * whose messages are only partly deleted.
+     * whose messages are only partly deleted. A conversation that keeps newer messages keeps
+     * its latest-message metadata, since its latest message didn't change. One left with a
+     * draft only loses that metadata, which now describes a deleted message, and looks like a
+     * conversation that never held a message.
      *
-     * @return the ids of the conversations that lost messages and of those removed
+     * @return the number of messages deleted, the ids of the conversations that lost messages
+     *         and the ids of those that were removed
      */
     @DoesNotRunOnMainThread
     public static OldMessageDeletion deleteOldMessages(final DatabaseWrapper dbWrapper,
@@ -575,17 +579,20 @@ public class BugleDatabaseOperations {
             cursor = null;
 
             // Parts go with their messages through the foreign key cascade
-            dbWrapper.delete(DatabaseHelper.MESSAGES_TABLE, selection, selectionArgs);
+            deletion.deletedMessageCount = dbWrapper.delete(
+                    DatabaseHelper.MESSAGES_TABLE, selection, selectionArgs);
 
             for (final String conversationId : deletion.affectedConversationIds) {
                 // Unlike a manual deletion, a pass must not take a draft down with its
                 // conversation, so the conversation only goes once nothing at all is left
-                if (dbWrapper.queryNumEntries(DatabaseHelper.MESSAGES_TABLE,
-                        MessageColumns.CONVERSATION_ID + "=?",
-                        new String[] { conversationId }) == 0) {
+                if (countMessages(dbWrapper, conversationId, null) == 0) {
                     dbWrapper.delete(DatabaseHelper.CONVERSATIONS_TABLE,
                             ConversationColumns._ID + "=?", new String[] { conversationId });
                     deletion.deletedConversationIds.add(conversationId);
+                } else if (countMessages(dbWrapper, conversationId,
+                        MessageColumns.STATUS + "!=" + MessageData.BUGLE_STATUS_OUTGOING_DRAFT)
+                        == 0) {
+                    clearLatestMessageInTransaction(dbWrapper, conversationId);
                 }
             }
             dbWrapper.setTransactionSuccessful();
@@ -596,6 +603,33 @@ public class BugleDatabaseOperations {
             dbWrapper.endTransaction();
         }
         return deletion;
+    }
+
+    private static long countMessages(final DatabaseWrapper dbWrapper,
+            final String conversationId, final String extraSelection) {
+        final String selection = TextUtils.isEmpty(extraSelection)
+                ? MessageColumns.CONVERSATION_ID + "=?"
+                : MessageColumns.CONVERSATION_ID + "=? AND " + extraSelection;
+        return dbWrapper.queryNumEntries(DatabaseHelper.MESSAGES_TABLE, selection,
+                new String[] { conversationId });
+    }
+
+    /**
+     * Drop the latest-message metadata of a conversation that only holds a draft, so that it
+     * looks like a conversation that never held a message: no latest message, snippet or
+     * preview, and sorted by the draft.
+     */
+    private static void clearLatestMessageInTransaction(final DatabaseWrapper dbWrapper,
+            final String conversationId) {
+        final ContentValues values = new ContentValues();
+        values.putNull(ConversationColumns.LATEST_MESSAGE_ID);
+        values.putNull(ConversationColumns.SNIPPET_TEXT);
+        values.putNull(ConversationColumns.SUBJECT_TEXT);
+        values.putNull(ConversationColumns.PREVIEW_URI);
+        values.putNull(ConversationColumns.PREVIEW_CONTENT_TYPE);
+        values.put(ConversationColumns.SORT_TIMESTAMP,
+                getConversationMaxTimestamp(dbWrapper, conversationId));
+        updateConversationRow(dbWrapper, conversationId, values);
     }
 
     private static String getOldMessageSelection() {
@@ -611,6 +645,9 @@ public class BugleDatabaseOperations {
 
     /** Outcome of {@link #deleteOldMessages} */
     public static final class OldMessageDeletion {
+        /** Messages removed from the database */
+        public int deletedMessageCount;
+
         /** Conversations that lost messages; some of them may have been removed */
         public final Set<String> affectedConversationIds = new HashSet<>();
 

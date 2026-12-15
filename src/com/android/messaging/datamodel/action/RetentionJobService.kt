@@ -21,8 +21,12 @@ class RetentionJobService : JobService() {
 }
 
 object MessageRetentionScheduler {
-    /** Distinct from the JobIntentService id [ActionServiceImpl] uses. */
-    private const val JOB_ID = 1001
+    /**
+     * JobScheduler ids are unique per app, so this must differ from the ids the two
+     * JobIntentServices enqueue with: a job scheduled under an id that is already taken replaces
+     * that job.
+     */
+    private const val JOB_ID = 1002 // ActionServiceImpl.JOB_ID and BackgroundWorkerService.JOB_ID
     private val PERIOD_MILLIS = TimeUnit.DAYS.toMillis(1)
 
     /**
@@ -43,6 +47,7 @@ object MessageRetentionScheduler {
         val job = JobInfo.Builder(JOB_ID, ComponentName(context, RetentionJobService::class.java))
             .setPeriodic(PERIOD_MILLIS)
             .setPersisted(true)
+            // Nothing in a pass is urgent enough to be worth the last of the battery
             .setRequiresBatteryNotLow(true)
             .build()
         val result = jobScheduler.schedule(job)

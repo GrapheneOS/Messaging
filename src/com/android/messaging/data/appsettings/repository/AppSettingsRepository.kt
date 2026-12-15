@@ -115,12 +115,15 @@ internal class AppSettingsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun countMessagesOlderThan(retention: MessageRetention): Int {
+        if (retention == MessageRetention.Off) {
+            return 0
+        }
         val cutoffTimestamp = System.currentTimeMillis() - retention.days * DAY_MILLIS
         return withContext(messagingDbDispatcher) {
             BugleDatabaseOperations.countMessagesOlderThan(
                 DataModel.get().database,
                 cutoffTimestamp,
-            ).toInt()
+            )
         }
     }
 

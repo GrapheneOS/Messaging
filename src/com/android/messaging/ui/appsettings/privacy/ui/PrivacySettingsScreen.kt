@@ -187,8 +187,9 @@ private fun MessageRetentionDialog(
         text = {
             Column(modifier = Modifier.selectableGroup()) {
                 MessageRetention.entries.forEach { option ->
-                    MessageRetentionOption(
-                        retention = option,
+                    SettingsRadioOption(
+                        title = option.label(),
+                        summary = option.summary(),
                         selected = option == selected,
                         onClick = { selected = option },
                     )
@@ -209,17 +210,21 @@ private fun MessageRetentionDialog(
 }
 
 @Composable
-private fun MessageRetentionOption(
-    retention: MessageRetention,
+private fun MessageRetention.summary(): String {
+    return when (this) {
+        MessageRetention.Off -> stringResource(R.string.message_retention_off_summary)
+        else -> stringResource(R.string.message_retention_delete_older_than, label())
+    }
+}
+
+/** A radio button with a title and a description, as the rows of the settings dialogs. */
+@Composable
+private fun SettingsRadioOption(
+    title: String,
+    summary: String,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val label = retention.label()
-    val summary = when (retention) {
-        MessageRetention.Off -> stringResource(R.string.message_retention_off_summary)
-        else -> stringResource(R.string.message_retention_delete_older_than, label)
-    }
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -238,7 +243,7 @@ private fun MessageRetentionOption(
         Spacer(modifier = Modifier.width(12.dp))
         Column {
             Text(
-                text = label,
+                text = title,
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
@@ -305,8 +310,9 @@ private fun LinkOpeningDialog(
         text = {
             Column(modifier = Modifier.selectableGroup()) {
                 LinkOpeningMode.entries.forEach { option ->
-                    LinkOpeningOption(
-                        mode = option,
+                    SettingsRadioOption(
+                        title = stringResource(option.titleResId()),
+                        summary = stringResource(option.summaryResId()),
                         selected = option == selectedMode,
                         onClick = { selectedMode = option },
                     )
@@ -324,42 +330,6 @@ private fun LinkOpeningDialog(
             }
         },
     )
-}
-
-@Composable
-private fun LinkOpeningOption(
-    mode: LinkOpeningMode,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = selected,
-                onClick = onClick,
-                role = Role.RadioButton,
-            )
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(
-            selected = selected,
-            onClick = null,
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Column {
-            Text(
-                text = stringResource(mode.titleResId()),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text = stringResource(mode.summaryResId()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
 }
 
 @StringRes
@@ -402,6 +372,33 @@ private fun LinkOpeningDialogPreview() {
             mode = LinkOpeningMode.AskBeforeOpening,
             onDismiss = {},
             onConfirm = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun MessageRetentionDialogPreview() {
+    MessagingPreviewTheme {
+        MessageRetentionDialog(
+            retention = MessageRetention.ThirtyDays,
+            onDismiss = {},
+            onConfirm = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun MessageRetentionConfirmationDialogPreview() {
+    MessagingPreviewTheme {
+        MessageRetentionConfirmationDialog(
+            confirmation = MessageRetentionConfirmation(
+                retention = MessageRetention.ThirtyDays,
+                affectedMessageCount = 5,
+            ),
+            onConfirm = {},
+            onDismiss = {},
         )
     }
 }

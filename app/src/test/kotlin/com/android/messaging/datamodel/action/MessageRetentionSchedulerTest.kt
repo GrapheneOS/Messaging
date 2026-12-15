@@ -2,6 +2,7 @@ package com.android.messaging.datamodel.action
 
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.Context
 import com.android.messaging.R
 import com.android.messaging.testutil.FakeBuglePrefs
@@ -15,6 +16,7 @@ import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -63,7 +65,7 @@ internal class MessageRetentionSchedulerTest {
         MessageRetentionScheduler.schedule(context)
 
         val job = requireNotNull(pendingRetentionJob())
-        assertEquals(1001, job.id)
+        assertEquals(RETENTION_JOB_ID, job.id)
         assertTrue(job.isPersisted)
         assertTrue(job.isRequireBatteryNotLow)
     }
@@ -92,9 +94,29 @@ internal class MessageRetentionSchedulerTest {
     }
 
     @Test
+    fun schedule_usesAnIdNoJobIntentServiceTakes() {
+        setRetentionDays(days = 30)
+        MessageRetentionScheduler.schedule(context)
+
+        // JobIntentService enqueues under its own id; a job of ours under the same id would be
+        // replaced by every background work item the app queues
+        val jobIntentServiceIds = listOf(ActionServiceImpl.JOB_ID, BackgroundWorkerService.JOB_ID)
+        for (jobIntentServiceId in jobIntentServiceIds) {
+            jobScheduler.schedule(
+                JobInfo.Builder(
+                    jobIntentServiceId,
+                    ComponentName(context, BackgroundWorkerService::class.java),
+                ).build(),
+            )
+        }
+
+        assertNotNull(pendingRetentionJob())
+    }
+
+    @Test
     fun schedule_whenTheSystemRefusesTheJob_logsInsteadOfThrowing() {
         setRetentionDays(days = 30)
-        shadowOf(jobScheduler).failOnJob(1001)
+        shadowOf(jobScheduler).failOnJob(RETENTION_JOB_ID)
 
         MessageRetentionScheduler.schedule(context)
 
@@ -117,6 +139,10 @@ internal class MessageRetentionSchedulerTest {
     }
 
     private fun pendingRetentionJob(): JobInfo? {
-        return shadowOf(jobScheduler).getPendingJob(1001)
+        return shadowOf(jobScheduler).getPendingJob(RETENTION_JOB_ID)
+    }
+
+    private companion object {
+        private const val RETENTION_JOB_ID = 1002
     }
 }

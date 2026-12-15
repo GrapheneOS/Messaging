@@ -405,7 +405,7 @@ internal class AppSettingsRepositoryImplTest {
             val cutoff = slot<Long>()
             every {
                 BugleDatabaseOperations.countMessagesOlderThan(database, capture(cutoff))
-            } returns 5L
+            } returns 5
 
             val count = createRepository(
                 ioDispatcher = UnconfinedTestDispatcher(testScheduler),
@@ -416,6 +416,20 @@ internal class AppSettingsRepositoryImplTest {
                 BugleDatabaseOperations.countMessagesOlderThan(database, cutoff.captured)
             }
             assertTrue(cutoff.captured in before..(before + MINUTE_MILLIS))
+        }
+    }
+
+    @Test
+    fun countMessagesOlderThan_forOff_countsNothingWithoutTouchingTheDatabase() {
+        runTest {
+            val count = createRepository(
+                ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+            ).countMessagesOlderThan(retention = MessageRetention.Off)
+
+            assertEquals(0, count)
+            verify(exactly = 0) {
+                BugleDatabaseOperations.countMessagesOlderThan(any(), any())
+            }
         }
     }
 

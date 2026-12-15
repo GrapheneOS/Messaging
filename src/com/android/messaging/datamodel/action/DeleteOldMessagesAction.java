@@ -1,27 +1,9 @@
-/*
- * Copyright (C) 2026 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.android.messaging.datamodel.action;
 
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Parcel;
 import android.os.Parcelable;
-
-import androidx.annotation.NonNull;
 
 import com.android.messaging.Factory;
 import com.android.messaging.R;
@@ -84,6 +66,9 @@ public class DeleteOldMessagesAction extends Action implements Parcelable {
     @Override
     protected Object executeAction() {
         final Context context = Factory.get().getApplicationContext();
+        // Keeps the daily job in step with the setting without JobScheduler IPC on the main
+        // thread at app start; a pending job is left alone and the job is dropped when off
+        MessageRetentionScheduler.INSTANCE.schedule(context);
         if (getRetentionDays(context) <= 0) {
             LogUtil.i(TAG, "DeleteOldMessagesAction: auto-delete is off; nothing to do");
             return null;
@@ -120,38 +105,44 @@ public class DeleteOldMessagesAction extends Action implements Parcelable {
             LogUtil.i(TAG, "DeleteOldMessagesAction: auto-delete is off; nothing to do");
             return null;
         }
-        final long cutoffTimestamp = now - retentionDays * DAY_MILLIS;
+        if (!PhoneUtils.getDefault().isDefaultSmsApp()) {
+            // The role moved to another app in the meantime. A local-only deletion would be
+            // undone by the next sync.
+            LogUtil.w(TAG, "DeleteOldMessagesAction: not the default SMS app; nothing to do");
+            return null;
+        }
+        // Whole seconds only, so that the cutoff converts exactly for the MMS table
+        final long cutoffTimestamp = now / 1000 * 1000 - retentionDays * DAY_MILLIS;
         // Stamped before the pass so that a crash midway can't turn every process start into
         // another attempt.
         BuglePrefs.getApplicationPrefs().putLong(
                 BuglePrefsKeys.LAST_MESSAGE_RETENTION_RUN_TIME, now);
 
         // Delete locally first so that sync, which runs on this same worker, can't bring the
-        // messages back between the two deletions.
+        // messages back between the two deletions, and update the UI before telephony, which
+        // can take seconds.
         final DatabaseWrapper db = DataModel.get().getDatabase();
-        final int messageCount = (int) BugleDatabaseOperations.countMessagesOlderThan(
-                db, cutoffTimestamp);
         final OldMessageDeletion deletion =
                 BugleDatabaseOperations.deleteOldMessages(db, cutoffTimestamp);
         for (final String conversationId : deletion.deletedConversationIds) {
             NotificationChannelUtil.INSTANCE.deleteChannel(conversationId);
         }
-
-        final int telephonyCount = MmsUtils.deleteOldMessages(cutoffTimestamp);
-
-        if (messageCount > 0) {
+        if (deletion.deletedMessageCount > 0) {
             for (final String conversationId : deletion.affectedConversationIds) {
                 MessagingContentProvider.notifyMessagesChanged(conversationId);
             }
-            MessagingContentProvider.notifyConversationListChanged();
             for (final String conversationId : deletion.deletedConversationIds) {
                 WidgetConversationProvider.notifyConversationDeleted(context, conversationId);
             }
             BugleNotifications.update(null /* conversationId */, BugleNotifications.UPDATE_MESSAGES);
         }
-        LogUtil.i(TAG, "DeleteOldMessagesAction: deleted " + messageCount + " messages and "
-                + telephonyCount + " telephony rows older than " + cutoffTimestamp
-                + "; removed " + deletion.deletedConversationIds.size() + " empty conversations");
+
+        final int telephonyCount = MmsUtils.deleteOldMessages(cutoffTimestamp);
+
+        LogUtil.i(TAG, "DeleteOldMessagesAction: deleted " + deletion.deletedMessageCount
+                + " messages and " + telephonyCount + " telephony rows older than "
+                + cutoffTimestamp + "; removed " + deletion.deletedConversationIds.size()
+                + " empty conversations");
         return null;
     }
 
@@ -173,7 +164,7 @@ public class DeleteOldMessagesAction extends Action implements Parcelable {
     };
 
     @Override
-    public void writeToParcel(@NonNull final Parcel parcel, final int flags) {
+    public void writeToParcel(final Parcel parcel, final int flags) {
         writeActionToParcel(parcel, flags);
     }
 }

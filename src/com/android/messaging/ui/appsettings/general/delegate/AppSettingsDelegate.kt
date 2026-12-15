@@ -14,6 +14,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -41,6 +42,9 @@ internal class AppSettingsDelegateImpl @Inject constructor(
 
     private val refreshTriggers: Channel<Unit> = Channel(Channel.CONFLATED)
 
+    /** A shortening of the auto-delete window that is waiting for the user to confirm it */
+    private val retentionConfirmation = MutableStateFlow<MessageRetentionConfirmation?>(null)
+
     private var boundScope: CoroutineScope? = null
 
     override fun bind(scope: CoroutineScope) {
@@ -51,18 +55,17 @@ internal class AppSettingsDelegateImpl @Inject constructor(
         boundScope = scope
 
         scope.launch {
-            refreshTriggers.receiveAsFlow()
-                .onStart { emit(Unit) }
-                .map {
-                    val data = repository.getAppSettings()
-                    mapper.map(data)
-                }
-                // A refresh while the confirmation is showing must not dismiss it
-                .collect { mapped ->
-                    _state.value = mapped.copy(
-                        messageRetentionConfirmation = _state.value.messageRetentionConfirmation,
-                    )
-                }
+            combine(
+                refreshTriggers.receiveAsFlow()
+                    .onStart { emit(Unit) }
+                    .map {
+                        val data = repository.getAppSettings()
+                        mapper.map(data)
+                    },
+                retentionConfirmation,
+            ) { settings, confirmation ->
+                settings.copy(messageRetentionConfirmation = confirmation)
+            }.collect { _state.value = it }
         }
     }
 
@@ -106,11 +109,9 @@ internal class AppSettingsDelegateImpl @Inject constructor(
             if (retention.deletesMessagesKeptBy(current)) {
                 // Shortening the window deletes messages for good, so ask before applying it
                 val affectedMessageCount = repository.countMessagesOlderThan(retention)
-                _state.value = _state.value.copy(
-                    messageRetentionConfirmation = MessageRetentionConfirmation(
-                        retention = retention,
-                        affectedMessageCount = affectedMessageCount,
-                    ),
+                retentionConfirmation.value = MessageRetentionConfirmation(
+                    retention = retention,
+                    affectedMessageCount = affectedMessageCount,
                 )
             } else {
                 repository.setMessageRetention(
@@ -123,8 +124,8 @@ internal class AppSettingsDelegateImpl @Inject constructor(
     }
 
     override fun onMessageRetentionChangeConfirmed() {
-        val confirmation = state.value.messageRetentionConfirmation ?: return
-        _state.value = _state.value.copy(messageRetentionConfirmation = null)
+        val confirmation = retentionConfirmation.value ?: return
+        retentionConfirmation.value = null
         writePref {
             repository.setMessageRetention(
                 retention = confirmation.retention,
@@ -134,7 +135,7 @@ internal class AppSettingsDelegateImpl @Inject constructor(
     }
 
     override fun onMessageRetentionChangeDismissed() {
-        _state.value = _state.value.copy(messageRetentionConfirmation = null)
+        retentionConfirmation.value = null
     }
 
     override fun onDumpSmsChanged(enabled: Boolean) {
