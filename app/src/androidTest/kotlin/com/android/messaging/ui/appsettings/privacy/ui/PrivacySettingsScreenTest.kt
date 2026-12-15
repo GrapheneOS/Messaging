@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -14,8 +15,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.android.messaging.R
 import com.android.messaging.data.appsettings.model.LinkOpeningMode
+import com.android.messaging.data.appsettings.model.MessageRetention
 import com.android.messaging.ui.appsettings.general.model.AppSettingsAction as Action
 import com.android.messaging.ui.appsettings.general.model.AppSettingsUiState
+import com.android.messaging.ui.appsettings.general.model.MessageRetentionConfirmation
 import com.android.messaging.ui.core.AppTheme
 import io.mockk.mockk
 import io.mockk.verify
@@ -103,12 +106,136 @@ class PrivacySettingsScreenTest {
         composeTestRule.onNodeWithText(string(android.R.string.cancel)).assertDoesNotExist()
     }
 
+    @Test
+    fun messageRetentionItem_showsTitleAndDefaultsToOff() {
+        setContent(appSettings = AppSettingsUiState(isDefaultSmsApp = true))
+
+        composeTestRule.onNodeWithText(string(R.string.message_retention_pref_title))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.message_retention_off)).assertIsDisplayed()
+    }
+
+    @Test
+    fun messageRetentionItem_showsTheConfiguredAge() {
+        setContent(
+            appSettings = AppSettingsUiState(
+                isDefaultSmsApp = true,
+                messageRetention = MessageRetention.ThirtyDays,
+            ),
+        )
+
+        composeTestRule.onNodeWithText(string(R.string.message_retention_pref_title))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(
+            string(
+                R.string.message_retention_delete_older_than,
+                string(R.string.message_retention_30_days),
+            ),
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun messageRetentionItem_whenNotDefaultSmsApp_isDisabledWithAnExplanation() {
+        setContent(
+            appSettings = AppSettingsUiState(
+                isDefaultSmsApp = false,
+                messageRetention = MessageRetention.ThirtyDays,
+            ),
+        )
+
+        composeTestRule.onNodeWithText(string(R.string.message_retention_pref_title))
+            .assertIsNotEnabled()
+        composeTestRule.onNodeWithText(string(R.string.message_retention_requires_default_sms_app))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun messageRetentionDialog_selectsCurrentRetentionAndConfirmsTheNewOne() {
+        setContent(appSettings = AppSettingsUiState(isDefaultSmsApp = true))
+
+        composeTestRule.onNodeWithText(string(R.string.message_retention_pref_title)).performClick()
+        composeTestRule.onNode(retentionOption(R.string.message_retention_off)).assertIsSelected()
+        composeTestRule.onNode(retentionOption(R.string.message_retention_90_days))
+            .performClick()
+        composeTestRule.onNodeWithText(string(android.R.string.ok)).performClick()
+
+        verify(exactly = 1) {
+            onAction(Action.MessageRetentionChange.Selected(MessageRetention.NinetyDays))
+        }
+        composeTestRule.onNodeWithText(string(android.R.string.ok)).assertDoesNotExist()
+    }
+
+    @Test
+    fun messageRetentionDialog_cancelKeepsRetention() {
+        setContent(appSettings = AppSettingsUiState(isDefaultSmsApp = true))
+
+        composeTestRule.onNodeWithText(string(R.string.message_retention_pref_title)).performClick()
+        composeTestRule.onNode(retentionOption(R.string.message_retention_30_days)).performClick()
+        composeTestRule.onNodeWithText(string(android.R.string.cancel)).performClick()
+
+        verify(exactly = 0) { onAction(any<Action.MessageRetentionChange.Selected>()) }
+        composeTestRule.onNodeWithText(string(android.R.string.cancel)).assertDoesNotExist()
+    }
+
+    @Test
+    fun messageRetentionConfirmation_showsTheCountAndConfirms() {
+        setContent(
+            appSettings = AppSettingsUiState(
+                isDefaultSmsApp = true,
+                messageRetention = MessageRetention.NinetyDays,
+                messageRetentionConfirmation = MessageRetentionConfirmation(
+                    retention = MessageRetention.ThirtyDays,
+                    affectedMessageCount = 5,
+                ),
+            ),
+        )
+
+        composeTestRule.onNodeWithText(
+            string(
+                R.string.message_retention_confirm_title,
+                string(R.string.message_retention_30_days),
+            ),
+        ).assertIsDisplayed()
+        composeTestRule.onNodeWithText(quantity(R.plurals.message_retention_confirm_text, 5))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.delete_message_confirmation_button))
+            .performClick()
+
+        verify(exactly = 1) { onAction(Action.MessageRetentionChange.Confirmed) }
+    }
+
+    @Test
+    fun messageRetentionConfirmation_cancelDismisses() {
+        setContent(
+            appSettings = AppSettingsUiState(
+                isDefaultSmsApp = true,
+                messageRetentionConfirmation = MessageRetentionConfirmation(
+                    retention = MessageRetention.ThirtyDays,
+                    affectedMessageCount = 5,
+                ),
+            ),
+        )
+
+        composeTestRule.onNodeWithText(string(android.R.string.cancel)).performClick()
+
+        verify(exactly = 1) { onAction(Action.MessageRetentionChange.Dismissed) }
+        verify(exactly = 0) { onAction(Action.MessageRetentionChange.Confirmed) }
+    }
+
+    private fun retentionOption(@StringRes labelResId: Int): SemanticsMatcher {
+        return isSelectable() and hasText(string(labelResId))
+    }
+
     private fun linkOpeningOption(@StringRes titleResId: Int): SemanticsMatcher {
         return isSelectable() and hasText(string(titleResId))
     }
 
-    private fun string(@StringRes resId: Int): String {
-        return composeTestRule.activity.getString(resId)
+    private fun string(@StringRes resId: Int, vararg formatArgs: Any): String {
+        return composeTestRule.activity.getString(resId, *formatArgs)
+    }
+
+    private fun quantity(pluralResId: Int, count: Int): String {
+        return composeTestRule.activity.resources.getQuantityString(pluralResId, count, count)
     }
 
     private fun setContent(appSettings: AppSettingsUiState = AppSettingsUiState()) {

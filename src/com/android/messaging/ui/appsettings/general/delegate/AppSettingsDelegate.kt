@@ -2,10 +2,12 @@ package com.android.messaging.ui.appsettings.general.delegate
 
 import com.android.messaging.data.appsettings.model.AppBooleanPref
 import com.android.messaging.data.appsettings.model.LinkOpeningMode
+import com.android.messaging.data.appsettings.model.MessageRetention
 import com.android.messaging.data.appsettings.repository.AppSettingsRepository
 import com.android.messaging.ui.appsettings.common.SettingsScreenDelegate
 import com.android.messaging.ui.appsettings.general.mapper.AppSettingsUiStateMapper
 import com.android.messaging.ui.appsettings.general.model.AppSettingsUiState
+import com.android.messaging.ui.appsettings.general.model.MessageRetentionConfirmation
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -22,6 +24,9 @@ internal interface AppSettingsDelegate : SettingsScreenDelegate<AppSettingsUiSta
     fun onInConversationSoundChanged(enabled: Boolean)
     fun onYouTubeLinkPreviewsChanged(enabled: Boolean)
     fun onLinkOpeningModeChanged(mode: LinkOpeningMode)
+    fun onMessageRetentionSelected(retention: MessageRetention)
+    fun onMessageRetentionChangeConfirmed()
+    fun onMessageRetentionChangeDismissed()
     fun onDumpSmsChanged(enabled: Boolean)
     fun onDumpMmsChanged(enabled: Boolean)
 }
@@ -52,7 +57,12 @@ internal class AppSettingsDelegateImpl @Inject constructor(
                     val data = repository.getAppSettings()
                     mapper.map(data)
                 }
-                .collect { _state.value = it }
+                // A refresh while the confirmation is showing must not dismiss it
+                .collect { mapped ->
+                    _state.value = mapped.copy(
+                        messageRetentionConfirmation = _state.value.messageRetentionConfirmation,
+                    )
+                }
         }
     }
 
@@ -85,6 +95,46 @@ internal class AppSettingsDelegateImpl @Inject constructor(
         writePref {
             repository.setLinkOpeningMode(mode = mode)
         }
+    }
+
+    override fun onMessageRetentionSelected(retention: MessageRetention) {
+        val current = state.value.messageRetention
+        if (retention == current) {
+            return
+        }
+        boundScope?.launch {
+            if (retention.deletesMessagesKeptBy(current)) {
+                // Shortening the window deletes messages for good, so ask before applying it
+                val affectedMessageCount = repository.countMessagesOlderThan(retention)
+                _state.value = _state.value.copy(
+                    messageRetentionConfirmation = MessageRetentionConfirmation(
+                        retention = retention,
+                        affectedMessageCount = affectedMessageCount,
+                    ),
+                )
+            } else {
+                repository.setMessageRetention(
+                    retention = retention,
+                    deleteOldMessagesNow = false,
+                )
+                refresh()
+            }
+        }
+    }
+
+    override fun onMessageRetentionChangeConfirmed() {
+        val confirmation = state.value.messageRetentionConfirmation ?: return
+        _state.value = _state.value.copy(messageRetentionConfirmation = null)
+        writePref {
+            repository.setMessageRetention(
+                retention = confirmation.retention,
+                deleteOldMessagesNow = true,
+            )
+        }
+    }
+
+    override fun onMessageRetentionChangeDismissed() {
+        _state.value = _state.value.copy(messageRetentionConfirmation = null)
     }
 
     override fun onDumpSmsChanged(enabled: Boolean) {

@@ -53,6 +53,8 @@ internal class AppSettingsViewModel @Inject constructor(
                 appSettingsDelegate.onLinkOpeningModeChanged(action.mode)
             }
 
+            is Action.MessageRetentionChange -> onMessageRetentionChange(action)
+
             is Action.NotificationsClicked -> _effects.trySend(Effect.OpenNotificationSettings)
 
             is Action.DefaultSmsAppClicked -> {
@@ -64,6 +66,22 @@ internal class AppSettingsViewModel @Inject constructor(
             }
 
             is Action.LicensesClicked -> _navigationEvents.trySend(NavEvent.OpenLicenses)
+        }
+    }
+
+    private fun onMessageRetentionChange(action: Action.MessageRetentionChange) {
+        when (action) {
+            is Action.MessageRetentionChange.Selected -> {
+                appSettingsDelegate.onMessageRetentionSelected(action.retention)
+            }
+
+            is Action.MessageRetentionChange.Confirmed -> {
+                appSettingsDelegate.onMessageRetentionChangeConfirmed()
+            }
+
+            is Action.MessageRetentionChange.Dismissed -> {
+                appSettingsDelegate.onMessageRetentionChangeDismissed()
+            }
         }
     }
 }

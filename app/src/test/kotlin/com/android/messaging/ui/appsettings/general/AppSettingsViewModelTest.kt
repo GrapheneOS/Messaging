@@ -2,6 +2,7 @@ package com.android.messaging.ui.appsettings.general
 
 import app.cash.turbine.test
 import com.android.messaging.data.appsettings.model.LinkOpeningMode
+import com.android.messaging.data.appsettings.model.MessageRetention
 import com.android.messaging.testutil.MainDispatcherRule
 import com.android.messaging.ui.appsettings.general.delegate.AppSettingsDelegate
 import com.android.messaging.ui.appsettings.general.model.AppSettingsAction as Action
@@ -120,6 +121,46 @@ class AppSettingsViewModelTest {
             verify(exactly = 1) {
                 delegate.onLinkOpeningModeChanged(mode = LinkOpeningMode.DoNotOpen)
             }
+        }
+    }
+
+    @Test
+    fun onMessageRetentionSelected_delegatesToAppSettings() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val delegate = mockDelegate()
+            val viewModel = createViewModel(delegate = delegate)
+
+            viewModel.onAction(
+                Action.MessageRetentionChange.Selected(retention = MessageRetention.ThirtyDays),
+            )
+
+            verify(exactly = 1) {
+                delegate.onMessageRetentionSelected(retention = MessageRetention.ThirtyDays)
+            }
+        }
+    }
+
+    @Test
+    fun onMessageRetentionChangeConfirmed_delegatesToAppSettings() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val delegate = mockDelegate()
+            val viewModel = createViewModel(delegate = delegate)
+
+            viewModel.onAction(Action.MessageRetentionChange.Confirmed)
+
+            verify(exactly = 1) { delegate.onMessageRetentionChangeConfirmed() }
+        }
+    }
+
+    @Test
+    fun onMessageRetentionChangeDismissed_delegatesToAppSettings() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val delegate = mockDelegate()
+            val viewModel = createViewModel(delegate = delegate)
+
+            viewModel.onAction(Action.MessageRetentionChange.Dismissed)
+
+            verify(exactly = 1) { delegate.onMessageRetentionChangeDismissed() }
         }
     }
 

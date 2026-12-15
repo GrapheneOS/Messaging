@@ -49,6 +49,14 @@ public final class BuglePrefsKeys {
             = -1;
 
     /**
+     * Last time that we ran an automatic old-message deletion pass (in millis)
+     */
+    public static final String LAST_MESSAGE_RETENTION_RUN_TIME
+            = "last_message_retention_run_time_millis";
+    public static final long LAST_MESSAGE_RETENTION_RUN_TIME_DEFAULT
+            = -1;
+
+    /**
      * Timestamp of the message for which we last did a message notification.
      */
     public static final String LATEST_NOTIFICATION_MESSAGE_TIMESTAMP

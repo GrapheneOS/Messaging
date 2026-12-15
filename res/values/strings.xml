@@ -871,6 +871,39 @@
     <!-- The description for the "Don't open" link setting option -->
     <string name="link_opening_off_summary">Show links as plain text. Long-press a link to copy it</string>
 
+    <!-- The title for the setting that deletes messages automatically once they are older than a chosen age -->
+    <string name="message_retention_pref_title">Auto-delete messages</string>
+
+    <!-- Option of the auto-delete setting: nothing is deleted automatically -->
+    <string name="message_retention_off">Off</string>
+
+    <!-- Description of the "Off" auto-delete option -->
+    <string name="message_retention_off_summary">Keep all messages</string>
+
+    <!-- Option of the auto-delete setting: messages older than 30 days are deleted -->
+    <string name="message_retention_30_days">30 days</string>
+
+    <!-- Option of the auto-delete setting: messages older than 90 days are deleted -->
+    <string name="message_retention_90_days">90 days</string>
+
+    <!-- Option of the auto-delete setting: messages older than 1 year are deleted -->
+    <string name="message_retention_1_year">1 year</string>
+
+    <!-- Description of an auto-delete option, and of the setting while it is on. %1$s is the age, e.g. 30 days -->
+    <string name="message_retention_delete_older_than">Delete messages older than %1$s</string>
+
+    <!-- Summary of the auto-delete setting while Messaging isn't the default SMS app -->
+    <string name="message_retention_requires_default_sms_app">Set Messaging as the default SMS app to use this</string>
+
+    <!-- Title of the dialog confirming that auto-delete is turned on or shortened. %1$s is the age, e.g. 30 days -->
+    <string name="message_retention_confirm_title">Delete messages older than %1$s?</string>
+
+    <!-- Text of the dialog confirming that auto-delete is turned on or shortened -->
+    <plurals name="message_retention_confirm_text">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> message will be deleted. This can\'t be undone.</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> messages will be deleted. This can\'t be undone.</item>
+    </plurals>
+
     <!-- Title of the dialog that asks before opening a link tapped in a message -->
     <string name="conversation_open_link_title">Open link?</string>
 
