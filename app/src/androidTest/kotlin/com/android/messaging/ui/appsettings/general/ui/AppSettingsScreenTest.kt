@@ -112,9 +112,11 @@ class AppSettingsScreenTest {
         setContent(appSettings = appSettings)
 
         val debugTitle = composeTestRule.activity.getString(R.string.debug_category_pref_title)
+        scrollToText(text = debugTitle)
         composeTestRule.onNodeWithText(debugTitle).assertIsDisplayed()
 
         val dumpSmsTitle = composeTestRule.activity.getString(R.string.dump_sms_pref_title)
+        scrollToText(text = dumpSmsTitle)
         composeTestRule.onNodeWithText(dumpSmsTitle).assertIsDisplayed()
 
         val dumpMmsTitle = composeTestRule.activity.getString(R.string.dump_mms_pref_title)
@@ -132,6 +134,7 @@ class AppSettingsScreenTest {
         setContent(appSettings = appSettings)
 
         val title = composeTestRule.activity.getString(R.string.dump_sms_pref_title)
+        scrollToText(text = title)
         composeTestRule.onNodeWithText(title).performClick()
 
         verify(exactly = 1) {
@@ -162,6 +165,7 @@ class AppSettingsScreenTest {
         setContent()
 
         val title = composeTestRule.activity.getString(R.string.menu_license)
+        scrollToText(text = title)
         composeTestRule.onNodeWithText(title).performClick()
 
         verify(exactly = 1) {
@@ -180,6 +184,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = { privacyClicks += 1 },
+                    onSwipeSettingsClick = {},
                 )
             }
         }
@@ -196,6 +201,32 @@ class AppSettingsScreenTest {
     }
 
     @Test
+    fun swipeSettings_clickDelegatesToCallback() {
+        var swipeSettingsClicks = 0
+
+        composeTestRule.setContent {
+            AppTheme {
+                AppSettingsScreen(
+                    appSettings = AppSettingsUiState(),
+                    onAction = onAction,
+                    onNavigateBack = {},
+                    onPrivacyClick = {},
+                    onSwipeSettingsClick = { swipeSettingsClicks += 1 },
+                )
+            }
+        }
+
+        val swipeSettingsTitle = string(R.string.swipe_settings_activity_title)
+        scrollToText(text = swipeSettingsTitle)
+        composeTestRule.onNodeWithText(swipeSettingsTitle).assertIsDisplayed()
+        composeTestRule.onNodeWithText(swipeSettingsTitle).performClick()
+
+        composeTestRule.runOnIdle {
+            assertEquals(1, swipeSettingsClicks)
+        }
+    }
+
+    @Test
     fun advancedSettings_shownWhenTopLevel() {
         var advancedClicks = 0
 
@@ -206,6 +237,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = {},
+                    onSwipeSettingsClick = {},
                     isTopLevel = true,
                     hasAdvancedSettings = true,
                     onAdvancedClick = { advancedClicks += 1 },
@@ -231,6 +263,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = {},
+                    onSwipeSettingsClick = {},
                     isTopLevel = false,
                 )
             }
@@ -238,6 +271,10 @@ class AppSettingsScreenTest {
 
         val advancedTitle = composeTestRule.activity.getString(R.string.advanced_settings)
         composeTestRule.onNodeWithText(advancedTitle).assertDoesNotExist()
+    }
+
+    private fun string(resId: Int): String {
+        return composeTestRule.activity.getString(resId)
     }
 
     private fun scrollToText(text: String) {
@@ -254,6 +291,7 @@ class AppSettingsScreenTest {
                     onAction = onAction,
                     onNavigateBack = {},
                     onPrivacyClick = {},
+                    onSwipeSettingsClick = {},
                 )
             }
         }

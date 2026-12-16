@@ -29,6 +29,7 @@ internal fun AppSettingsScreen(
     onAction: (Action) -> Unit,
     onNavigateBack: () -> Unit,
     onPrivacyClick: () -> Unit,
+    onSwipeSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     isTopLevel: Boolean = false,
     hasAdvancedSettings: Boolean = false,
@@ -58,7 +59,8 @@ internal fun AppSettingsScreen(
             coreSettingsItems(
                 appSettings = appSettings,
                 onAction = onAction,
-                onPrivacyClick = onPrivacyClick,
+                onSwipeSettingsClick = onSwipeSettingsClick,
+                onPrivacyClick = onPrivacyClick
             )
 
             if (isTopLevel && hasAdvancedSettings) {
@@ -78,6 +80,7 @@ internal fun AppSettingsScreen(
 private fun LazyListScope.coreSettingsItems(
     appSettings: AppSettingsUiState,
     onAction: (Action) -> Unit,
+    onSwipeSettingsClick: () -> Unit,
     onPrivacyClick: () -> Unit,
 ) {
     item(key = "default_sms_app") {
@@ -117,6 +120,13 @@ private fun LazyListScope.coreSettingsItems(
             onCheckedChange = {
                 onAction(Action.InConversationSoundChanged(it))
             },
+        )
+    }
+
+    item(key = "swipe_settings") {
+        SettingsClickableItem(
+            title = stringResource(R.string.swipe_settings_activity_title),
+            onClick = onSwipeSettingsClick,
         )
     }
 
@@ -202,6 +212,7 @@ private fun AppSettingsScreenTopLevelPreview() {
             onAction = {},
             onNavigateBack = {},
             onPrivacyClick = {},
+            onSwipeSettingsClick = {},
             isTopLevel = true,
             hasAdvancedSettings = true,
             onAdvancedClick = {},
@@ -225,6 +236,7 @@ private fun AppSettingsScreenDebugPreview() {
             onAction = {},
             onNavigateBack = {},
             onPrivacyClick = {},
+            onSwipeSettingsClick = {},
         )
     }
 }
