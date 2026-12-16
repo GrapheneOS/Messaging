@@ -45,8 +45,9 @@ public class MmsFileProvider extends FileProvider {
     public static Uri buildRawMmsUri() {
         final Uri uri = FileProvider.buildFileUri(AUTHORITY, null);
         final File file = getFile(uri.getPath());
-        if (!ensureFileExists(file)) {
-            LogUtil.e(TAG, "Failed to create temp file " + file.getAbsolutePath());
+        if (file == null || !ensureFileExists(file)) {
+            LogUtil.e(TAG, "Failed to create temp file "
+                    + (file != null ? file.getAbsolutePath() : uri));
         }
         return uri;
     }
@@ -57,20 +58,25 @@ public class MmsFileProvider extends FileProvider {
     }
 
     public static File getFile(final Uri uri) {
-        return getFile(uri.getPath());
+        return uri != null ? getFile(uri.getPath()) : null;
     }
 
     private static File getFile(final String path) {
+        if (!isValidFileId(path)) {
+            return null;
+        }
         final Context context = Factory.get().getApplicationContext();
         final File filePath = new File(getDirectory(context), path + ".dat");
 
         try {
-            if (!filePath.getCanonicalPath()
-                    .startsWith(getDirectory(context).getCanonicalPath())) {
+            final String dirCanonicalPath = getDirectory(context).getCanonicalPath()
+                    + File.separator;
+            final String fileCanonicalPath = filePath.getCanonicalPath();
+            if (!fileCanonicalPath.startsWith(dirCanonicalPath)) {
                 LogUtil.e(TAG, "getFile: path "
-                        + filePath.getCanonicalPath()
+                        + fileCanonicalPath
                         + " does not start with "
-                        + getDirectory(context).getCanonicalPath());
+                        + dirCanonicalPath);
                 return null;
             }
         } catch (IOException e) {

@@ -58,7 +58,8 @@ public class MediaScratchFileProvider extends FileProvider {
         final List<String> segments = uri.getPathSegments();
         return (TextUtils.equals(uri.getScheme(), ContentResolver.SCHEME_CONTENT) &&
                 TextUtils.equals(uri.getAuthority(), AUTHORITY) &&
-                segments.size() == 1 && FileProvider.isValidFileId(segments.get(0)));
+                segments.size() == 1 && FileProvider.isValidFileId(segments.get(0)) &&
+                FileProvider.hasValidFileExtension(uri));
     }
 
     /**
@@ -69,8 +70,9 @@ public class MediaScratchFileProvider extends FileProvider {
     public static Uri buildMediaScratchSpaceUri(final String extension) {
         final Uri uri = FileProvider.buildFileUri(AUTHORITY, extension);
         final File file = getFileWithExtension(uri.getPath(), extension);
-        if (!ensureFileExists(file)) {
-            LogUtil.e(TAG, "Failed to create temp file " + file.getAbsolutePath());
+        if (file == null || !ensureFileExists(file)) {
+            LogUtil.e(TAG, "Failed to create temp file "
+                    + (file != null ? file.getAbsolutePath() : uri));
         }
         return uri;
     }
@@ -90,17 +92,23 @@ public class MediaScratchFileProvider extends FileProvider {
     }
 
     private static File getFileWithExtension(final String path, final String extension) {
+        if (!isValidFileId(path)
+                || (!TextUtils.isEmpty(extension) && !isValidFileExtension(extension))) {
+            return null;
+        }
         final Context context = Factory.get().getApplicationContext();
         final File filePath = new File(getDirectory(context),
                 TextUtils.isEmpty(extension) ? path : path + "." + extension);
 
         try {
-            if (!filePath.getCanonicalPath()
-                    .startsWith(getDirectory(context).getCanonicalPath())) {
+            final String dirCanonicalPath = getDirectory(context).getCanonicalPath()
+                    + File.separator;
+            final String fileCanonicalPath = filePath.getCanonicalPath();
+            if (!fileCanonicalPath.startsWith(dirCanonicalPath)) {
                 LogUtil.e(TAG, "getFileWithExtension: path "
-                        + filePath.getCanonicalPath()
+                        + fileCanonicalPath
                         + " does not start with "
-                        + getDirectory(context).getCanonicalPath());
+                        + dirCanonicalPath);
                 return null;
             }
         } catch (IOException e) {

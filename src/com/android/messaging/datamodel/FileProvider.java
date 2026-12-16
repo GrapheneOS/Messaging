@@ -27,6 +27,7 @@ import android.text.TextUtils;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -43,17 +44,50 @@ public abstract class FileProvider extends ContentProvider {
     /**
      * Check if filename conforms to requirement for our provider
      * @param fileId filename (optionally starting with path character
-     * @return true if filename consists only of digits
+     * @return true if filename consists only of non-empty ASCII digits
      */
     protected static boolean isValidFileId(final String fileId) {
+        if (TextUtils.isEmpty(fileId)) {
+            return false;
+        }
         // Ignore initial "/"
-        for (int index = (fileId.startsWith("/") ? 1 : 0); index < fileId.length(); index++) {
-            final Character c = fileId.charAt(index);
-            if (!Character.isDigit(c)) {
+        final int start = fileId.startsWith("/") ? 1 : 0;
+        if (start == fileId.length()) {
+            return false;
+        }
+        for (int index = start; index < fileId.length(); index++) {
+            final char c = fileId.charAt(index);
+            if (c < '0' || c > '9') {
                 return false;
             }
         }
         return true;
+    }
+
+    protected static boolean isValidFileExtension(final String extension) {
+        if (TextUtils.isEmpty(extension)) {
+            return false;
+        }
+        for (int index = 0; index < extension.length(); index++) {
+            final char c = extension.charAt(index);
+            final boolean isAlphaNumeric =
+                    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+            if (!isAlphaNumeric && c != '_' && c != '-' && c != '+') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    protected static boolean hasValidFileExtension(final Uri uri) {
+        if (uri == null || !uri.isHierarchical()) {
+            return false;
+        }
+        final List<String> extensions = uri.getQueryParameters(FILE_EXTENSION_PARAM_KEY);
+        if (extensions.isEmpty()) {
+            return true;
+        }
+        return extensions.size() == 1 && isValidFileExtension(extensions.get(0));
     }
 
     /**
@@ -110,10 +144,10 @@ public abstract class FileProvider extends ContentProvider {
 
     @Override
     public int delete(final Uri uri, final String selection, final String[] selectionArgs) {
-        final String fileId = uri.getPath();
-        if (isValidFileId(fileId)) {
+        final String fileId = uri != null ? uri.getPath() : null;
+        if (isValidFileId(fileId) && hasValidFileExtension(uri)) {
             final File file = getFile(fileId, getExtensionFromUri(uri));
-            return file.delete() ? 1 : 0;
+            return file != null && file.delete() ? 1 : 0;
         }
         return 0;
     }
@@ -121,18 +155,24 @@ public abstract class FileProvider extends ContentProvider {
     @Override
     public ParcelFileDescriptor openFile(final Uri uri, final String fileMode)
             throws FileNotFoundException {
-        final String fileId = uri.getPath();
-        if (isValidFileId(fileId)) {
+        final String fileId = uri != null ? uri.getPath() : null;
+        if (isValidFileId(fileId) && hasValidFileExtension(uri)) {
             final File file = getFile(fileId, getExtensionFromUri(uri));
+            if (file == null) {
+                throw new FileNotFoundException("Invalid file path: " + uri);
+            }
             final int mode =
                     (TextUtils.equals(fileMode, "r") ? ParcelFileDescriptor.MODE_READ_ONLY :
                         ParcelFileDescriptor.MODE_WRITE_ONLY | ParcelFileDescriptor.MODE_TRUNCATE);
             return ParcelFileDescriptor.open(file, mode);
         }
-        return null;
+        throw new FileNotFoundException("Invalid file URI: " + uri);
     }
 
     protected static String getExtensionFromUri(final Uri uri) {
+        if (uri == null || !uri.isHierarchical()) {
+            return null;
+        }
         return uri.getQueryParameter(FILE_EXTENSION_PARAM_KEY);
     }
 

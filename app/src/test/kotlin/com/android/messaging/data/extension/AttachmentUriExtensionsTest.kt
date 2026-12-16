@@ -16,6 +16,7 @@ internal class AttachmentUriExtensionsTest {
         listOf(
             "content://${MediaScratchFileProvider.AUTHORITY}/12345",
             "content://${MediaScratchFileProvider.AUTHORITY}/12345?ext=jpg",
+            "content://${MediaScratchFileProvider.AUTHORITY}/12345?ext=3gp",
             "content://mms/part/7",
         ).forEach { uriString ->
             val isAttachmentUri = Uri.parse(uriString).isMessageAttachmentUri()
@@ -40,6 +41,13 @@ internal class AttachmentUriExtensionsTest {
             "content://mms-sms/conversations",
             "file://mms/part/7",
             "content://${MediaScratchFileProvider.AUTHORITY}/../databases/bugle_db",
+            "content://${MediaScratchFileProvider.AUTHORITY}/12345?ext=/../../../databases/bugle_db",
+            "content://${MediaScratchFileProvider.AUTHORITY}/12345?ext=..",
+            "content://${MediaScratchFileProvider.AUTHORITY}/12345?ext=jpg/../png",
+            "content://${MediaScratchFileProvider.AUTHORITY}/12345?ext=",
+            "content://${MediaScratchFileProvider.AUTHORITY}/12345?ext=jpg&ext=png",
+            "content://${MediaScratchFileProvider.AUTHORITY}/",
+            "content://${MediaScratchFileProvider.AUTHORITY}/\u0661\u0662\u0663",
             "content://${MediaScratchFileProvider.AUTHORITY}/1/2",
             "content://${MediaScratchFileProvider.AUTHORITY}.evil/12345",
             "https://example.com/image.jpg",

@@ -27,7 +27,8 @@ class NotificationImageProvider : FileProvider() {
             return uri.scheme == ContentResolver.SCHEME_CONTENT &&
                 uri.authority == AUTHORITY &&
                 segments.size == 1 &&
-                isValidFileId(segments[0])
+                isValidFileId(segments[0]) &&
+                hasValidFileExtension(uri)
         }
 
         @JvmStatic
@@ -66,6 +67,12 @@ class NotificationImageProvider : FileProvider() {
         }
 
         private fun getFileWithExtension(path: String, extension: String?): File? {
+            val hasInvalidExtension =
+                !extension.isNullOrEmpty() && !isValidFileExtension(extension)
+            if (!isValidFileId(path) || hasInvalidExtension) {
+                return null
+            }
+
             val directory = getDirectory()
             val fileName = when {
                 extension.isNullOrEmpty() -> path
@@ -75,13 +82,15 @@ class NotificationImageProvider : FileProvider() {
             val file = File(directory, fileName)
 
             return try {
+                val directoryCanonicalPath = "${directory.canonicalPath}${File.separator}"
+                val fileCanonicalPath = file.canonicalPath
                 when {
-                    file.canonicalPath.startsWith(directory.canonicalPath) -> file
+                    fileCanonicalPath.startsWith(directoryCanonicalPath) -> file
                     else -> {
                         LogUtil.e(
                             LogUtil.BUGLE_TAG,
-                            "getFileWithExtension: path ${file.canonicalPath} " +
-                                "does not start with ${directory.canonicalPath}",
+                            "getFileWithExtension: path $fileCanonicalPath " +
+                                "does not start with $directoryCanonicalPath",
                         )
                         null
                     }
