@@ -23,6 +23,7 @@ import android.telephony.SubscriptionManager;
 import com.android.messaging.data.databaselifecycle.DatabaseLifecycle;
 import com.android.messaging.datamodel.action.ActionService;
 import com.android.messaging.datamodel.action.BackgroundWorker;
+import com.android.messaging.datamodel.action.DeleteOldMessagesAction;
 import com.android.messaging.datamodel.action.FixupMessageStatusOnStartupAction;
 import com.android.messaging.datamodel.action.ProcessPendingMessagesAction;
 import com.android.messaging.datamodel.data.ConversationListData;
@@ -122,7 +123,7 @@ public class DataModelImpl extends DataModel {
         FixupMessageStatusOnStartupAction.fixupMessageStatus();
         ProcessPendingMessagesAction.processFirstPendingMessage();
         SyncManager.immediateSync();
-
+        DeleteOldMessagesAction.deleteOldMessages();
 
         // Start listening for subscription change events for refreshing any data associated
         // with subscriptions.

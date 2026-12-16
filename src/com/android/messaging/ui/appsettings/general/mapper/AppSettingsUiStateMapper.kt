@@ -26,6 +26,7 @@ internal class AppSettingsUiStateMapperImpl @Inject constructor(
             inConversationSoundEnabled = appSettings.inConversationSoundEnabled,
             youTubeLinkPreviewsEnabled = appSettings.youTubeLinkPreviewsEnabled,
             linkOpeningMode = appSettings.linkOpeningMode,
+            messageRetention = appSettings.messageRetention,
             isDebugEnabled = appSettings.isDebugEnabled,
             dumpSmsEnabled = appSettings.dumpSmsEnabled,
             dumpMmsEnabled = appSettings.dumpMmsEnabled,

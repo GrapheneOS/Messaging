@@ -4,6 +4,7 @@ import android.content.Context
 import com.android.messaging.R
 import com.android.messaging.data.appsettings.model.AppSettings
 import com.android.messaging.data.appsettings.model.LinkOpeningMode
+import com.android.messaging.data.appsettings.model.MessageRetention
 import com.android.messaging.ui.appsettings.general.mapper.AppSettingsUiStateMapperImpl
 import com.android.messaging.ui.appsettings.general.model.AppSettingsUiState
 import io.mockk.every
@@ -32,6 +33,7 @@ internal class AppSettingsUiStateMapperImplTest {
                 inConversationSoundEnabled = true,
                 youTubeLinkPreviewsEnabled = true,
                 linkOpeningMode = LinkOpeningMode.DoNotOpen,
+                messageRetention = MessageRetention.NinetyDays,
                 isDebugEnabled = true,
                 dumpSmsEnabled = true,
                 dumpMmsEnabled = false,
@@ -46,6 +48,7 @@ internal class AppSettingsUiStateMapperImplTest {
                 inConversationSoundEnabled = true,
                 youTubeLinkPreviewsEnabled = true,
                 linkOpeningMode = LinkOpeningMode.DoNotOpen,
+                messageRetention = MessageRetention.NinetyDays,
                 isDebugEnabled = true,
                 dumpSmsEnabled = true,
                 dumpMmsEnabled = false,
