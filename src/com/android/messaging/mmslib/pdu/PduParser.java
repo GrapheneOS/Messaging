@@ -72,6 +72,8 @@ public class PduParser {
 
     private static final int THE_LAST_PART = 1;
 
+    private static final int MAX_MULTIPART_DEPTH = 16;
+
     /**
      * The pdu data.
      */
@@ -90,12 +92,12 @@ public class PduParser {
     /**
      * Store the "type" parameter in "Content-Type" header field.
      */
-    private static byte[] mTypeParam = null;
+    private byte[] mTypeParam = null;
 
     /**
      * Store the "start" parameter in "Content-Type" header field.
      */
-    private static byte[] mStartParam = null;
+    private byte[] mStartParam = null;
 
     /**
      * Whether to parse content-disposition part header
@@ -268,6 +270,8 @@ public class PduParser {
         if (pduDataStream == null) {
             return null;
         }
+        mTypeParam = null;
+        mStartParam = null;
         boolean keepParsing = true;
         PduHeaders headers = new PduHeaders();
 
@@ -873,16 +877,26 @@ public class PduParser {
      * @return parts in PduBody structure
      */
     protected PduBody parseParts(ByteArrayInputStream pduDataStream) {
-        if (pduDataStream == null) {
+        return parseParts(pduDataStream, 0);
+    }
+
+    private PduBody parseParts(ByteArrayInputStream pduDataStream, int depth) {
+        if ((pduDataStream == null) || (depth > MAX_MULTIPART_DEPTH)) {
             return null;
         }
 
         int count = parseUnsignedInt(pduDataStream); // get the number of parts
+        if ((count < 0) || (count > pduDataStream.available())) {
+            return null;
+        }
         PduBody body = new PduBody();
 
         for (int i = 0; i < count; i++) {
             int headerLength = parseUnsignedInt(pduDataStream);
             int dataLength = parseUnsignedInt(pduDataStream);
+            if ((headerLength < 0) || (dataLength < 0)) {
+                return null;
+            }
             PduPart part = new PduPart();
             int startPos = pduDataStream.available();
             if (startPos <= 0) {
@@ -945,7 +959,10 @@ public class PduParser {
                 pduDataStream.read(partData, 0, dataLength);
                 if (partContentType.equalsIgnoreCase(ContentType.MMS_MULTIPART_ALTERNATIVE)) {
                     // parse "multipart/vnd.wap.multipart.alternative".
-                    PduBody childBody = parseParts(new ByteArrayInputStream(partData));
+                    PduBody childBody = parseParts(new ByteArrayInputStream(partData), depth + 1);
+                    if ((null == childBody) || (childBody.getPartsNum() <= 0)) {
+                        return null;
+                    }
                     // take the first part of children.
                     part = childBody.getPart(0);
                 } else {
@@ -1014,15 +1031,23 @@ public class PduParser {
             return temp;
         }
 
+        int octets = 1;
         while ((temp & 0x80) != 0) {
+            if (octets >= 5 || result > (Integer.MAX_VALUE >> 7)) {
+                return -1;
+            }
             result = result << 7;
             result |= temp & 0x7F;
             temp = pduDataStream.read();
             if (temp == -1) {
                 return temp;
             }
+            octets++;
         }
 
+        if (result > (Integer.MAX_VALUE >> 7)) {
+            return -1;
+        }
         result = result << 7;
         result |= temp & 0x7F;
 
@@ -1052,7 +1077,11 @@ public class PduParser {
         if (first <= SHORT_LENGTH_MAX) {
             return first;
         } else if (first == LENGTH_QUOTE) {
-            return parseUnsignedInt(pduDataStream);
+            int len = parseUnsignedInt(pduDataStream);
+            if (len < 0) {
+                throw new MalformedPduException("Invalid value length!");
+            }
+            return len;
         }
 
         throw new MalformedPduException("Value length > LENGTH_QUOTE!");
@@ -1805,7 +1834,7 @@ public class PduParser {
      * @return part position, THE_FIRST_PART when it's the
      * first one, THE_LAST_PART when it's the last one.
      */
-    private static int checkPartPosition(PduPart part) {
+    private int checkPartPosition(PduPart part) {
         assert (null != part);
         if ((null == mTypeParam) &&
                 (null == mStartParam)) {
