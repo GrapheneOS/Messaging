@@ -1720,7 +1720,7 @@ public class MmsUtils {
             final long expiry, final RetrieveConf retrieveConf) {
         final byte[] notificationTransactionId = stringToBytes(transactionId, "UTF-8");
         Uri messageUri = null;
-        final int status;
+        int status;
         final int retrieveStatus = retrieveConf.getRetrieveStatus();
 
         if (retrieveStatus == PduHeaders.RETRIEVE_STATUS_OK) {
@@ -1756,7 +1756,13 @@ public class MmsUtils {
             // Insert downloaded message into telephony
             final Uri inboxUri = MmsUtils.insertReceivedMmsMessage(context, retrieveConf, subId,
                     subPhoneNumber, receivedTimestampInSeconds, expiry, transactionId);
-            messageUri = ContentUris.withAppendedId(Mms.CONTENT_URI, ContentUris.parseId(inboxUri));
+            if (inboxUri != null) {
+                messageUri = ContentUris.withAppendedId(Mms.CONTENT_URI,
+                        ContentUris.parseId(inboxUri));
+            } else {
+                LogUtil.e(TAG, "MmsUtils: failed to insert received MMS message");
+                status = MMS_REQUEST_NO_RETRY;
+            }
         }
         // Do nothing for MMS_REQUEST_AUTO_RETRY and MMS_REQUEST_NO_RETRY.
 
@@ -2041,12 +2047,13 @@ public class MmsUtils {
                 final NotificationInd nInd = (NotificationInd) pdu;
 
                 if (MmsConfig.get(subId).getTransIdEnabled()) {
-                    final byte [] contentLocationTemp = nInd.getContentLocation();
-                    if ('=' == contentLocationTemp[contentLocationTemp.length - 1]) {
-                        final byte [] transactionIdTemp = nInd.getTransactionId();
-                        final byte [] contentLocationWithId =
-                                new byte [contentLocationTemp.length
-                                                                  + transactionIdTemp.length];
+                    final byte[] contentLocationTemp = nInd.getContentLocation();
+                    if (contentLocationTemp != null && contentLocationTemp.length > 0
+                            && '=' == contentLocationTemp[contentLocationTemp.length - 1]) {
+                        final byte[] transactionIdTemp = nInd.getTransactionId();
+                        final byte[] contentLocationWithId =
+                                new byte[contentLocationTemp.length
+                                        + transactionIdTemp.length];
                         System.arraycopy(contentLocationTemp, 0, contentLocationWithId,
                                 0, contentLocationTemp.length);
                         System.arraycopy(transactionIdTemp, 0, contentLocationWithId,
