@@ -62,6 +62,9 @@ public class Base64 {
      * @return Array containing decoded data.
      */
     public static byte[] decodeBase64(byte[] base64Data) {
+        if (base64Data == null) {
+            return null;
+        }
         // RFC 2045 requires that we discard ALL non-Base64 characters
         base64Data = discardNonBase64(base64Data);
 
@@ -71,6 +74,9 @@ public class Base64 {
         }
 
         int numberQuadruple = base64Data.length / FOURBYTE;
+        if (numberQuadruple == 0) {
+            return new byte[0];
+        }
         byte decodedData[] = null;
         byte b1 = 0, b2 = 0, b3 = 0, b4 = 0, marker0 = 0, marker1 = 0;
 
@@ -87,7 +93,11 @@ public class Base64 {
                     return new byte[0];
                 }
             }
-            decodedData = new byte[lastData - numberQuadruple];
+            int decodedLen = lastData - numberQuadruple;
+            if (decodedLen < 0) {
+                return null;
+            }
+            decodedData = new byte[decodedLen];
         }
 
         for (int i = 0; i < numberQuadruple; i++) {
@@ -95,13 +105,19 @@ public class Base64 {
             marker0 = base64Data[dataIndex + 2];
             marker1 = base64Data[dataIndex + 3];
 
-            b1 = base64Alphabet[base64Data[dataIndex]];
-            b2 = base64Alphabet[base64Data[dataIndex + 1]];
+            b1 = base64Alphabet[base64Data[dataIndex] & 0xFF];
+            b2 = base64Alphabet[base64Data[dataIndex + 1] & 0xFF];
+            if (b1 == -1 || b2 == -1) {
+                return null;
+            }
 
             if (marker0 != PAD && marker1 != PAD) {
                 //No PAD e.g 3cQl
-                b3 = base64Alphabet[marker0];
-                b4 = base64Alphabet[marker1];
+                b3 = base64Alphabet[marker0 & 0xFF];
+                b4 = base64Alphabet[marker1 & 0xFF];
+                if (b3 == -1 || b4 == -1 || encodedIndex + 2 >= decodedData.length) {
+                    return null;
+                }
 
                 decodedData[encodedIndex] = (byte) (b1 << 2 | b2 >> 4);
                 decodedData[encodedIndex + 1] =
@@ -109,10 +125,16 @@ public class Base64 {
                 decodedData[encodedIndex + 2] = (byte) (b3 << 6 | b4);
             } else if (marker0 == PAD) {
                 //Two PAD e.g. 3c[Pad][Pad]
+                if (marker1 != PAD || encodedIndex >= decodedData.length) {
+                    return null;
+                }
                 decodedData[encodedIndex] = (byte) (b1 << 2 | b2 >> 4);
             } else if (marker1 == PAD) {
                 //One PAD e.g. 3cQ[Pad]
-                b3 = base64Alphabet[marker0];
+                b3 = base64Alphabet[marker0 & 0xFF];
+                if (b3 == -1 || encodedIndex + 1 >= decodedData.length) {
+                    return null;
+                }
 
                 decodedData[encodedIndex] = (byte) (b1 << 2 | b2 >> 4);
                 decodedData[encodedIndex + 1] =
@@ -132,7 +154,9 @@ public class Base64 {
     private static boolean isBase64(byte octect) {
         if (octect == PAD) {
             return true;
-        } else if (base64Alphabet[octect] == -1) {
+        }
+        int index = octect & 0xFF;
+        if (index >= BASELENGTH || base64Alphabet[index] == -1) {
             return false;
         } else {
             return true;
