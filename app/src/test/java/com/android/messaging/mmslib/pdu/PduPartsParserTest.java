@@ -1,6 +1,7 @@
 package com.android.messaging.mmslib.pdu;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
@@ -21,6 +22,50 @@ public class PduPartsParserTest {
                 0x01, 0x01, (byte) 0x8F, (byte) 0xFF, (byte) 0xFF, 0x7F, (byte) 0x83, 0x41, 0x42 };
 
         assertNull(new PduParser(new byte[0], false).parseParts(new ByteArrayInputStream(body)));
+    }
+
+    @Test
+    public void parseParts_multipartAlternativeEmptyOrNullChildBody_returnsNull() {
+        final byte[] emptyChild = new byte[] {
+                0x01, 0x01, 0x01, (byte) 0xA6, 0x00 };
+        assertNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(emptyChild)));
+
+        final byte[] corruptChild = new byte[] {
+                0x01, 0x01, 0x03, (byte) 0xA6, 0x01, 0x01, 0x05 };
+        assertNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(corruptChild)));
+    }
+
+    @Test
+    public void parseParts_multipartAlternativeValidChild_returnsFirstChildPart() {
+        final byte[] validChild = new byte[] {
+                0x01, 0x01, 0x02, (byte) 0x83, 'h', 'i' };
+        final byte[] outer = new byte[] {
+                0x01, 0x01, (byte) validChild.length, (byte) 0xA6,
+                0x01, 0x01, 0x02, (byte) 0x83, 'h', 'i' };
+
+        final PduBody parsed = new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(outer));
+        assertNotNull(parsed);
+        assertEquals(1, parsed.getPartsNum());
+        assertArrayEquals("hi".getBytes(StandardCharsets.UTF_8), parsed.getPart(0).getData());
+    }
+
+    @Test
+    public void parseParts_deeplyNestedMultipartAlternative_returnsNullWithoutStackOverflow() {
+        byte[] current = new byte[] { 0x01, 0x01, 0x01, (byte) 0x83, 'a' };
+        for (int depth = 0; depth < 24; depth++) {
+            final ByteArrayOutputStream next = new ByteArrayOutputStream();
+            next.write(0x01); // count = 1
+            next.write(0x01); // headerLength = 1
+            writeUintvar(next, current.length);
+            next.write(0xA6); // application/vnd.wap.multipart.alternative
+            next.write(current, 0, current.length);
+            current = next.toByteArray();
+        }
+
+        assertNull(new PduParser(new byte[0], true).parseParts(new ByteArrayInputStream(current)));
     }
 
     @Test
@@ -48,5 +93,32 @@ public class PduPartsParserTest {
         badPadStream.write(new byte[] { 'A', '=', '=', '=', '=', '=', '=', '=' }, 0, 8);
         assertNull(new PduParser(new byte[0], true)
                 .parseParts(new ByteArrayInputStream(badPadStream.toByteArray())));
+    }
+
+    @Test
+    public void parseParts_overflowingHeaderLengthAndTruncatedCount_returnNull() {
+        assertNull(new PduParser(new byte[0], true).parseParts(new ByteArrayInputStream(new byte[0])));
+
+        final byte[] overflowHeaderLen = new byte[] {
+                0x01,
+                (byte) 0x88, (byte) 0x80, (byte) 0x80, (byte) 0x80, 0x00,
+                0x01,
+                (byte) 0x83,
+                'A' };
+        assertNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(overflowHeaderLen)));
+    }
+
+    private static void writeUintvar(ByteArrayOutputStream out, int value) {
+        final byte[] buf = new byte[5];
+        int pos = 4;
+        buf[pos] = (byte) (value & 0x7F);
+        value >>>= 7;
+        while (value > 0) {
+            pos--;
+            buf[pos] = (byte) ((value & 0x7F) | 0x80);
+            value >>>= 7;
+        }
+        out.write(buf, pos, 5 - pos);
     }
 }
