@@ -111,7 +111,9 @@ public class PduParser {
      * @param parseContentDisposition whether to parse the Content-Disposition part header
      */
     public PduParser(byte[] pduDataStream, boolean parseContentDisposition) {
-        mPduDataStream = new ByteArrayInputStream(pduDataStream);
+        if (pduDataStream != null) {
+            mPduDataStream = new ByteArrayInputStream(pduDataStream);
+        }
         mParseContentDisposition = parseContentDisposition;
     }
 
@@ -267,6 +269,15 @@ public class PduParser {
      * @return headers in PduHeaders structure, null when parse fail
      */
     protected PduHeaders parseHeaders(ByteArrayInputStream pduDataStream) {
+        try {
+            return parseHeadersInternal(pduDataStream);
+        } catch (MalformedPduException e) {
+            log("Malformed PDU: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private PduHeaders parseHeadersInternal(ByteArrayInputStream pduDataStream) {
         if (pduDataStream == null) {
             return null;
         }
@@ -282,7 +293,7 @@ public class PduParser {
             if ((headerField >= TEXT_MIN) && (headerField <= TEXT_MAX)) {
                 pduDataStream.reset();
                 byte[] bVal = parseWapString(pduDataStream, TYPE_TEXT_STRING);
-                if (LOCAL_LOGV) {
+                if (LOCAL_LOGV && (null != bVal)) {
                     Log.v(LOG_TAG, "TextHeader: " + new String(bVal));
                 }
                 /* we should ignore it at the moment */
@@ -601,7 +612,7 @@ public class PduParser {
                     }
 
                     try {
-                        if (LOCAL_LOGV) {
+                        if (LOCAL_LOGV && (null != from)) {
                             Log.v(LOG_TAG, "parseHeaders: headerField: " + headerField +
                                     " (" + Integer.toHexString(headerField) + ") from address: " +
                                     from.getString());
@@ -877,7 +888,12 @@ public class PduParser {
      * @return parts in PduBody structure
      */
     protected PduBody parseParts(ByteArrayInputStream pduDataStream) {
-        return parseParts(pduDataStream, 0);
+        try {
+            return parseParts(pduDataStream, 0);
+        } catch (MalformedPduException e) {
+            log("Malformed PDU: " + e.getMessage());
+            return null;
+        }
     }
 
     private PduBody parseParts(ByteArrayInputStream pduDataStream, int depth) {
@@ -1071,7 +1087,9 @@ public class PduParser {
          */
         assert (null != pduDataStream);
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            throw new MalformedPduException("Unexpected EOF!");
+        }
         int first = temp & 0xFF;
 
         if (first <= SHORT_LENGTH_MAX) {
@@ -1104,7 +1122,9 @@ public class PduParser {
         EncodedStringValue returnValue = null;
         int charset = 0;
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            return null;
+        }
         int first = temp & 0xFF;
         if (first == 0) {
             return null;    //  Blank subject, bail.
@@ -1112,12 +1132,18 @@ public class PduParser {
 
         pduDataStream.reset();
         if (first < TEXT_MIN) {
-            parseValueLength(pduDataStream);
+            int len = parseValueLength(pduDataStream);
+            if (len <= 0) {
+                return null;
+            }
 
             charset = parseShortInteger(pduDataStream); //get the "Charset"
         }
 
         byte[] textString = parseWapString(pduDataStream, TYPE_TEXT_STRING);
+        if (null == textString) {
+            return null;
+        }
 
         try {
             if (0 != charset) {
@@ -1163,7 +1189,9 @@ public class PduParser {
 
         // Check first char
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            return null;
+        }
         if ((TYPE_QUOTED_STRING == stringType) &&
                 (QUOTED_STRING_FLAG == temp)) {
             // Mark again if QUOTED_STRING_FLAG and ignore it
@@ -1268,7 +1296,6 @@ public class PduParser {
         assert (null != pduDataStream);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int temp = pduDataStream.read();
-        assert (-1 != temp);
         while ((-1 != temp) && ('\0' != temp)) {
             // check each of the character
             if (stringType == TYPE_TOKEN_STRING) {
@@ -1282,7 +1309,6 @@ public class PduParser {
             }
 
             temp = pduDataStream.read();
-            assert (-1 != temp);
         }
 
         if (out.size() > 0) {
@@ -1301,7 +1327,9 @@ public class PduParser {
     protected static int extractByteValue(ByteArrayInputStream pduDataStream) {
         assert (null != pduDataStream);
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            throw new MalformedPduException("Unexpected EOF!");
+        }
         return temp & 0xFF;
     }
 
@@ -1321,7 +1349,9 @@ public class PduParser {
          */
         assert (null != pduDataStream);
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            throw new MalformedPduException("Unexpected EOF!");
+        }
         return temp & 0x7F;
     }
 
@@ -1344,18 +1374,23 @@ public class PduParser {
          */
         assert (null != pduDataStream);
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            throw new MalformedPduException("Unexpected EOF!");
+        }
         int count = temp & 0xFF;
 
         if (count > LONG_INTEGER_LENGTH_MAX) {
-            throw new RuntimeException("Octet count greater than 8 and I can't represent that!");
+            throw new MalformedPduException(
+                    "Octet count greater than 8 and I can't represent that!");
         }
 
         long result = 0;
 
         for (int i = 0; i < count; i++) {
             temp = pduDataStream.read();
-            assert (-1 != temp);
+            if (-1 == temp) {
+                throw new MalformedPduException("Unexpected EOF!");
+            }
             result <<= 8;
             result += (temp & 0xFF);
         }
@@ -1377,7 +1412,9 @@ public class PduParser {
         assert (null != pduDataStream);
         pduDataStream.mark(1);
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            throw new MalformedPduException("Unexpected EOF!");
+        }
         pduDataStream.reset();
         if (temp > SHORT_INTEGER_MAX) {
             return parseShortInteger(pduDataStream);
@@ -1438,8 +1475,11 @@ public class PduParser {
         int tempPos = 0;
         int lastLen = length;
         while (0 < lastLen) {
+            if (pduDataStream.available() <= 0) {
+                Log.e(LOG_TAG, "Corrupt Content-Type");
+                break;
+            }
             int param = pduDataStream.read();
-            assert (-1 != param);
             lastLen--;
 
             switch (param) {
@@ -1467,7 +1507,9 @@ public class PduParser {
 
                         if (index < PduContentTypes.contentTypes.length) {
                             byte[] type = (PduContentTypes.contentTypes[index]).getBytes();
-                            map.put(PduPart.P_TYPE, type);
+                            if (null != map) {
+                                map.put(PduPart.P_TYPE, type);
+                            }
                         } else {
                             //not support this type, ignore it.
                         }
@@ -1530,14 +1572,24 @@ public class PduParser {
                             (END_STRING_FLAG == firstValue)) {
                         //Text-String (extension-charset)
                         byte[] charsetStr = parseWapString(pduDataStream, TYPE_TEXT_STRING);
-                        try {
-                            int charsetInt = CharacterSets.getMibEnumValue(
-                                    new String(charsetStr));
-                            map.put(PduPart.P_CHARSET, charsetInt);
-                        } catch (UnsupportedEncodingException e) {
-                            // Not a well-known charset, use "*".
-                            Log.e(LOG_TAG, Arrays.toString(charsetStr), e);
-                            map.put(PduPart.P_CHARSET, CharacterSets.ANY_CHARSET);
+                        if (null == charsetStr) {
+                            if (null != map) {
+                                map.put(PduPart.P_CHARSET, CharacterSets.ANY_CHARSET);
+                            }
+                        } else {
+                            try {
+                                int charsetInt = CharacterSets.getMibEnumValue(
+                                        new String(charsetStr));
+                                if (null != map) {
+                                    map.put(PduPart.P_CHARSET, charsetInt);
+                                }
+                            } catch (UnsupportedEncodingException e) {
+                                // Not a well-known charset, use "*".
+                                Log.e(LOG_TAG, Arrays.toString(charsetStr), e);
+                                if (null != map) {
+                                    map.put(PduPart.P_CHARSET, CharacterSets.ANY_CHARSET);
+                                }
+                            }
                         }
                     } else {
                         //Well-known-charset
@@ -1606,17 +1658,26 @@ public class PduParser {
         byte[] contentType = null;
         pduDataStream.mark(1);
         int temp = pduDataStream.read();
-        assert (-1 != temp);
+        if (-1 == temp) {
+            return null;
+        }
         pduDataStream.reset();
 
         int cur = (temp & 0xFF);
 
         if (cur < TEXT_MIN) {
             int length = parseValueLength(pduDataStream);
+            if (length <= 0) {
+                Log.e(LOG_TAG, "Corrupt content-type");
+                return (PduContentTypes.contentTypes[0]).getBytes(); //"*/*"
+            }
             int startPos = pduDataStream.available();
             pduDataStream.mark(1);
             temp = pduDataStream.read();
-            assert (-1 != temp);
+            if (-1 == temp) {
+                Log.e(LOG_TAG, "Corrupt content-type");
+                return (PduContentTypes.contentTypes[0]).getBytes(); //"*/*"
+            }
             pduDataStream.reset();
             int first = (temp & 0xFF);
 
@@ -1670,6 +1731,16 @@ public class PduParser {
      */
     protected boolean parsePartHeaders(ByteArrayInputStream pduDataStream,
             PduPart part, int length) {
+        try {
+            return parsePartHeadersInternal(pduDataStream, part, length);
+        } catch (MalformedPduException e) {
+            Log.e(LOG_TAG, "Corrupt Part headers", e);
+            return false;
+        }
+    }
+
+    private boolean parsePartHeadersInternal(ByteArrayInputStream pduDataStream,
+            PduPart part, int length) {
         assert (null != pduDataStream);
         assert (null != part);
         assert (length > 0);
@@ -1694,8 +1765,11 @@ public class PduParser {
         int tempPos = 0;
         int lastLen = length;
         while (0 < lastLen) {
+            if (pduDataStream.available() <= 0) {
+                Log.e(LOG_TAG, "Corrupt Part headers");
+                return false;
+            }
             int header = pduDataStream.read();
-            assert (-1 != header);
             lastLen--;
 
             if (header > TEXT_MAX) {
@@ -1741,39 +1815,68 @@ public class PduParser {
                          * field correctly
                         */
                         if (mParseContentDisposition) {
-                            int len = parseValueLength(pduDataStream);
-                            pduDataStream.mark(1);
-                            int thisStartPos = pduDataStream.available();
-                            int thisEndPos = 0;
-                            int value = pduDataStream.read();
-
-                            if (value == PduPart.P_DISPOSITION_FROM_DATA) {
-                                part.setContentDisposition(PduPart.DISPOSITION_FROM_DATA);
-                            } else if (value == PduPart.P_DISPOSITION_ATTACHMENT) {
-                                part.setContentDisposition(PduPart.DISPOSITION_ATTACHMENT);
-                            } else if (value == PduPart.P_DISPOSITION_INLINE) {
-                                part.setContentDisposition(PduPart.DISPOSITION_INLINE);
-                            } else {
-                                pduDataStream.reset();
-                                /* Token-text */
-                                part.setContentDisposition(parseWapString(pduDataStream
-                                        , TYPE_TEXT_STRING));
+                            if (lastLen <= 0) {
+                                Log.e(LOG_TAG, "Corrupt Part headers");
+                                return false;
                             }
+                            int len = parseValueLength(pduDataStream);
+                            int remaining = length - (startPos - pduDataStream.available());
+                            if ((len < 0) || (len > remaining)
+                                    || (len > pduDataStream.available())) {
+                                Log.e(LOG_TAG, "Corrupt Part headers");
+                                return false;
+                            }
+                            if (len > 0) {
+                                pduDataStream.mark(1);
+                                int thisStartPos = pduDataStream.available();
+                                int thisEndPos = 0;
+                                int value = pduDataStream.read();
 
-                            /* get filename parameter and skip other parameters */
-                            thisEndPos = pduDataStream.available();
-                            if (thisStartPos - thisEndPos < len) {
-                                value = pduDataStream.read();
-                                if (value == PduPart.P_FILENAME) { //filename is text-string
-                                    part.setFilename(parseWapString(pduDataStream
-                                            , TYPE_TEXT_STRING));
+                                if (value == PduPart.P_DISPOSITION_FROM_DATA) {
+                                    part.setContentDisposition(PduPart.DISPOSITION_FROM_DATA);
+                                } else if (value == PduPart.P_DISPOSITION_ATTACHMENT) {
+                                    part.setContentDisposition(PduPart.DISPOSITION_ATTACHMENT);
+                                } else if (value == PduPart.P_DISPOSITION_INLINE) {
+                                    part.setContentDisposition(PduPart.DISPOSITION_INLINE);
+                                } else {
+                                    pduDataStream.reset();
+                                    /* Token-text */
+                                    byte[] disposition = parseWapString(pduDataStream,
+                                            TYPE_TEXT_STRING);
+                                    if (null != disposition) {
+                                        part.setContentDisposition(disposition);
+                                    }
                                 }
 
-                                /* skip other parameters */
+                                /* get filename parameter and skip other parameters */
                                 thisEndPos = pduDataStream.available();
+                                if (thisStartPos - thisEndPos > len) {
+                                    Log.e(LOG_TAG, "Corrupt Part headers");
+                                    return false;
+                                }
                                 if (thisStartPos - thisEndPos < len) {
-                                    int last = len - (thisStartPos - thisEndPos);
-                                    pduDataStream.skip(last);
+                                    value = pduDataStream.read();
+                                    if (value == PduPart.P_FILENAME) { //filename is text-string
+                                        byte[] filename = parseWapString(pduDataStream,
+                                                TYPE_TEXT_STRING);
+                                        if (null != filename) {
+                                            part.setFilename(filename);
+                                        }
+                                    }
+
+                                    /* skip other parameters */
+                                    thisEndPos = pduDataStream.available();
+                                    if (thisStartPos - thisEndPos > len) {
+                                        Log.e(LOG_TAG, "Corrupt Part headers");
+                                        return false;
+                                    }
+                                    if (thisStartPos - thisEndPos < len) {
+                                        int last = len - (thisStartPos - thisEndPos);
+                                        if (-1 == skipWapValue(pduDataStream, last)) {
+                                            Log.e(LOG_TAG, "Corrupt Part headers");
+                                            return false;
+                                        }
+                                    }
                                 }
                             }
 
@@ -1798,8 +1901,8 @@ public class PduParser {
                 byte[] tempValue = parseWapString(pduDataStream, TYPE_TEXT_STRING);
 
                 // Check the header whether it is "Content-Transfer-Encoding".
-                if (true ==
-                        PduPart.CONTENT_TRANSFER_ENCODING
+                if ((null != tempHeader) && (null != tempValue)
+                        && PduPart.CONTENT_TRANSFER_ENCODING
                                 .equalsIgnoreCase(new String(tempHeader))) {
                     part.setContentTransferEncoding(tempValue);
                 }

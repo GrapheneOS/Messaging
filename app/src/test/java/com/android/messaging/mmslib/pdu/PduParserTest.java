@@ -5,6 +5,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
+import android.util.SparseArray;
+
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -60,6 +62,76 @@ public class PduParserTest {
         final byte[] pdu = new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x89, (byte) 0x40 };
 
         assertNull(new PduParser(pdu, true).parse());
+    }
+
+    @Test
+    public void parse_nullPduBytes_returnsNull() {
+        assertNull(new PduParser(null, true).parse());
+    }
+
+    @Test
+    public void parse_elementDescriptorWithWellKnownTypeAndCharsets_doesNotCrash() {
+        final byte[] pdu = new byte[] {
+                (byte) 0x8C, (byte) 0x81,
+                (byte) 0x98, 't', '1', 0x00,
+                (byte) 0x8D, (byte) 0x92,
+                (byte) 0xB2, 0x0A, (byte) 0x83, (byte) 0x83, (byte) 0x83,
+                (byte) 0x81, 'u', 't', 'f', '-', '8', 0x00,
+                (byte) 0xB2, 0x08, (byte) 0x83,
+                (byte) 0x81, 'b', 'o', 'g', 'u', 's', 0x00,
+                (byte) 0x92, (byte) 0x80 };
+
+        final GenericPdu parsed = new PduParser(pdu, true).parse();
+        assertNotNull(parsed);
+        assertEquals(PduHeaders.MESSAGE_TYPE_SEND_CONF, parsed.getMessageType());
+    }
+
+    @Test
+    public void parseContentType_charsetWithEmptyWapString_fallsBackToAnyCharset() {
+        final SparseArray<Object> map = new SparseArray<>();
+        final byte[] contentType = PduParser.parseContentType(
+                new ByteArrayInputStream(new byte[] {
+                        0x03, (byte) 0x83, (byte) 0x81, 0x00 }),
+                map);
+
+        assertArrayEquals("text/plain".getBytes(StandardCharsets.UTF_8), contentType);
+        assertEquals(CharacterSets.ANY_CHARSET, map.get(PduPart.P_CHARSET));
+    }
+
+    @Test
+    public void parse_charsetWithInvalidLongIntegerOctetCount_returnsNull() {
+        final byte[] pdu = new byte[] {
+                (byte) 0x8C, (byte) 0x82, (byte) 0x84, 0x04,
+                (byte) 0x83, (byte) 0x81, 0x20, 0x00 };
+
+        assertNull(new PduParser(pdu, true).parse());
+    }
+
+    @Test
+    public void parse_uintvarOverflowAndTruncatedHeaders_returnNullWithoutCrash() {
+        final byte[][] malformedPdus = new byte[][] {
+                new byte[] { (byte) 0x8C },
+                new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x8D },
+                new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x85, 0x04, 0x01 },
+                new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x89, 0x01 },
+                new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x84, 0x00 },
+                new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x84, 0x1F },
+                new byte[] {
+                        (byte) 0x8C, (byte) 0x82, (byte) 0x84, 0x1F,
+                        (byte) 0x88, (byte) 0x80, (byte) 0x80, (byte) 0x80, 0x00,
+                        (byte) 0x83 },
+                new byte[] {
+                        (byte) 0x8C, (byte) 0x82, (byte) 0x84, 0x1F,
+                        (byte) 0x80, (byte) 0x80, (byte) 0x80, (byte) 0x80, (byte) 0x80, 0x01,
+                        (byte) 0x83 },
+                new byte[] { (byte) 0x8C, (byte) 0x82, 0x41 },
+                new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x98 },
+                new byte[] { (byte) 0x8C, (byte) 0x82, (byte) 0x96 },
+        };
+
+        for (final byte[] pdu : malformedPdus) {
+            assertNull(new PduParser(pdu, true).parse());
+        }
     }
 
     @Test

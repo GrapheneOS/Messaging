@@ -25,6 +25,48 @@ public class PduPartsParserTest {
     }
 
     @Test
+    public void parseParts_contentDispositionEnabledWithEmptyStringsOrZeroLength_doesNotCrash() {
+        final byte[] emptyTokenText = new byte[] {
+                0x01, 0x04, 0x01, (byte) 0x83, (byte) 0xC5, 0x01, 0x00, 'A' };
+        assertNotNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(emptyTokenText)));
+
+        final byte[] emptyFilename = new byte[] {
+                0x01, 0x06, 0x01, (byte) 0x83, (byte) 0xC5, 0x03, (byte) 0x81, (byte) 0x98, 0x00,
+                'A' };
+        assertNotNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(emptyFilename)));
+
+        final byte[] zeroLen = new byte[] {
+                0x01, 0x03, 0x01, (byte) 0x83, (byte) 0xC5, 0x00, 'A' };
+        assertNotNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(zeroLen)));
+
+        final byte[] filenameOverrunsLen = new byte[] {
+                0x01, 0x07, 0x01, (byte) 0x83,
+                (byte) 0xC5, 0x02, (byte) 0x81, (byte) 0x98, 'a', 0x00,
+                'A' };
+        assertNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(filenameOverrunsLen)));
+    }
+
+    @Test
+    public void parseParts_customPartHeaderWithEmptyWapStrings_doesNotCrash() {
+        final byte[] emptyHeader = new byte[] {
+                0x01, 0x04, 0x01, (byte) 0x83, 'X', 0x00, 0x00, 'A' };
+        assertNotNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(emptyHeader)));
+
+        final byte[] emptyCteValue = new byte[] {
+                0x01, 29, 0x01, (byte) 0x83,
+                ' ', 'C', 'o', 'n', 't', 'e', 'n', 't', '-', 'T', 'r', 'a', 'n', 's', 'f', 'e',
+                'r', '-', 'E', 'n', 'c', 'o', 'd', 'i', 'n', 'g', 0x00, 0x00,
+                'A' };
+        assertNotNull(new PduParser(new byte[0], true)
+                .parseParts(new ByteArrayInputStream(emptyCteValue)));
+    }
+
+    @Test
     public void parseParts_multipartAlternativeEmptyOrNullChildBody_returnsNull() {
         final byte[] emptyChild = new byte[] {
                 0x01, 0x01, 0x01, (byte) 0xA6, 0x00 };
