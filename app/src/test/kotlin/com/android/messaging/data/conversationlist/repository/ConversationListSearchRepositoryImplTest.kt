@@ -4,10 +4,12 @@ import android.content.ContentResolver
 import android.database.ContentObserver
 import app.cash.turbine.test
 import com.android.messaging.data.conversation.model.ConversationId
+import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.data.conversationlist.model.ConversationListItem
 import com.android.messaging.data.conversationlist.model.ConversationListMode
 import com.android.messaging.data.conversationlist.model.ConversationListSnapshot
 import com.android.messaging.data.conversationlist.model.SearchableConversation
+import com.android.messaging.data.conversationlist.model.SearchableMessage
 import com.android.messaging.data.conversationlist.model.SearchableParticipant
 import com.android.messaging.data.conversationlist.store.ConversationListSearchDatabaseStore
 import com.android.messaging.datamodel.MessagingContentProvider
@@ -19,12 +21,15 @@ import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifySequence
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -52,6 +57,7 @@ internal class ConversationListSearchRepositoryImplTest {
         } just runs
         every { contentResolver.unregisterContentObserver(any()) } just runs
         every { databaseStore.readParticipants() } returns persistentMapOf()
+        every { databaseStore.indexChangedParts(limit = any()) } returns false
     }
 
     @Test
@@ -176,6 +182,111 @@ internal class ConversationListSearchRepositoryImplTest {
         }
     }
 
+    @Test
+    fun observeMessages_messagesChange_findsThemAgain() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            every { databaseStore.findMessages(query = "lunch") } returns persistentListOf()
+
+            createRepository().observeMessages(query = "lunch").test {
+                assertEquals(emptyList<SearchableMessage>(), awaitItem())
+
+                every { databaseStore.findMessages(query = "lunch") } returns persistentListOf(
+                    LUNCH_MESSAGE,
+                )
+                registeredObserver.captured.onChange(false)
+
+                assertEquals(listOf(LUNCH_MESSAGE), awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            verify {
+                contentResolver.registerContentObserver(
+                    MessagingContentProvider.CONVERSATION_MESSAGES_URI,
+                    true,
+                    any(),
+                )
+            }
+            verify { contentResolver.unregisterContentObserver(registeredObserver.captured) }
+        }
+    }
+
+    @Test
+    fun observeMessages_fewChangedParts_indexesThemBeforeSearching() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            every { databaseStore.findMessages(query = "lunch") } returns persistentListOf(
+                LUNCH_MESSAGE,
+            )
+
+            createRepository().observeMessages(query = "lunch").test {
+                assertEquals(listOf(LUNCH_MESSAGE), awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            verifySequence {
+                databaseStore.indexChangedParts(limit = any())
+                databaseStore.findMessages(query = "lunch")
+            }
+        }
+    }
+
+    @Test
+    fun observeMessages_manyChangedParts_findsWhatIsIndexedThenEverything() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            every {
+                databaseStore.indexChangedParts(limit = any())
+            } returnsMany listOf(true, true, false)
+            every { databaseStore.findMessages(query = "lunch") } returnsMany listOf(
+                persistentListOf(),
+                persistentListOf(LUNCH_MESSAGE),
+            )
+
+            createRepository().observeMessages(query = "lunch").test {
+                assertEquals(emptyList<SearchableMessage>(), awaitItem())
+                assertEquals(listOf(LUNCH_MESSAGE), awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            verifySequence {
+                databaseStore.indexChangedParts(limit = any())
+                databaseStore.findMessages(query = "lunch")
+                databaseStore.indexChangedParts(limit = any())
+                databaseStore.indexChangedParts(limit = any())
+                databaseStore.findMessages(query = "lunch")
+            }
+        }
+    }
+
+    @Test
+    fun indexMessages_indexesUntilNoChangedPartIsLeft() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            every { databaseStore.indexChangedParts(limit = any()) } returnsMany listOf(true, false)
+
+            createRepository().indexMessages()
+
+            verify(exactly = 2) { databaseStore.indexChangedParts(limit = any()) }
+        }
+    }
+
+    @Test
+    fun indexMessages_cancelled_stopsBeforeTheNextBatch() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            var batches = 0
+            lateinit var indexing: Job
+            every { databaseStore.indexChangedParts(limit = any()) } answers {
+                batches++
+                if (batches == CANCELLED_AT_BATCH) {
+                    indexing.cancel()
+                }
+                batches < MAX_BATCHES
+            }
+
+            indexing = launch { createRepository().indexMessages() }
+            indexing.join()
+
+            assertEquals(CANCELLED_AT_BATCH, batches)
+        }
+    }
+
     private fun stubSnapshot(snapshot: ConversationListSnapshot) {
         every {
             conversationListRepository.observeSnapshot(mode = ConversationListMode.All)
@@ -203,9 +314,21 @@ internal class ConversationListSearchRepositoryImplTest {
     }
 
     private companion object {
+        private const val CANCELLED_AT_BATCH = 3
+        private const val MAX_BATCHES = 10
+
         private val INBOX_ID = ConversationId("1")
         private val ARCHIVED_ID = ConversationId("2")
         private val BLOCKED_ID = ConversationId("3")
+
+        private val LUNCH_MESSAGE = SearchableMessage(
+            messageId = MessageId("10"),
+            conversationId = INBOX_ID,
+            text = "Lunch?",
+            receivedTimestamp = 1L,
+            isIncoming = true,
+            senderName = "Anna",
+        )
 
         private val ANNA = SearchableParticipant(
             fullName = "Anna Smith",
