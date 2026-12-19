@@ -109,8 +109,11 @@ internal abstract class BaseConversationMediaPickerTest {
         audioPermissionGranted: Boolean = true,
         photoPickerSourceContentUriByAttachmentContentUri:
         ImmutableMap<String, String> = persistentMapOf(),
+        screenBehind: @Composable () -> Unit = {},
     ) {
         setThemedContent {
+            screenBehind()
+
             val sheetState = rememberStandardBottomSheetState(
                 initialValue = SheetValue.PartiallyExpanded,
                 skipHiddenState = true,
