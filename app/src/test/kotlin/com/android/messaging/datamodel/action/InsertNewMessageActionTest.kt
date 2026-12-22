@@ -5,7 +5,9 @@ import android.provider.Telephony.Mms
 import android.provider.Telephony.Sms
 import com.android.messaging.datamodel.data.MessageData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InsertNewMessageActionTest : OutgoingPipelineTestBase() {
@@ -116,6 +118,54 @@ class InsertNewMessageActionTest : OutgoingPipelineTestBase() {
             telephony.mmsStatusUpdates.map { update -> update.typeOrBox },
         )
         assertNull(driver.pendingRetryDelayMillis(subId = FakeTelephony.SUB_ID_SIM_1))
+    }
+
+    @Test
+    fun smsToABlockedRecipientKeepsTheirConversationArchived() {
+        val conversationId = world.createConversation(recipients = listOf(RECIPIENT_A))
+        world.blockRecipient(recipient = RECIPIENT_A)
+        world.archiveConversation(conversationId = conversationId)
+
+        driver.sendSmsDraft(conversationId = conversationId, text = SHORT_TEXT)
+
+        assertEquals(1, telephony.smsSends.size)
+        assertTrue(world.isArchived(conversationId = conversationId))
+    }
+
+    @Test
+    fun mmsToABlockedRecipientKeepsTheirConversationArchived() {
+        val conversationId = world.createConversation(recipients = listOf(RECIPIENT_A))
+        world.blockRecipient(recipient = RECIPIENT_A)
+        world.archiveConversation(conversationId = conversationId)
+
+        driver.sendMmsDraft(conversationId = conversationId, text = SHORT_TEXT)
+        driver.deliverMmsSentResult(resultCode = Activity.RESULT_OK)
+
+        assertEquals(1, telephony.mmsSends.size)
+        assertTrue(world.isArchived(conversationId = conversationId))
+    }
+
+    @Test
+    fun smsToARecipientWhoIsNotBlockedUnarchivesTheirConversation() {
+        val conversationId = world.createConversation(recipients = listOf(RECIPIENT_A))
+        world.archiveConversation(conversationId = conversationId)
+
+        driver.sendSmsDraft(conversationId = conversationId, text = SHORT_TEXT)
+
+        assertFalse(world.isArchived(conversationId = conversationId))
+    }
+
+    @Test
+    fun messageToAGroupWithABlockedMemberUnarchivesTheGroup() {
+        val conversationId = world.createConversation(
+            recipients = listOf(RECIPIENT_A, RECIPIENT_B),
+        )
+        world.blockRecipient(recipient = RECIPIENT_A)
+        world.archiveConversation(conversationId = conversationId)
+
+        driver.sendMmsDraft(conversationId = conversationId, text = SHORT_TEXT)
+
+        assertFalse(world.isArchived(conversationId = conversationId))
     }
 
     @Test
