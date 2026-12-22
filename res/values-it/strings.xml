@@ -14,166 +14,166 @@
     See the License for the specific language governing permissions and
     limitations under the License.
  --><resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_name">"Messaggi"</string>
-    <string name="share_intent_label">"Messaggi"</string>
-    <string name="share_intent_activity_label">"Seleziona conversazione"</string>
+    <string name="app_name">Messaggi</string>
+    <string name="share_intent_label">Messaggi</string>
+    <string name="share_intent_activity_label">Seleziona conversazione</string>
     <string name="conversation_picker_open_failed">Impossibile aprire la conversazione. Riprova.</string>
-    <string name="action_settings">"Impostazioni"</string>
-    <string name="sendButtonContentDescription">"Invia messaggio"</string>
-    <string name="attachMediaButtonContentDescription">"Aggiungi un allegato"</string>
-    <string name="next">"Avanti"</string>
-    <string name="exit">"Esci"</string>
-    <string name="settings">"Impostazioni"</string>
-    <string name="sms_warning_title">SMS non è privato</string>
+    <string name="action_settings">Impostazioni</string>
+    <string name="sendButtonContentDescription">Invia messaggio</string>
+    <string name="attachMediaButtonContentDescription">Aggiungi un allegato</string>
+    <string name="next">Avanti</string>
+    <string name="exit">Esci</string>
+    <string name="settings">Impostazioni</string>
+    <string name="sms_warning_title">Gli SMS non sono privati</string>
     <string name="sms_warning_description">I messaggi di testo non sono criptati. Usa un\'applicazione con crittografia end-to-end per ogni cosa sensibile.</string>
-    <string name="required_permissions_promo">"Messaggi richiede l\'autorizzazione per SMS, Telefono e Contatti."</string>
+    <string name="required_permissions_promo">Messaggi richiede le autorizzazioni per SMS, Telefono e Contatti.</string>
     <string name="set_default_sms_app_procedure">Imposta <xliff:g id="app_name" example="Messaging">%1$s</xliff:g> come applicazione SMS predefinita in Impostazioni &gt; App &gt; <xliff:g id="app_name" example="Messaging">%1$s</xliff:g> &gt; App SMS.</string>
     <string name="set_default_sms_app_procedure_description">Imposta <xliff:g id="app_name" example="Messaging">%1$s</xliff:g> come applicazione SMS predefinita in Impostazioni, App, <xliff:g id="app_name" example="Messaging">%1$s</xliff:g>, App SMS.</string>
     <string name="missing_permissions_list">Ancora necessario: <xliff:g id="permissions" example="SMS, Contacts">%1$s</xliff:g></string>
-    <string name="enable_permission_procedure">Puoi modificare le autorizzazioni in Impostazioni &gt; Applicazioni &gt; <xliff:g id="app_name" example="Messaging">%1$s</xliff:g> &gt; Autorizzazioni.</string>
-    <string name="enable_permission_procedure_description">Puoi modificare le autorizzazioni in Impostazioni, Applicazioni, <xliff:g id="app_name" example="Messaging">%1$s</xliff:g>, Autorizzazioni.</string>
+    <string name="enable_permission_procedure">Puoi modificare le autorizzazioni in Impostazioni &gt; App &gt; <xliff:g id="app_name" example="Messaging">%1$s</xliff:g> &gt; Autorizzazioni.</string>
+    <string name="enable_permission_procedure_description">Puoi modificare le autorizzazioni in Impostazioni, App, <xliff:g id="app_name" example="Messaging">%1$s</xliff:g>, Autorizzazioni.</string>
     <string name="contact_list_send_to_text">Invia a <xliff:g id="destination">%s</xliff:g></string>
-    <string name="mediapicker_gallery_title">"Scegli foto"</string>
+    <string name="mediapicker_gallery_title">Scegli contenuto multimediale</string>
     <string name="conversation_message_select">Seleziona</string>
     <string name="conversation_message_select_message">Seleziona messaggio</string>
     <string name="conversation_message_select_text">Seleziona testo</string>
     <string name="conversation_copy_link">Copia collegamento</string>
-    <string name="conversation_copy_phone_number">Copia numero telefono</string>
+    <string name="conversation_copy_phone_number">Copia numero di telefono</string>
     <string name="conversation_copy_email_address">Copia indirizzo email</string>
     <string name="conversation_copy_address">Copia indirizzo</string>
     <string name="conversation_open_link">Apri collegamento</string>
     <string name="conversation_call_phone_number">Chiama</string>
     <string name="conversation_send_email">Invia email</string>
-    <string name="conversation_show_address_on_map">Mostra su mappa</string>
+    <string name="conversation_show_address_on_map">Mostra sulla mappa</string>
     <string name="conversation_copy_link_target">Copia collegamento <xliff:g id="link" example="https://example.com">%1$s</xliff:g></string>
-    <string name="conversation_copy_phone_number_target">Copia numero telefono <xliff:g id="phone_number" example="+1 555-0100">%1$s</xliff:g></string>
+    <string name="conversation_copy_phone_number_target">Copia numero di telefono <xliff:g id="phone_number" example="+1 555-0100">%1$s</xliff:g></string>
     <string name="conversation_copy_email_address_target">Copia indirizzo email <xliff:g id="email_address" example="name@example.com">%1$s</xliff:g></string>
     <string name="conversation_copy_address_target">Copia indirizzo <xliff:g id="address" example="1600 Amphitheatre Parkway">%1$s</xliff:g></string>
     <string name="conversation_attachment_open">Apri</string>
-    <string name="mediapicker_audio_title">"Registrazione audio"</string>
+    <string name="mediapicker_audio_title">Registra audio</string>
     <string name="mediapicker_contact_title">Scegli un contatto</string>
     <string name="conversation_media_picker_allow_camera">Consenti fotocamera</string>
-    <string name="conversation_media_picker_add_more_content_description">Aggiungi foto o video</string>
+    <string name="conversation_media_picker_add_more_content_description">Aggiungi un\'altra foto o video</string>
     <string name="conversation_media_picker_camera_permission_message">L\'accesso alla fotocamera è necessario per acquisire foto o video.</string>
-    <string name="conversation_media_picker_caption_hint">Scrivi didascalia</string>
+    <string name="conversation_media_picker_caption_hint">Scrivi una didascalia</string>
     <string name="conversation_media_picker_close_content_description">Chiudi selettore multimediale</string>
     <string name="conversation_media_picker_photo_mode">Foto</string>
     <string name="conversation_media_picker_remove_attachment_content_description">Rimuovi allegato</string>
     <string name="conversation_media_picker_cycle_flash_mode_content_description">Cambia modalità flash</string>
     <string name="conversation_media_picker_video_mode">Video</string>
-    <string name="action_share">"Condividi"</string>
+    <string name="action_share">Condividi</string>
     <string name="action_save_attachment">Salva allegato</string>
-    <string name="posted_just_now">"Adesso"</string>
-    <string name="posted_now">"Ora"</string>
-    <plurals name="num_minutes_ago" formatted="false">
+    <string name="posted_just_now">Adesso</string>
+    <string name="posted_now">Ora</string>
+    <plurals name="num_minutes_ago">
         <item quantity="other"><xliff:g id="count">%d</xliff:g> min</item>
         <item quantity="one"><xliff:g id="count">%d</xliff:g> min</item>
     </plurals>
-    <plurals name="num_hours_ago" formatted="false">
+    <plurals name="num_hours_ago">
         <item quantity="other"><xliff:g id="count">%d</xliff:g> ore</item>
         <item quantity="one"><xliff:g id="count">%d</xliff:g> ora</item>
     </plurals>
-    <plurals name="num_days_ago" formatted="false">
+    <plurals name="num_days_ago">
         <item quantity="other"><xliff:g id="count">%d</xliff:g> giorni</item>
         <item quantity="one"><xliff:g id="count">%d</xliff:g> giorno</item>
     </plurals>
-    <string name="class_0_message_activity">"Messaggio classe 0"</string>
-    <string name="save">"Salva"</string>
-    <string name="sms_storage_low_title">"Spazio di archiviazione in esaurimento"</string>
-    <string name="sms_storage_low_text">"Messaggi potrebbe non inviare o ricevere messaggi finché non si libererà spazio sul dispositivo."</string>
-    <string name="sms_storage_low_notification_ticker">"Memoria per gli SMS scarsa. Potresti dover eliminare alcuni messaggi."</string>
+    <string name="class_0_message_activity">Messaggio classe 0</string>
+    <string name="save">Salva</string>
+    <string name="sms_storage_low_title">Spazio di archiviazione in esaurimento</string>
+    <string name="sms_storage_low_text">Messaggi potrebbe non inviare o ricevere messaggi finché non si libererà spazio sul dispositivo.</string>
+    <string name="sms_storage_low_notification_ticker">Memoria per gli SMS scarsa. Potresti dover eliminare alcuni messaggi.</string>
     <string name="incoming_text_sender_content_description"><xliff:g id="sender">%s</xliff:g> ha detto</string>
-    <string name="outgoing_text_sender_content_description">"Il tuo messaggio"</string>
+    <string name="outgoing_text_sender_content_description">Hai detto</string>
     <string name="incoming_sender_content_description">Messaggio di <xliff:g id="sender">%s</xliff:g></string>
-    <string name="outgoing_sender_content_description">"Hai inviato un messaggio"</string>
-    <string name="message_status_sending">"Invio…"</string>
-    <string name="message_status_send_failed">"Non inviato. Tocca per riprovare."</string>
-    <string name="message_status_send_retrying">"Non inviato. Nuovo tentativo…"</string>
+    <string name="outgoing_sender_content_description">Hai inviato un messaggio</string>
+    <string name="message_status_sending">Invio…</string>
+    <string name="message_status_send_failed">Non inviato. Tocca per riprovare.</string>
+    <string name="message_status_send_retrying">Non inviato. Nuovo tentativo…</string>
     <string name="message_status_send_failed_emergency_number">Effettua una chiamata vocale al numero di emergenza. Al momento non è possibile recapitare l\'SMS.</string>
-    <string name="message_status_failed">"Operazione non riuscita"</string>
-    <string name="message_title_manual_download">"Nuovo messaggio MMS da scaricare"</string>
-    <string name="message_title_downloading">"Nuovo messaggio MMS"</string>
-    <string name="message_title_download_failed">"Download non riuscito"</string>
-    <string name="message_status_download_failed">"Tocca per riprovare"</string>
-    <string name="message_status_download">"Tocca per scaricare"</string>
-    <string name="message_status_downloading">Download…</string>
-    <string name="message_status_download_error">"Messaggio scaduto o non disponibile"</string>
-    <string name="message_title_download_secondary_user">MMS non disponibili per questo utente</string>
-    <string name="message_status_download_secondary_user">Scaricali dall\'utente Proprietario</string>
+    <string name="message_status_failed">Invio non riuscito</string>
+    <string name="message_title_manual_download">Nuovo messaggio MMS da scaricare</string>
+    <string name="message_title_downloading">Nuovo messaggio MMS</string>
+    <string name="message_title_download_failed">Download non riuscito</string>
+    <string name="message_status_download_failed">Tocca per riprovare</string>
+    <string name="message_status_download">Tocca per scaricare</string>
+    <string name="message_status_downloading">Scaricamento…</string>
+    <string name="message_status_download_error">Messaggio scaduto o non disponibile</string>
+    <string name="message_title_download_secondary_user">MMS non disponibile per questo utente</string>
+    <string name="message_status_download_secondary_user">Scaricalo dall\'utente Proprietario</string>
     <string name="mms_info">dimensioni: <xliff:g id="messageSize">%1$s</xliff:g>, scadenza: <xliff:g id="messageExpire">%2$s</xliff:g></string>
-    <string name="unknown_sender">"Mittente sconosciuto"</string>
-    <string name="delivered_status_content_description">"Recapitato"</string>
-    <string name="notification_send_failures_line1_singular">"Messaggio non inviato"</string>
-    <string name="notification_send_failures_line1_plural">"Alcuni messaggi non inviati in Messaggi"</string>
-    <plurals name="notification_send_failures" formatted="false">
+    <string name="unknown_sender">Mittente sconosciuto</string>
+    <string name="delivered_status_content_description">Recapitato</string>
+    <string name="notification_send_failures_line1_singular">Messaggio non inviato</string>
+    <string name="notification_send_failures_line1_plural">Alcuni messaggi non inviati in Messaggi</string>
+    <plurals name="notification_send_failures">
         <item quantity="other"><xliff:g id="messages">%d</xliff:g> messaggi in <xliff:g id="conversations">%d</xliff:g> conversazioni</item>
         <item quantity="one"><xliff:g id="messages">%d</xliff:g> messaggi in una conversazione</item>
     </plurals>
-    <string name="notification_download_failures_line1_singular">"Messaggio non scaricato"</string>
-    <string name="notification_download_failures_line1_plural">"Alcuni messaggi non scaricati in Messaggi"</string>
-    <plurals name="notification_download_failures" formatted="false">
+    <string name="notification_download_failures_line1_singular">Messaggio non scaricato</string>
+    <string name="notification_download_failures_line1_plural">Alcuni messaggi non sono stati scaricati in Messaggi</string>
+    <plurals name="notification_download_failures">
         <item quantity="other"><xliff:g id="messages">%d</xliff:g> messaggi in <xliff:g id="conversations">%d</xliff:g> conversazioni</item>
         <item quantity="one"><xliff:g id="messages">%d</xliff:g> messaggi in una conversazione</item>
     </plurals>
     <string name="notification_emergency_send_failure_line1">Messaggio al numero <xliff:g id="number">%1$s</xliff:g> non inviato</string>
-    <string name="notification_emergency_send_failure_line2">Effettua una chiamata vocale al numero di emergenza. Al momento non è possibile recapitare l\'SMS al numero <xliff:g id="numero">%1$s</xliff:g>.</string>
-    <string name="camera_error_opening">"Fotocamera non disponibile"</string>
-    <string name="camera_error_failure_taking_picture">"Impossibile scattare una foto"</string>
-    <string name="back">"Indietro"</string>
+    <string name="notification_emergency_send_failure_line2">Effettua una chiamata vocale al numero di emergenza. Al momento non è possibile recapitare l\'SMS al numero <xliff:g id="number">%1$s</xliff:g>.</string>
+    <string name="camera_error_opening">Fotocamera non disponibile</string>
+    <string name="camera_error_failure_taking_picture">Impossibile scattare una foto</string>
+    <string name="back">Indietro</string>
     <string name="close_selection">Chiudi selezione</string>
     <string name="more_options">Altre opzioni</string>
-    <string name="action_menu_show_archived">"Archiviate"</string>
-    <string name="action_delete">"Elimina"</string>
+    <string name="action_menu_show_archived">Archiviate</string>
+    <string name="action_delete">Elimina</string>
     <string name="action_archive">Archivia</string>
-    <string name="action_unarchive">"Annulla archiviazione"</string>
+    <string name="action_unarchive">Annulla archiviazione</string>
     <string name="action_pin">Fissa</string>
-    <string name="action_unpin">Sgancia</string>
-    <string name="action_add_contact">"Aggiungi contatto"</string>
-    <string name="action_download">"Scarica"</string>
-    <string name="action_send">"Invia"</string>
-    <string name="action_delete_message">"Elimina"</string>
-    <string name="delete_message_confirmation_dialog_text">"L\'operazione non può essere annullata."</string>
-    <string name="delete_message_confirmation_button">"Elimina"</string>
-    <plurals name="delete_conversations_confirmation_dialog_title" formatted="false">
+    <string name="action_unpin">Annulla fissaggio</string>
+    <string name="action_add_contact">Aggiungi contatto</string>
+    <string name="action_download">Scarica</string>
+    <string name="action_send">Invia</string>
+    <string name="action_delete_message">Elimina</string>
+    <string name="delete_message_confirmation_dialog_text">L\'operazione non può essere annullata.</string>
+    <string name="delete_message_confirmation_button">Elimina</string>
+    <plurals name="delete_conversations_confirmation_dialog_title">
         <item quantity="other">Eliminare queste conversazioni?</item>
         <item quantity="one">Eliminare questa conversazione?</item>
     </plurals>
-    <string name="delete_conversation_confirmation_button">"Elimina"</string>
-    <string name="delete_conversation_decline_button">"Annulla"</string>
-    <string name="audio_recording_start_failed">"Impossibile registrare l\'audio. Riprova."</string>
-    <string name="audio_recording_replay_failed">"Impossibile riprodurre l\'audio. Riprova."</string>
+    <string name="delete_conversation_confirmation_button">Elimina</string>
+    <string name="delete_conversation_decline_button">Annulla</string>
+    <string name="audio_recording_start_failed">Impossibile registrare l\'audio. Riprova.</string>
+    <string name="audio_recording_replay_failed">Impossibile riprodurre l\'audio. Riprova.</string>
     <string name="new_chat_query_hint">Scrivi nome o numero di telefono</string>
-    <string name="recipient_selection_query_hint_more">Altri?</string>
+    <string name="recipient_selection_query_hint_more">Qualcun altro?</string>
     <string name="recipient_selection_selected_recipient_content_description"><xliff:g id="recipient">%1$s</xliff:g> destinatario selezionato</string>
     <string name="recipient_selection_remove_selected_recipient_content_description">Rimuovi <xliff:g id="recipient">%1$s</xliff:g></string>
     <string name="new_chat_sim_selector_prefix">Con:</string>
     <string name="new_chat_sim_selector_chip_content_description"><xliff:g id="sim">%1$s</xliff:g> selezionata, scegli SIM</string>
-    <string name="enumeration_comma">", "</string>
-    <string name="notification_picture">"Immagine"</string>
-    <string name="notification_audio">"Clip audio"</string>
-    <string name="notification_video">"Video"</string>
-    <string name="notification_vcard">"Scheda contatto"</string>
+    <string name="enumeration_comma">,\u0020</string>
+    <string name="notification_picture">Immagine</string>
+    <string name="notification_audio">Clip audio</string>
+    <string name="notification_video">Video</string>
+    <string name="notification_vcard">Scheda contatto</string>
     <string name="notification_location">Posizione</string>
     <string name="notification_file">File</string>
     <string name="notification_unsupported_file">File non supportato</string>
-    <string name="notification_download_mms">"Scarica"</string>
-    <string name="notification_reply_prompt">"Rispondi"</string>
-    <plurals name="wearable_participant_count" formatted="false">
+    <string name="notification_download_mms">Scarica</string>
+    <string name="notification_reply_prompt">Rispondi</string>
+    <plurals name="wearable_participant_count">
         <item quantity="other"><xliff:g id="count">%d</xliff:g> partecipanti</item>
-        <item quantity="one"><xliff:g id="count">%d</xliff:g> participante</item>
+        <item quantity="one"><xliff:g id="count">%d</xliff:g> partecipante</item>
     </plurals>
     <string name="notification_retry_prompt">Riprova</string>
-    <string name="unknown_self_participant">"Io"</string>
+    <string name="unknown_self_participant">Io</string>
     <string name="archived_toast_message"><xliff:g id="count">%d</xliff:g> archiviate</string>
     <string name="unarchived_toast_message"><xliff:g id="count">%d</xliff:g> rimosse dall\'archivio</string>
-    <string name="toast_after_setting_default_sms_app">"Messaggi impostato correttamente come app predefinita per gli SMS."</string>
-    <plurals name="attachment_preview_close_content_description" formatted="false">
-        <item quantity="other">Elimina allegati</item>
-        <item quantity="one">Elimina allegato</item>
+    <string name="toast_after_setting_default_sms_app">Messaggi è stata impostata correttamente come app predefinita per gli SMS.</string>
+    <plurals name="attachment_preview_close_content_description">
+        <item quantity="other">Scarta allegati</item>
+        <item quantity="one">Scarta allegato</item>
     </plurals>
-    <string name="audio_attachment_content_description">"Allegato audio"</string>
-    <string name="audio_play_content_description">"Riproduci allegato audio"</string>
-    <string name="audio_pause_content_description">"Metti in pausa"</string>
+    <string name="audio_attachment_content_description">Allegato audio</string>
+    <string name="audio_play_content_description">Riproduci allegato audio</string>
+    <string name="audio_pause_content_description">Metti in pausa</string>
     <string name="incoming_message_announcement">Messaggio da <xliff:g id="sender">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g>.</string>
     <string name="one_on_one_incoming_failed_message_prefix">Messaggio di <xliff:g id="sender">%1$s</xliff:g> non recapitato: <xliff:g id="message">%2$s</xliff:g>. Data/ora: <xliff:g id="time">%3$s</xliff:g>.</string>
     <string name="one_on_one_incoming_successful_message_prefix">Messaggio di <xliff:g id="sender">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g>. Data/ora: <xliff:g id="time">%3$s</xliff:g>.</string>
@@ -187,72 +187,70 @@
     <string name="group_outgoing_sending_message_prefix">Invio del messaggio a <xliff:g id="group">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g>. Data/ora: <xliff:g id="time">%3$s</xliff:g>.</string>
     <string name="group_outgoing_failed_message_prefix">Messaggio per <xliff:g id="group">%1$s</xliff:g> non recapitato: <xliff:g id="message">%2$s</xliff:g>. Data/ora: <xliff:g id="time">%3$s</xliff:g>.</string>
     <string name="group_outgoing_successful_message_prefix">Messaggio per <xliff:g id="group">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g>. Data/ora: <xliff:g id="time">%3$s</xliff:g>.</string>
-    <string name="failed_message_content_description">"Messaggio non recapitato. Tocca per riprovare."</string>
-    <string name="delete_subject_content_description">"Elimina oggetto"</string>
-    <string name="camera_switch_camera_facing">"Passa dalla fotocamera frontale a quella posteriore e viceversa"</string>
-    <string name="photo_view_activity_title">"Foto in Messaggi"</string>
-    <plurals name="photos_saved_to_album" formatted="false">
+    <string name="failed_message_content_description">Messaggio non recapitato. Tocca per riprovare.</string>
+    <string name="delete_subject_content_description">Elimina oggetto</string>
+    <string name="camera_switch_camera_facing">Passa dalla fotocamera frontale a quella posteriore e viceversa</string>
+    <string name="photo_view_activity_title">Foto in Messaggi</string>
+    <plurals name="photos_saved_to_album">
         <item quantity="other"><xliff:g id="quantity">%d</xliff:g> foto salvate nell\'album \"<xliff:g id="albumName">%s</xliff:g>\"</item>
         <item quantity="one"><xliff:g id="quantity">%d</xliff:g> foto salvata nell\'album \"<xliff:g id="albumName">%s</xliff:g>\"</item>
     </plurals>
-    <plurals name="videos_saved_to_album" formatted="false">
+    <plurals name="videos_saved_to_album">
         <item quantity="other"><xliff:g id="quantity">%d</xliff:g> video salvati nell\'album \"<xliff:g id="albumName">%s</xliff:g>\"</item>
         <item quantity="one"><xliff:g id="quantity">%d</xliff:g> video salvato nell\'album \"<xliff:g id="albumName">%s</xliff:g>\"</item>
     </plurals>
-    <plurals name="attachments_saved_to_album" formatted="false">
+    <plurals name="attachments_saved_to_album">
         <item quantity="other"><xliff:g id="quantity">%d</xliff:g> allegati salvati nell\'album \"<xliff:g id="albumName">%s</xliff:g>\"</item>
         <item quantity="one"><xliff:g id="quantity">%d</xliff:g> allegato salvato nell\'album \"<xliff:g id="albumName">%s</xliff:g>\"</item>
     </plurals>
-    <plurals name="attachments_saved_to_downloads" formatted="false">
+    <plurals name="attachments_saved_to_downloads">
         <item quantity="other"><xliff:g id="quantity">%d</xliff:g> allegati salvati in \"Download\"</item>
         <item quantity="one"><xliff:g id="quantity">%d</xliff:g> allegato salvato in \"Download\"</item>
     </plurals>
-    <plurals name="attachments_saved" formatted="false">
+    <plurals name="attachments_saved">
         <item quantity="other"><xliff:g id="quantity">%d</xliff:g> allegati salvati</item>
         <item quantity="one"><xliff:g id="quantity">%d</xliff:g> allegato salvato</item>
     </plurals>
-    <plurals name="attachment_save_error" formatted="false">
+    <plurals name="attachment_save_error">
         <item quantity="other">Impossibile salvare <xliff:g id="quantity">%d</xliff:g> allegati</item>
         <item quantity="one">Impossibile salvare <xliff:g id="quantity">%d</xliff:g> allegato</item>
     </plurals>
     <string name="photo_viewer_image_content_description">Allegato immagine</string>
-    <string name="photo_viewer_load_error">Immagine non caricata</string>
+    <string name="photo_viewer_load_error">Impossibile caricare l\'immagine</string>
     <string name="photo_viewer_empty">Nessuna immagine</string>
     <string name="photo_viewer_details_title">Dettagli immagine</string>
-    <string name="attachment_file_description">"Allegato MMS salvato"</string>
-    <string name="settings_activity_title">"Impostazioni"</string>
-    <string name="archived_activity_title">"Archiviate"</string>
-    <string name="action_close">"Chiudi"</string>
-    <string name="mms_messaging_category_pref_title">"MMS"</string>
-    <string name="advanced_category_pref_title">"Avanzate"</string>
-    <string name="debug_category_pref_title">"Debug"</string>
-    <string name="delivery_reports_pref_title">"Rapporti di consegna SMS"</string>
-    <string name="delivery_reports_pref_summary">"Richiedi conferma di recapito per ogni SMS inviato"</string>
-    <string name="auto_retrieve_mms_pref_title">"Recupero automatico"</string>
-    <string name="auto_retrieve_mms_pref_summary">"Recupera messaggi MMS automaticamente"</string>
-    <string name="auto_retrieve_mms_when_roaming_pref_title">"Recupero automatico in roaming"</string>
-    <string name="auto_retrieve_mms_when_roaming_pref_summary">"Recupero automatico di MMS in roaming"</string>
+    <string name="attachment_file_description">Allegato MMS salvato</string>
+    <string name="settings_activity_title">Impostazioni</string>
+    <string name="archived_activity_title">Archiviate</string>
+    <string name="action_close">Chiudi</string>
+    <string name="mms_messaging_category_pref_title">MMS</string>
+    <string name="advanced_category_pref_title">Avanzate</string>
+    <string name="debug_category_pref_title">Debug</string>
+    <string name="delivery_reports_pref_title">Rapporti di consegna SMS</string>
+    <string name="delivery_reports_pref_summary">Richiedi conferma di recapito per ogni SMS inviato</string>
+    <string name="auto_retrieve_mms_pref_title">Recupero automatico</string>
+    <string name="auto_retrieve_mms_pref_summary">Recupera messaggi MMS automaticamente</string>
+    <string name="auto_retrieve_mms_when_roaming_pref_title">Recupero automatico in roaming</string>
+    <string name="auto_retrieve_mms_when_roaming_pref_summary">Recupero automatico di MMS in roaming</string>
     <string name="auto_retrieve_mms_secondary_user_summary">Solo l\'utente Proprietario può scaricare MMS</string>
-    <string name="group_mms_pref_title">"Messaggi di gruppo"</string>
-    <string name="sms_disabled_pref_title">"App SMS predefinita"</string>
-    <!-- no translation found for default_sms_app (3907546126124760465) -->
-    <skip/>
-    <string name="mms_phone_number_pref_title">"Il tuo numero di telefono"</string>
-    <string name="unknown_phone_number_pref_display_value">"Sconosciuto"</string>
+    <string name="group_mms_pref_title">Messaggi di gruppo</string>
+    <string name="sms_disabled_pref_title">App SMS predefinita</string>
+    <string name="mms_phone_number_pref_title">Il tuo numero di telefono</string>
+    <string name="unknown_phone_number_pref_display_value">Sconosciuto</string>
     <string name="invalid_self_phone_number">Numero di telefono non valido. Prova il formato internazionale, iniziando con +.</string>
-    <string name="send_sound_pref_title">"Riproduzione audio per messaggi in uscita"</string>
+    <string name="send_sound_pref_title">Suoni messaggi in uscita</string>
     <string name="in_conversation_sound_pref_title">Suoni messaggi in conversazione</string>
-    <string name="in_conversation_sound_pref_summary">Riproduci un suono leggero quando arriva un messaggio nella conversazione che stai visualizzando. Le conversazioni mutate o silenziate rimangono silenziose.</string>
-    <string name="dump_sms_pref_title">"Scarica SMS"</string>
-    <string name="dump_sms_pref_summary">"Scarica dati non elaborati SMS ricevuti in file di archiviazione esterna"</string>
-    <string name="dump_mms_pref_title">"Scarica MMS"</string>
-    <string name="dump_mms_pref_summary">"Scarica dati non elaborati MMS ricevuti in file di archiviazione esterna"</string>
-    <string name="wireless_alerts_title">"Avvisi wireless"</string>
-    <string name="message_context_menu_copy_text">"Copia testo"</string>
-    <string name="message_context_menu_view_details">"Visualizza dettagli"</string>
-    <string name="message_context_menu_forward_message">"Inoltra"</string>
-    <string name="message_details_title">"Dettagli messaggio"</string>
-    <string name="message_details_unavailable">I dettagli messaggio non sono disponibili.</string>
+    <string name="in_conversation_sound_pref_summary">Riproduci un suono leggero quando arriva un messaggio nella conversazione che stai visualizzando. Le conversazioni silenziate rimangono silenziose.</string>
+    <string name="dump_sms_pref_title">Esporta SMS</string>
+    <string name="dump_sms_pref_summary">Esporta i dati grezzi degli SMS ricevuti in un file di archiviazione esterna</string>
+    <string name="dump_mms_pref_title">Esporta MMS</string>
+    <string name="dump_mms_pref_summary">Esporta i dati grezzi degli MMS ricevuti in un file di archiviazione esterna</string>
+    <string name="wireless_alerts_title">Avvisi wireless</string>
+    <string name="message_context_menu_copy_text">Copia testo</string>
+    <string name="message_context_menu_view_details">Visualizza dettagli</string>
+    <string name="message_context_menu_forward_message">Inoltra</string>
+    <string name="message_details_title">Dettagli messaggio</string>
+    <string name="message_details_unavailable">I dettagli del messaggio non sono disponibili.</string>
     <string name="message_details_message_label">Messaggio</string>
     <string name="message_details_status_label">Stato</string>
     <string name="message_details_delivery_label">Consegna</string>
@@ -263,66 +261,66 @@
     <string name="message_details_received_label">Ricevuto</string>
     <string name="message_details_size_label">Dimensione</string>
     <string name="message_details_priority_label">Priorità</string>
-    <string name="text_message">"SMS"</string>
-    <string name="multimedia_message">"Messaggio multimediale"</string>
-    <string name="to_address_label">"A: "</string>
-    <string name="subject_label">"Oggetto: "</string>
-    <string name="priority_high">"Alta"</string>
-    <string name="priority_normal">"Normale"</string>
-    <string name="priority_low">"Bassa"</string>
-    <string name="sim_slot_identifier">"SIM <xliff:g id="SIM_SLOT_NUMBER">%s</xliff:g>"</string>
-    <string name="fail_to_load_attachment">"Impossibile caricare l\'allegato. Riprova."</string>
-    <string name="cant_send_message_without_active_subscription">"La rete non è pronta. Riprova."</string>
+    <string name="text_message">Messaggio di testo</string>
+    <string name="multimedia_message">Messaggio multimediale</string>
+    <string name="to_address_label">A:\u0020</string>
+    <string name="subject_label">Oggetto:\u0020</string>
+    <string name="priority_high">Alta</string>
+    <string name="priority_normal">Normale</string>
+    <string name="priority_low">Bassa</string>
+    <string name="sim_slot_identifier">SIM <xliff:g id="sim_slot_number">%s</xliff:g></string>
+    <string name="fail_to_load_attachment">Impossibile caricare l\'allegato. Riprova.</string>
+    <string name="cant_send_message_without_active_subscription">La rete non è pronta. Riprova.</string>
     <string name="cant_send_group_mms_without_self_phone_number">I messaggi di gruppo necessitano del tuo numero di telefono. Aggiungilo nelle Impostazioni.</string>
     <string name="conversation_add_people">Aggiungi persone</string>
     <string name="conversation_new_group">Nuovo gruppo</string>
-    <string name="start_new_conversation">"Inizia nuova conversazione"</string>
-    <string name="action_people_and_options">"Persone e opzioni"</string>
-    <string name="action_debug_options">"Debug"</string>
-    <string name="people_and_options_activity_title">"Persone e opzioni"</string>
-    <string name="participant_list_title">"Persone presenti nella conversazione"</string>
-    <string name="action_call">"Fai una chiamata"</string>
+    <string name="start_new_conversation">Inizia nuova conversazione</string>
+    <string name="action_people_and_options">Persone e opzioni</string>
+    <string name="action_debug_options">Debug</string>
+    <string name="people_and_options_activity_title">Persone e opzioni</string>
+    <string name="participant_list_title">Persone presenti nella conversazione</string>
+    <string name="action_call">Effettua una chiamata</string>
     <string name="action_more_options">Altre opzioni</string>
     <string name="action_contact_info">Informazioni contatto</string>
     <string name="action_send_message">Invia messaggio</string>
-    <string name="compose_message_view_hint_text">"Invia messaggio"</string>
+    <string name="compose_message_view_hint_text">Invia messaggio</string>
     <string name="conversation_cannot_reply">Non puoi rispondere a questo mittente</string>
     <string name="conversation_audio_recording_slide_to_cancel">Scorri per annullare</string>
-    <string name="menu_license">"Licenze open source"</string>
-    <string name="notifications_enabled_conversation_pref_title">"Notifiche"</string>
-    <string name="mms_attachment_limit_reached">"Limite di allegati raggiunto"</string>
-    <string name="add_contact_confirmation_dialog_title">"Aggiungere a Contatti?"</string>
-    <string name="add_contact_confirmation">"Aggiungi contatto"</string>
-    <string name="compose_message_view_subject_hint_text">"Oggetto"</string>
-    <string name="subject_dialog_title">Soggetto</string>
-    <string name="conversation_show_subject_field">Mostra Soggetto</string>
+    <string name="menu_license">Licenze open source</string>
+    <string name="notifications_enabled_conversation_pref_title">Notifiche</string>
+    <string name="mms_attachment_limit_reached">Limite di allegati raggiunto</string>
+    <string name="add_contact_confirmation_dialog_title">Aggiungere a Contatti?</string>
+    <string name="add_contact_confirmation">Aggiungi contatto</string>
+    <string name="compose_message_view_subject_hint_text">Oggetto</string>
+    <string name="subject_dialog_title">Oggetto</string>
+    <string name="conversation_show_subject_field">Mostra campo oggetto</string>
     <string name="conversation_switch_sims">Cambia SIM</string>
     <string name="notification_subject"><xliff:g id="subject_label">%1$s</xliff:g><xliff:g id="messageText">%2$s</xliff:g></string>
-    <string name="loading_vcard">"Caricamento scheda contatto in corso"</string>
-    <string name="failed_loading_vcard">"Impossibile caricare la scheda del contatto"</string>
+    <string name="loading_vcard">Caricamento scheda contatto in corso</string>
+    <string name="failed_loading_vcard">Impossibile caricare la scheda del contatto</string>
     <string name="failed_saving_vcard_to_contacts">Impossibile aggiungere contatto</string>
-    <string name="vcard_tap_hint">"Visualizza scheda contatto"</string>
-    <plurals name="vcard_multiple_display_name" formatted="false">
+    <string name="vcard_tap_hint">Visualizza scheda contatto</string>
+    <plurals name="vcard_multiple_display_name">
         <item quantity="other"><xliff:g id="count">%d</xliff:g> contatti</item>
         <item quantity="one"><xliff:g id="count">%d</xliff:g> contatto</item>
     </plurals>
-    <string name="vcard_detail_activity_title">"Schede contatti"</string>
-    <string name="vcard_detail_birthday_label">"Compleanno"</string>
-    <string name="vcard_detail_notes_label">"Note"</string>
-    <string name="forward_message_activity_title">"Inoltra messaggio"</string>
+    <string name="vcard_detail_activity_title">Schede contatti</string>
+    <string name="vcard_detail_birthday_label">Compleanno</string>
+    <string name="vcard_detail_notes_label">Note</string>
+    <string name="forward_message_activity_title">Inoltra messaggio</string>
     <string name="forward_picker_empty_text">Scrivi nome o numero del contatto a cui inoltrare</string>
-    <string name="sms_disabled">"SMS disattivati"</string>
-    <string name="requires_default_sms_app_to_send">"Per inviare messaggi, imposta Messaggi come app predefinita per gli SMS"</string>
-    <string name="requires_default_sms_app">"Imposta Messaggi come app predefinita per gli SMS"</string>
-    <string name="requires_default_sms_change_button">"Modifica"</string>
-    <string name="no_preferred_sim_selected">"Nessuna SIM preferita selezionata per l\'invio di messaggi SMS"</string>
-    <string name="requires_sms_permissions_message">"Questa app non è consentita dal proprietario del dispositivo."</string>
-    <string name="requires_sms_permissions_close_button">"OK"</string>
-    <string name="too_many_participants">"Troppi partecipanti alla conversazione"</string>
-    <string name="camera_media_failure">"Impossibile caricare l\'immagine della fotocamera"</string>
-    <string name="conversation_list_item_view_draft_message">"Bozza"</string>
-    <string name="conversation_list_empty_text">"Le nuove conversazioni che inizi verranno elencate qui"</string>
-    <string name="archived_conversation_list_empty_text">"Le conversazioni archiviate verranno visualizzate qui"</string>
+    <string name="sms_disabled">SMS disattivati</string>
+    <string name="requires_default_sms_app_to_send">Per inviare messaggi, imposta Messaggi come app predefinita per gli SMS</string>
+    <string name="requires_default_sms_app">Imposta Messaggi come app predefinita per gli SMS</string>
+    <string name="requires_default_sms_change_button">Modifica</string>
+    <string name="no_preferred_sim_selected">Nessuna SIM preferita selezionata per l\'invio di messaggi SMS</string>
+    <string name="requires_sms_permissions_message">Questa app non è consentita dal proprietario del dispositivo.</string>
+    <string name="requires_sms_permissions_close_button">OK</string>
+    <string name="too_many_participants">Troppi partecipanti alla conversazione</string>
+    <string name="camera_media_failure">Impossibile caricare l\'immagine della fotocamera</string>
+    <string name="conversation_list_item_view_draft_message">Bozza</string>
+    <string name="conversation_list_empty_text">Le nuove conversazioni che inizi verranno elencate qui</string>
+    <string name="archived_conversation_list_empty_text">Le conversazioni archiviate verranno visualizzate qui</string>
     <string name="conversation_detail_no_selection_text">Nessuna conversazione selezionata</string>
     <string name="conversation_pane_title">Conversazione</string>
     <string name="conversation_list_first_sync_text">Caricamento conversazioni in corso…</string>
@@ -337,20 +335,20 @@
     <string name="conversation_list_search">Cerca</string>
     <string name="conversation_list_search_hint">Cerca</string>
     <string name="conversation_list_search_close">Chiudi ricerca</string>
-    <string name="conversation_list_search_clear">Pulisci ricerca</string>
+    <string name="conversation_list_search_clear">Cancella ricerca</string>
     <string name="conversation_list_search_conversations_header">Conversazioni</string>
     <string name="conversation_list_search_no_results">Nessun risultato</string>
-    <string name="conversation_list_show_conversation_actions">Mostra azioni delle conversazioni per <xliff:g id="conversation">%1$s</xliff:g></string>
+    <string name="conversation_list_show_conversation_actions">Mostra le azioni della conversazione per <xliff:g id="conversation">%1$s</xliff:g></string>
     <string name="conversation_list_toggle_selection">Attiva/disattiva selezione per <xliff:g id="contact">%1$s</xliff:g></string>
-    <string name="conversation_list_snippet_picture">"Immagine"</string>
-    <string name="conversation_list_snippet_audio_clip">"Clip audio"</string>
-    <string name="conversation_list_snippet_video">"Video"</string>
-    <string name="conversation_list_snippet_vcard">"Scheda contatto"</string>
-    <string name="mms_text">"MMS"</string>
-    <string name="snack_bar_undo">"Annulla"</string>
-    <string name="contact_list_empty_text">"Inserisci il nome o il numero di telefono di un contatto per iniziare un nuovo messaggio"</string>
+    <string name="conversation_list_snippet_picture">Immagine</string>
+    <string name="conversation_list_snippet_audio_clip">Clip audio</string>
+    <string name="conversation_list_snippet_video">Video</string>
+    <string name="conversation_list_snippet_vcard">Scheda contatto</string>
+    <string name="mms_text">MMS</string>
+    <string name="snack_bar_undo">Annulla</string>
+    <string name="contact_list_empty_text">Inserisci il nome o il numero di telefono di un contatto per iniziare un nuovo messaggio</string>
     <string name="recipient_picker_no_results_text">Nessun contatto trovato</string>
-    <string name="action_block">"Blocca"</string>
+    <string name="action_block">Blocca</string>
     <string name="block_contact_title">Blocca <xliff:g id="destination">%s</xliff:g></string>
     <string name="unblock_contact_title">Sblocca <xliff:g id="destination">%s</xliff:g></string>
     <string name="conversation_blocked_banner_title">Bloccato</string>
@@ -366,68 +364,68 @@
     <string name="snooze_chat_option_always">Sempre</string>
     <string name="snooze_chat_setting_title">Silenzia conversazione</string>
     <string name="unsnooze_chat_setting_title">Riattiva notifiche conversazione</string>
-    <string name="block_confirmation_title">Bloccare <xliff:g id="destination">%s</xliff:g>\?</string>
-    <string name="block_confirmation_message">"Continuerai a ricevere messaggi da questo numero ma non riceverai più notifiche. Questa conversazione verrà archiviata."</string>
-    <string name="blocked_contacts_title">"Contatti bloccati"</string>
-    <string name="tap_to_unblock_message">"SBLOCCA"</string>
+    <string name="block_confirmation_title">Bloccare <xliff:g id="destination">%s</xliff:g>?</string>
+    <string name="block_confirmation_message">Continuerai a ricevere messaggi da questo numero ma non riceverai più notifiche. Questa conversazione verrà archiviata.</string>
+    <string name="blocked_contacts_title">Contatti bloccati</string>
+    <string name="tap_to_unblock_message">SBLOCCA</string>
     <string name="blocked_contacts_empty">Nessun contatto bloccato</string>
     <string name="blocked_contacts_selection_title"><xliff:g id="count">%d</xliff:g> selezionati</string>
-    <string name="blocked_contacts_clear_selection_content_description">Annulla selezione</string>
-    <string name="sending_message">"Invio messaggio"</string>
-    <string name="send_message_success">"Messaggio inviato"</string>
-    <string name="send_message_failure_no_data">"Dati mobili non attivi. Controlla le impostazioni."</string>
-    <string name="send_message_failure_airplane_mode">"Impossibile inviare messaggi in modalità Aereo"</string>
-    <string name="send_message_failure">"Messaggio non inviato"</string>
-    <string name="download_message_success">"Messaggio scaricato"</string>
-    <string name="download_message_failure_no_data">"Dati mobili non attivi. Controlla le impostazioni."</string>
-    <string name="download_message_failure_airplane_mode">"Impossibile scaricare messaggi in modalità aereo"</string>
-    <string name="download_message_failure">"Impossibile scaricare il messaggio"</string>
-    <string name="content_description_for_number_zero">"Zero"</string>
-    <string name="content_description_for_number_one">"Uno"</string>
-    <string name="content_description_for_number_two">"Due"</string>
-    <string name="content_description_for_number_three">"Tre"</string>
-    <string name="content_description_for_number_four">"Quattro"</string>
-    <string name="content_description_for_number_five">"Cinque"</string>
-    <string name="content_description_for_number_six">"Sei"</string>
-    <string name="content_description_for_number_seven">"Sette"</string>
-    <string name="content_description_for_number_eight">"Otto"</string>
-    <string name="content_description_for_number_nine">"Nove"</string>
+    <string name="blocked_contacts_clear_selection_content_description">Deseleziona</string>
+    <string name="sending_message">Invio messaggio</string>
+    <string name="send_message_success">Messaggio inviato</string>
+    <string name="send_message_failure_no_data">Dati mobili non attivi. Controlla le impostazioni.</string>
+    <string name="send_message_failure_airplane_mode">Impossibile inviare messaggi in modalità aereo</string>
+    <string name="send_message_failure">Messaggio non inviato</string>
+    <string name="download_message_success">Messaggio scaricato</string>
+    <string name="download_message_failure_no_data">Dati mobili non attivi. Controlla le impostazioni.</string>
+    <string name="download_message_failure_airplane_mode">Impossibile scaricare messaggi in modalità aereo</string>
+    <string name="download_message_failure">Impossibile scaricare il messaggio</string>
+    <string name="content_description_for_number_zero">Zero</string>
+    <string name="content_description_for_number_one">Uno</string>
+    <string name="content_description_for_number_two">Due</string>
+    <string name="content_description_for_number_three">Tre</string>
+    <string name="content_description_for_number_four">Quattro</string>
+    <string name="content_description_for_number_five">Cinque</string>
+    <string name="content_description_for_number_six">Sei</string>
+    <string name="content_description_for_number_seven">Sette</string>
+    <string name="content_description_for_number_eight">Otto</string>
+    <string name="content_description_for_number_nine">Nove</string>
     <string name="carrier_send_error">Impossibile inviare il messaggio tramite <xliff:g id="carrierName">%1$s</xliff:g>. Errore <xliff:g id="errorCode">%2$d</xliff:g></string>
     <string name="carrier_send_error_unknown_carrier">Impossibile inviare il messaggio tramite un operatore sconosciuto. Errore <xliff:g id="errorCode">%1$d</xliff:g></string>
-    <string name="message_fwd">Fwd: <xliff:g id="subject">%s</xliff:g></string>
-    <string name="mms_failure_outgoing_service">"Messaggio non inviato: servizio non attivato nella rete"</string>
-    <string name="mms_failure_outgoing_address">"Messaggio non inviato: indirizzo di destinazione non valido"</string>
-    <string name="mms_failure_outgoing_corrupt">"Messaggio non inviato: messaggio non valido"</string>
-    <string name="mms_failure_outgoing_content">"Messaggio non inviato: contenuti non supportati"</string>
-    <string name="mms_failure_outgoing_unsupported">"Messaggio non inviato: messaggio non supportato"</string>
-    <string name="mms_failure_outgoing_too_large">"Messaggio non inviato: troppo grande"</string>
-    <string name="in_conversation_notify_new_message_text">"Nuovo messaggio"</string>
-    <string name="in_conversation_notify_new_message_action">"Visualizza"</string>
-    <string name="activity_not_found_message">"Impossibile trovare un\'applicazione adeguata"</string>
-    <string name="share_cancel">"Annulla"</string>
+    <string name="message_fwd">Inoltra: <xliff:g id="subject">%s</xliff:g></string>
+    <string name="mms_failure_outgoing_service">Messaggio non inviato: servizio non attivato nella rete</string>
+    <string name="mms_failure_outgoing_address">Messaggio non inviato: indirizzo di destinazione non valido</string>
+    <string name="mms_failure_outgoing_corrupt">Messaggio non inviato: messaggio non valido</string>
+    <string name="mms_failure_outgoing_content">Messaggio non inviato: contenuti non supportati</string>
+    <string name="mms_failure_outgoing_unsupported">Messaggio non inviato: messaggio non supportato</string>
+    <string name="mms_failure_outgoing_too_large">Messaggio non inviato: troppo grande</string>
+    <string name="in_conversation_notify_new_message_text">Nuovo messaggio</string>
+    <string name="in_conversation_notify_new_message_action">Visualizza</string>
+    <string name="activity_not_found_message">Impossibile trovare un\'app adeguata</string>
+    <string name="share_cancel">Annulla</string>
     <string name="share_search">Cerca</string>
     <string name="share_search_hint">Cerca conversazioni</string>
-    <string name="share_search_clear">Pulisci ricerca</string>
+    <string name="share_search_clear">Cancella ricerca</string>
     <string name="share_selection_count">%1$d selezionati</string>
-    <string name="share_selection_clear">Annulla selezione</string>
-    <string name="share_selection_next">Prossimo</string>
+    <string name="share_selection_clear">Deseleziona</string>
+    <string name="share_selection_next">Avanti</string>
     <string name="share_selection_remove">Rimuovi %1$s dalla selezione</string>
     <string name="share_recent_conversations_title">Conversazioni recenti</string>
     <string name="share_recent_show_more_action">Mostra di più</string>
     <string name="share_recent_show_less_action">Mostra meno</string>
     <string name="share_contacts_permission_title">Condividi con i tuoi contatti</string>
-    <string name="share_contacts_permission_rationale">Concedi accesso ai contatti per trovare velocemente persone che conosci e messaggiare con loro.</string>
+    <string name="share_contacts_permission_rationale">Concedi l\'accesso ai contatti per trovare velocemente persone che conosci e inviare loro messaggi.</string>
     <string name="share_contacts_permission_action">Concedi accesso</string>
     <string name="share_dropped_content">Non è stato possibile aggiungere alcuni contenuti condivisi</string>
     <string name="share_no_shareable_content">Impossibile condividere contenuto</string>
-    <string name="copy_to_clipboard">"Copia"</string>
-    <string name="general_settings">"Generali"</string>
-    <string name="advanced_settings">"Avanzate"</string>
-    <string name="general_settings_activity_title">"Impostazioni generali"</string>
+    <string name="copy_to_clipboard">Copia</string>
+    <string name="general_settings">Generali</string>
+    <string name="advanced_settings">Avanzate</string>
+    <string name="general_settings_activity_title">Impostazioni generali</string>
     <string name="privacy_settings_activity_title">Privacy</string>
-    <string name="advanced_settings_activity_title">"Impostazioni avanzate"</string>
+    <string name="advanced_settings_activity_title">Impostazioni avanzate</string>
     <string name="youtube_link_previews_pref_title">Anteprima collegamenti YouTube</string>
-    <string name="youtube_link_previews_pref_summary">Mostra miniatura del collegamento YouTube nelle conversazioni. Abilitando questa funzione verranno scaricate le miniature da YouTube, potenzialmente riducendo la privacy</string>
+    <string name="youtube_link_previews_pref_summary">Mostra miniature dei collegamenti YouTube nelle conversazioni. Abilitando questa funzione verranno scaricate le miniature da YouTube, potenzialmente riducendo la privacy</string>
     <string name="link_opening_pref_title">Collegamenti nei messaggi</string>
     <string name="link_opening_ask">Chiedi prima di aprire</string>
     <string name="link_opening_ask_summary">Mostra dove porta il collegamento e chiedi prima di aprirlo</string>
@@ -437,42 +435,42 @@
     <string name="link_opening_off_summary">Mostra collegamenti come semplice testo. Tieni premuto sul collegamento per copiarlo</string>
     <string name="conversation_open_link_title">Apri collegamento?</string>
     <string name="conversation_open_link_confirm">Apri</string>
-    <string name="sim_specific_settings">"SIM \"<xliff:g id="SIM_NAME">%s</xliff:g>\""</string>
-    <string name="disable_group_mms">"Invia SMS singoli a tutti i destinatari. Soltanto tu riceverai le risposte"</string>
-    <string name="enable_group_mms">"Invia un singolo MMS a tutti i destinatari"</string>
-    <string name="secondary_user_new_message_title">"Nuovo messaggio"</string>
-    <string name="secondary_user_new_message_ticker">"Nuovo messaggio."</string>
-    <string name="sim_selector_button_content_description">"Selettore SIM"</string>
+    <string name="sim_specific_settings">SIM \"<xliff:g id="sim_name">%s</xliff:g>\"</string>
+    <string name="disable_group_mms">Invia SMS singoli a tutti i destinatari. Soltanto tu riceverai le risposte</string>
+    <string name="enable_group_mms">Invia un singolo MMS a tutti i destinatari</string>
+    <string name="secondary_user_new_message_title">Nuovo messaggio</string>
+    <string name="secondary_user_new_message_ticker">Nuovo messaggio.</string>
+    <string name="sim_selector_button_content_description">Selettore SIM</string>
     <string name="sim_selector_item_title">Invia con</string>
     <string name="sim_selector_sheet_title">Invia da</string>
-    <string name="sim_selector_item_selected">Selezionato</string>
+    <string name="sim_selector_item_selected">Selezionata</string>
     <string name="debug_emulated_sim_display_name">Debug SIM <xliff:g id="sim_slot_number">%s</xliff:g></string>
-    <string name="conversation_message_sim_annotation">da <xliff:g id="sim_name" example="SIM 2">%1$s</xliff:g></string>
+    <string name="conversation_message_sim_annotation">tramite <xliff:g id="sim_name" example="SIM 2">%1$s</xliff:g></string>
     <string name="conversation_send_sim_annotation">Invio con <xliff:g id="sim_name" example="SIM 2">%1$s</xliff:g></string>
-    <string name="audio_record_view_content_description">"Tocca e tieni premuto per registrare l\'audio"</string>
+    <string name="audio_record_view_content_description">Tocca e tieni premuto per registrare l\'audio</string>
     <string name="audio_record_stop_content_description">Ferma registrazione e allega audio</string>
     <string name="audio_recording_finalizing_attachment_label">Finalizzazione audio</string>
-    <string name="widget_new_conversation_content_description">"Inizia nuova conversazione"</string>
-    <string name="widget_title_content_description">"Messaggi"</string>
-    <string name="widget_conversation_name">"Messaggi"</string>
-    <string name="widget_conversation_list_content_description">"Elenco conversazioni"</string>
+    <string name="widget_new_conversation_content_description">Inizia nuova conversazione</string>
+    <string name="widget_title_content_description">Messaggi</string>
+    <string name="widget_conversation_name">Messaggi</string>
+    <string name="widget_conversation_list_content_description">Elenco conversazioni</string>
     <string name="widget_picker_empty_text">Scrivi un nome o numero di telefono per selezionare una conversazione</string>
     <string name="loading_conversations">Caricamento conversazioni</string>
-    <string name="loading_messages">"Caricamento dei messaggi in corso"</string>
-    <string name="view_more_conversations">"Visualizza altre conversazioni"</string>
-    <string name="view_more_messages">"Mostra altri messaggi"</string>
-    <string name="conversation_deleted">"Conversazione eliminata"</string>
-    <string name="tap_to_configure">"Conversazione eliminata. Tocca per vedere un\'altra conversazione di Messaggi"</string>
-    <string name="update_destination_blocked">"Bloccato"</string>
-    <string name="update_destination_unblocked">"Sbloccato"</string>
-    <string name="db_full">"Lo spazio di archiviazione è quasi esaurito. Alcuni dati potrebbero andare perduti."</string>
-    <string name="attachment_limit_reached_dialog_message_when_composing">"Rimuovi uno o più allegati e riprova."</string>
-    <string name="attachment_limit_reached_dialog_message_when_sending">"Puoi provare a inviare il messaggio, che però potrebbe non essere recapitato se non rimuovi uno o più allegati."</string>
-    <string name="video_attachment_limit_exceeded_when_sending">"Puoi inviare un solo video per messaggio. Rimuovi i video aggiuntivi e riprova."</string>
-    <string name="attachment_limit_reached_send_anyway">"Invia comunque"</string>
-    <string name="conversation_creation_failure">"Impossibile avviare la conversazione"</string>
+    <string name="loading_messages">Caricamento dei messaggi in corso</string>
+    <string name="view_more_conversations">Visualizza altre conversazioni</string>
+    <string name="view_more_messages">Mostra altri messaggi</string>
+    <string name="conversation_deleted">Conversazione eliminata</string>
+    <string name="tap_to_configure">Conversazione eliminata. Tocca per vedere un\'altra conversazione di Messaggi</string>
+    <string name="update_destination_blocked">Bloccato</string>
+    <string name="update_destination_unblocked">Sbloccato</string>
+    <string name="db_full">Lo spazio di archiviazione è quasi esaurito. Alcuni dati potrebbero andare perduti.</string>
+    <string name="attachment_limit_reached_dialog_message_when_composing">Rimuovi uno o più allegati e riprova.</string>
+    <string name="attachment_limit_reached_dialog_message_when_sending">Puoi provare a inviare il messaggio, che però potrebbe non essere recapitato se non rimuovi uno o più allegati.</string>
+    <string name="video_attachment_limit_exceeded_when_sending">Puoi inviare un solo video per messaggio. Rimuovi i video aggiuntivi e riprova.</string>
+    <string name="attachment_limit_reached_send_anyway">Invia comunque</string>
+    <string name="conversation_creation_failure">Impossibile avviare la conversazione</string>
     <string name="incoming_messages_channel">Messaggi in entrata</string>
-    <string name="alerts_channel">Allerte</string>
+    <string name="alerts_channel">Avvisi</string>
     <string name="mark_as_read">Segna come letto</string>
     <string name="mark_as_unread">Segna come non letto</string>
     <string name="email_sms_mms_dump_file_subject" translatable="false">SMS dump file</string>
@@ -483,8 +481,8 @@
     <string name="debug_mms_config_title" translatable="false">MMS Config</string>
     <string name="debug_mms_config_empty_value" translatable="false">Empty</string>
     <plurals name="delete_messages_confirmation_dialog_title">
-        <item quantity="one">Cancellare questo messaggio?</item>
-        <item quantity="other">Cancellare questi %d messaggi?</item>
+        <item quantity="one">Eliminare questo messaggio?</item>
+        <item quantity="other">Eliminare questi %d messaggi?</item>
     </plurals>
     <plurals name="photos_saved">
         <item quantity="one"><xliff:g id="quantity">%d</xliff:g> foto salvata</item>
@@ -498,8 +496,8 @@
     <string name="message_details_debug_label">Debug</string>
     <string name="conversation_segment_counter_multi"><xliff:g id="remaining" example="154">%1$d</xliff:g>/<xliff:g id="segments" example="2">%2$d</xliff:g></string>
     <plurals name="conversation_segment_counter_content_description">
-        <item quantity="one"><xliff:g id="remaining" example="1">%1$d</xliff:g> carattere rimanente nel corrente segmento del messaggio, il messaggio sarà inviato diviso in <xliff:g id="segments" example="2">%2$d</xliff:g> messaggi SMS</item>
-        <item quantity="other"><xliff:g id="remaining" example="154">%1$d</xliff:g> caratteri rimanenti nel corrente segmento del messaggio, il messaggio sarà inviato diviso in <xliff:g id="segments" example="2">%2$d</xliff:g> messaggi SMS</item>
+        <item quantity="one"><xliff:g id="remaining" example="1">%1$d</xliff:g> carattere rimanente nel segmento corrente del messaggio, il messaggio sarà inviato diviso in <xliff:g id="segments" example="2">%2$d</xliff:g> messaggi SMS</item>
+        <item quantity="other"><xliff:g id="remaining" example="154">%1$d</xliff:g> caratteri rimanenti nel segmento corrente del messaggio, il messaggio sarà inviato diviso in <xliff:g id="segments" example="2">%2$d</xliff:g> messaggi SMS</item>
     </plurals>
     <plurals name="snooze_chat_dialog_title">
         <item quantity="one">Silenzia conversazione</item>
@@ -510,8 +508,8 @@
         <item quantity="other">Non riceverai notifiche da queste conversazioni per il periodo selezionato.</item>
     </plurals>
     <plurals name="conversations_deleted">
-        <item quantity="one">Conversazione cancellata</item>
-        <item quantity="other">%d conversazioni cancellate</item>
+        <item quantity="one">Conversazione eliminata</item>
+        <item quantity="other">%d conversazioni eliminate</item>
     </plurals>
     <string name="conversation_message_selection_title">%d</string>
     <plurals name="notification_more_conversations">
@@ -523,7 +521,7 @@
         <item quantity="other"><xliff:g id="remaining" example="9">%1$d</xliff:g> caratteri rimanenti prima che il messaggio sia diviso in più SMS</item>
     </plurals>
     <plurals name="failed_to_delete_conversations">
-        <item quantity="one">Eliminazione della conversazione fallito</item>
-        <item quantity="other">Eliminazione di %d conversazioni fallito</item>
+        <item quantity="one">Impossibile eliminare la conversazione</item>
+        <item quantity="other">Impossibile eliminare %d conversazioni</item>
     </plurals>
 </resources>
