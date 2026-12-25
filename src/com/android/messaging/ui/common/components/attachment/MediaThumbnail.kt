@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -21,10 +22,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -170,7 +171,7 @@ private fun BitmapThumbnail(
                 filterQuality = filterQuality,
                 modifier = Modifier
                     .fillMaxSize()
-                    .alpha(alpha = bitmapAlpha),
+                    .thumbnailAlpha(alpha = bitmapAlpha),
             )
         }
     }
@@ -211,7 +212,7 @@ private fun CoilThumbnail(
         contentDescription = null,
         contentScale = contentScale,
         filterQuality = FilterQuality.Low,
-        modifier = modifier.alpha(alpha = visibilityAlpha),
+        modifier = modifier.thumbnailAlpha(alpha = visibilityAlpha),
         onError = {
             isImageLoaded.value = true
         },
@@ -253,19 +254,25 @@ private fun rememberThumbnailAlpha(
     crossfadeEnabled: Boolean,
     isLoaded: Boolean,
     animationLabel: String,
-): Float {
+): State<Float> {
     val targetAlpha = when {
         !crossfadeEnabled || isLoaded -> 1f
         else -> 0f
     }
 
-    val animatedAlpha by animateFloatAsState(
+    return animateFloatAsState(
         targetValue = targetAlpha,
         animationSpec = tween(durationMillis = THUMBNAIL_FADE_IN_DURATION_MILLIS),
         label = animationLabel,
     )
+}
 
-    return animatedAlpha
+/** Read while drawing, so the fade does not recompose the thumbnail on every frame. */
+private fun Modifier.thumbnailAlpha(alpha: State<Float>): Modifier {
+    return graphicsLayer {
+        this.alpha = alpha.value
+        clip = true
+    }
 }
 
 @Composable
