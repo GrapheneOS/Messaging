@@ -45,14 +45,11 @@ internal fun ConversationListItemAvatar(
         else -> Icons.Default.Person
     }
 
-    val fallbackLabel = when {
-        item.avatar.isGroup -> null
-        else -> participantAvatarLabel(source = item.title)
-    }
+    val fallbackLabel = rememberAvatarFallbackLabel(item)
 
-    val colorSeedCode = participantColorSeed(
-        normalizedDestination = item.avatar.normalizedDestination,
-    )
+    val colorSeedCode = remember(item.avatar.normalizedDestination) {
+        participantColorSeed(normalizedDestination = item.avatar.normalizedDestination)
+    }
 
     var showQuickActions by remember { mutableStateOf(false) }
     var quickActions by remember { mutableStateOf<ConversationListQuickActionsUiModel?>(null) }
@@ -103,6 +100,16 @@ internal fun ConversationListItemAvatar(
             onContactClick = onContactClick,
             onInfoClick = onInfoClick,
         )
+    }
+}
+
+@Composable
+private fun rememberAvatarFallbackLabel(item: ConversationListItemUiModel): String? {
+    return remember(item.avatar.isGroup, item.title) {
+        when {
+            item.avatar.isGroup -> null
+            else -> participantAvatarLabel(source = item.title)
+        }
     }
 }
 
