@@ -266,6 +266,7 @@ private fun ReadmeConversation(
                 modifier = Modifier.fillMaxSize(),
                 conversationId = ConversationId("readme"),
                 uiState = uiState,
+                composerUiState = ::readmeComposerUiState,
                 snackbarHostState = SnackbarHostState(),
                 isMediaPickerOpen = false,
                 messageFieldFocusRequester = FocusRequester(),

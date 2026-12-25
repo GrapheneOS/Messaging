@@ -27,6 +27,7 @@ import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.ui.common.components.snackbar.showActionSnackbar
 import com.android.messaging.ui.contact.model.AddContactRequest
+import com.android.messaging.ui.conversation.composer.model.ConversationComposerUiState
 import com.android.messaging.ui.conversation.mediapicker.ConversationMediaPickerOverlay
 import com.android.messaging.ui.conversation.mediapicker.ConversationMediaPickerState
 import com.android.messaging.ui.conversation.mediapicker.RefreshConversationMediaPickerPermissionsEffect
@@ -340,6 +341,7 @@ internal fun ConversationScreenSurface(
     modifier: Modifier,
     conversationId: ConversationId?,
     scaffoldUiState: ConversationScreenScaffoldUiState,
+    composerUiState: () -> ConversationComposerUiState,
     mediaPickerOverlayUiState: ConversationMediaPickerOverlayUiState,
     mediaPickerState: ConversationMediaPickerState,
     snackbarHostState: SnackbarHostState,
@@ -366,6 +368,7 @@ internal fun ConversationScreenSurface(
             modifier = Modifier.fillMaxSize(),
             conversationId = conversationId,
             uiState = scaffoldUiState,
+            composerUiState = composerUiState,
             snackbarHostState = snackbarHostState,
             isMediaPickerOpen = mediaPickerState.isOpen,
             messageFieldFocusRequester = messageFieldFocusRequester,

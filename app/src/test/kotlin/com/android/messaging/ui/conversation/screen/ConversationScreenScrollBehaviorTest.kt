@@ -164,19 +164,16 @@ internal class ConversationScreenScrollBehaviorTest : BaseConversationScreenTest
     @Test
     fun pendingScrollMessageId_withTheSendSimLineShown_centersTheTargetItself() {
         val screenModel = createScreenModel()
-        val uiState = createPresentUiState(
+        screenModel.scaffoldUiStateFlow.value = createPresentUiState(
             messages = createMessages(
                 count = 50,
                 latestMessageId = "message-50",
                 latestMessageIncoming = false,
             ),
-        )
-        screenModel.scaffoldUiStateFlow.value = uiState.copy(
-            composer = uiState.composer.copy(
-                simSelector = ConversationSimSelectorUiState(
-                    subscriptions = persistentListOf(testVerizonSubscription, testAttSubscription),
-                    selectedSubscription = testVerizonSubscription,
-                ),
+        ).copy(
+            simSelector = ConversationSimSelectorUiState(
+                subscriptions = persistentListOf(testVerizonSubscription, testAttSubscription),
+                selectedSubscription = testVerizonSubscription,
             ),
         )
 

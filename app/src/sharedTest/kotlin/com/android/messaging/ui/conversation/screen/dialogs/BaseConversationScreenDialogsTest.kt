@@ -2,7 +2,6 @@ package com.android.messaging.ui.conversation.screen.dialogs
 
 import com.android.common.test.helpers.targetContext
 import com.android.messaging.R
-import com.android.messaging.ui.conversation.composer.model.ConversationComposerUiState
 import com.android.messaging.ui.conversation.screen.BaseConversationScreenTest
 import com.android.messaging.ui.conversation.screen.ConversationScreenDialogs
 import com.android.messaging.ui.conversation.screen.ConversationScreenModel
@@ -41,9 +40,7 @@ internal abstract class BaseConversationScreenDialogsTest : BaseConversationScre
             attachmentLimitWarning = attachmentLimitWarning,
             isDeleteConversationConfirmationVisible = isDeleteConversationConfirmationVisible,
             isSubjectDialogVisible = isSubjectDialogVisible,
-            composer = ConversationComposerUiState(
-                subjectText = subjectText,
-            ),
+            subjectText = subjectText,
             selection = ConversationMessageSelectionUiState(
                 deleteConfirmation = deleteConfirmation,
             ),

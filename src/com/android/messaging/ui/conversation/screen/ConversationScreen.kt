@@ -17,6 +17,7 @@ import com.android.messaging.data.conversation.model.ParticipantId
 import com.android.messaging.data.conversation.model.metadata.ConversationComposerDisabledReason
 import com.android.messaging.ui.common.components.snackbar.MessagingSnackbarHost
 import com.android.messaging.ui.contact.model.AddContactRequest
+import com.android.messaging.ui.conversation.composer.model.ConversationComposerUiState
 import com.android.messaging.ui.conversation.composer.ui.ConversationComposerSection
 import com.android.messaging.ui.conversation.composer.ui.ConversationReadOnlyNotice
 import com.android.messaging.ui.conversation.composer.ui.ConversationSimSelectorSheet
@@ -55,6 +56,8 @@ internal fun ConversationScreen(
     val messageFieldFocusRequester = remember { FocusRequester() }
     val mediaPickerState = rememberConversationMediaPickerState()
     val scaffoldUiState by screenModel.scaffoldUiState.collectAsStateWithLifecycle()
+    // Read by the composer alone, so that typing doesn't recompose the rest of the screen.
+    val composerUiState = screenModel.composerUiState.collectAsStateWithLifecycle()
     val mediaPickerOverlayUiState by screenModel
         .mediaPickerOverlayUiState
         .collectAsStateWithLifecycle()
@@ -99,6 +102,7 @@ internal fun ConversationScreen(
             modifier = modifier,
             conversationId = conversationId,
             scaffoldUiState = scaffoldUiState,
+            composerUiState = { composerUiState.value },
             mediaPickerOverlayUiState = mediaPickerOverlayUiState,
             mediaPickerState = mediaPickerState,
             snackbarHostState = snackbarHostState,
@@ -129,6 +133,7 @@ internal fun ConversationScreenScaffold(
     modifier: Modifier = Modifier,
     conversationId: ConversationId?,
     uiState: ConversationScreenScaffoldUiState,
+    composerUiState: () -> ConversationComposerUiState,
     snackbarHostState: SnackbarHostState,
     isMediaPickerOpen: Boolean,
     messageFieldFocusRequester: FocusRequester,
@@ -143,7 +148,7 @@ internal fun ConversationScreenScaffold(
     onLockedAudioRecordingStartRequest: () -> Unit,
     screenModel: ConversationScreenModel,
 ) {
-    val isSimSelectorAvailable = uiState.composer.simSelector.isAvailable
+    val isSimSelectorAvailable = uiState.simSelector.isAvailable
     val simSheetState = rememberConversationSimSheetState(isAvailable = isSimSelectorAvailable)
     val showSimSelectorSheet = rememberShowSimSelectorSheetCallback(
         simSheetState = simSheetState,
@@ -165,7 +170,7 @@ internal fun ConversationScreenScaffold(
         },
         bottomBar = {
             ConversationScreenBottomBar(
-                uiState = uiState,
+                composerUiState = composerUiState,
                 isMediaPickerOpen = isMediaPickerOpen,
                 messageFieldFocusRequester = messageFieldFocusRequester,
                 onOpenContactPicker = onOpenContactPicker,
@@ -267,8 +272,8 @@ private fun ConversationScreenTopBar(
                 isUnarchiveVisible = uiState.canUnarchive,
                 isAddContactVisible = uiState.canAddContact,
                 isDeleteConversationVisible = uiState.canDeleteConversation,
-                isShowSubjectFieldVisible = uiState.canEditSubject,
-                simSelector = uiState.composer.simSelector,
+                isShowSubjectFieldVisible = uiState.isComposerEditable,
+                simSelector = uiState.simSelector,
                 onAddPeopleClick = onAddPeopleClick,
                 onCallClick = screenModel::onCallClick,
                 onArchiveClick = screenModel::onArchiveConversationClick,
@@ -286,7 +291,7 @@ private fun ConversationScreenTopBar(
 
 @Composable
 private fun ConversationScreenBottomBar(
-    uiState: ConversationScreenScaffoldUiState,
+    composerUiState: () -> ConversationComposerUiState,
     isMediaPickerOpen: Boolean,
     messageFieldFocusRequester: FocusRequester,
     onOpenContactPicker: () -> Unit,
@@ -300,14 +305,14 @@ private fun ConversationScreenBottomBar(
         return
     }
 
-    val disabledReason = uiState.composer.disabledReason
-    if (disabledReason == ConversationComposerDisabledReason.READ_ONLY_CONVERSATION) {
+    val uiState = composerUiState()
+    if (uiState.disabledReason == ConversationComposerDisabledReason.READ_ONLY_CONVERSATION) {
         ConversationReadOnlyNotice()
         return
     }
 
     ConversationComposerSection(
-        uiState = uiState.composer,
+        uiState = uiState,
         messageFieldFocusRequester = messageFieldFocusRequester,
         onContactAttachClick = onOpenContactPicker,
         onMediaPickerClick = onOpenMediaPicker,
@@ -333,12 +338,12 @@ private fun ConversationScreenSimSelectorSheet(
     uiState: ConversationScreenScaffoldUiState,
     onSimSelected: (ParticipantId) -> Unit,
 ) {
-    if (!simSheetState.isVisible || !uiState.composer.simSelector.isAvailable) {
+    if (!simSheetState.isVisible || !uiState.simSelector.isAvailable) {
         return
     }
 
     ConversationSimSelectorSheet(
-        uiState = uiState.composer.simSelector,
+        uiState = uiState.simSelector,
         onSimSelected = { selfParticipantId ->
             onSimSelected(selfParticipantId)
             simSheetState.dismiss()

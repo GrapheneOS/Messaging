@@ -186,7 +186,8 @@ internal fun readmeChatUiState(): ConversationScreenScaffoldUiState {
                 ),
             ),
         ),
-        composer = readmeComposer(),
+        isComposerEditable = true,
+        simSelector = readmeSimSelector(),
     )
 }
 
@@ -222,7 +223,8 @@ internal fun readmeGroupChatUiState(): ConversationScreenScaffoldUiState {
                 ),
             ),
         ),
-        composer = readmeComposer(),
+        isComposerEditable = true,
+        simSelector = readmeSimSelector(),
     )
 }
 
@@ -294,14 +296,18 @@ private fun contact(
     )
 }
 
-private fun readmeComposer(): ConversationComposerUiState {
-    val subscription = previewSubscription()
+internal fun readmeComposerUiState(): ConversationComposerUiState {
     return previewComposerUiState(messageText = "").copy(
         segmentCounter = null,
-        simSelector = ConversationSimSelectorUiState(
-            subscriptions = persistentListOf(subscription),
-            selectedSubscription = subscription,
-        ),
+        simSelector = readmeSimSelector(),
+    )
+}
+
+private fun readmeSimSelector(): ConversationSimSelectorUiState {
+    val subscription = previewSubscription()
+    return ConversationSimSelectorUiState(
+        subscriptions = persistentListOf(subscription),
+        selectedSubscription = subscription,
     )
 }
 

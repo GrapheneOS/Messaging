@@ -131,6 +131,7 @@ internal abstract class BaseConversationScreenTest {
             canAddContact = canAddContact,
             canDeleteConversation = canDeleteConversation,
             isDeleteConversationConfirmationVisible = isDeleteConversationConfirmationVisible,
+            isComposerEditable = true,
             metadata = ConversationMetadataUiState.Present(
                 title = "Weekend plan",
                 avatar = ConversationMetadataUiState.Avatar.Single(
@@ -149,12 +150,15 @@ internal abstract class BaseConversationScreenTest {
             messages = ConversationMessagesUiState.Present(
                 messages = messages.toPersistentList(),
             ),
-            composer = ConversationComposerUiState(
-                isMessageFieldEnabled = true,
-                isAttachmentActionEnabled = true,
-                isSendEnabled = true,
-            ),
             selection = selection,
+        )
+    }
+
+    protected fun createComposerUiState(): ConversationComposerUiState {
+        return ConversationComposerUiState(
+            isMessageFieldEnabled = true,
+            isAttachmentActionEnabled = true,
+            isSendEnabled = true,
         )
     }
 
@@ -204,6 +208,7 @@ internal abstract class BaseConversationScreenTest {
     protected fun createScreenModel(): ScreenModelHandle {
         val effectsFlow = MutableSharedFlow<ConversationScreenEffect>()
         val scaffoldUiStateFlow = MutableStateFlow(ConversationScreenScaffoldUiState())
+        val composerUiStateFlow = MutableStateFlow(createComposerUiState())
         val mediaPickerOverlayUiStateFlow = MutableStateFlow(
             ConversationMediaPickerOverlayUiState(),
         )
@@ -212,16 +217,19 @@ internal abstract class BaseConversationScreenTest {
         every { model.effects } returns effectsFlow
         every { model.navigationEvents } returns MutableSharedFlow()
         every { model.scaffoldUiState } returns scaffoldUiStateFlow
+        every { model.composerUiState } returns composerUiStateFlow
         every { model.mediaPickerOverlayUiState } returns mediaPickerOverlayUiStateFlow
 
         return ScreenModelHandle(
             model = model,
             scaffoldUiStateFlow = scaffoldUiStateFlow,
+            composerUiStateFlow = composerUiStateFlow,
         )
     }
 
     protected class ScreenModelHandle(
         val model: ConversationScreenModel,
         val scaffoldUiStateFlow: MutableStateFlow<ConversationScreenScaffoldUiState>,
+        val composerUiStateFlow: MutableStateFlow<ConversationComposerUiState>,
     )
 }
