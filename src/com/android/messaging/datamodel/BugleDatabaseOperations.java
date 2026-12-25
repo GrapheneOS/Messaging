@@ -348,6 +348,22 @@ public class BugleDatabaseOperations {
     }
 
     /**
+     * @return whether this is a 1:1 conversation with a blocked participant. Always false for a
+     *         group, which has no single other participant.
+     */
+    private static boolean isConversationWithBlockedParticipant(final DatabaseWrapper db,
+            final String conversationId) {
+        final String destination;
+        try (Cursor cursor = db.query(DatabaseHelper.CONVERSATIONS_TABLE,
+                new String[] { ConversationColumns.OTHER_PARTICIPANT_NORMALIZED_DESTINATION },
+                ConversationColumns._ID + "=?", new String[] { conversationId },
+                null, null, null)) {
+            destination = cursor.moveToFirst() ? cursor.getString(0) : null;
+        }
+        return !TextUtils.isEmpty(destination) && isBlockedDestination(db, destination);
+    }
+
+    /**
      * Create a conversation in the local DB based on the message's thread id.
      *
      * It's up to the caller to make sure that this is all inside a transaction.  It will return
@@ -570,8 +586,9 @@ public class BugleDatabaseOperations {
         }
 
         // When the conversation gets updated with new messages, unarchive the conversation unless
-        // the sender is blocked, or we have been told to keep it archived.
-        if (!keepArchived) {
+        // it is a 1:1 conversation with a blocked participant, whichever side the message is from,
+        // or we have been told to keep it archived.
+        if (!keepArchived && !isConversationWithBlockedParticipant(dbWrapper, conversationId)) {
             values.put(ConversationColumns.ARCHIVE_STATUS, 0);
         }
 
