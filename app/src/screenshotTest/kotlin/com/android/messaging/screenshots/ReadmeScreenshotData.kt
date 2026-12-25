@@ -259,7 +259,7 @@ private fun listItem(
         isDraft = isDraft,
     )
     return item.copy(
-        avatar = item.avatar.copy(normalizedDestination = destination, subtitle = destination),
+        avatar = item.avatar.copy(normalizedDestination = destination),
         timestampMillis = timestamp,
     )
 }

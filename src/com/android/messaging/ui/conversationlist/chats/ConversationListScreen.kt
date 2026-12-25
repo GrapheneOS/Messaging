@@ -46,8 +46,10 @@ import com.android.messaging.ui.conversationlist.common.item.ConversationListIte
 import com.android.messaging.ui.conversationlist.common.list.conversationRowHorizontalPadding
 import com.android.messaging.ui.conversationlist.common.pane.listPaneContentColor
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItems
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel as Model
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.core.MessagingPreviewTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -77,14 +79,10 @@ internal fun ConversationListScreen(
     var pendingBlockDestination by remember { mutableStateOf<String?>(null) }
     var pendingSnooze by remember { mutableStateOf(false) }
 
-    LifecycleResumeEffect(screenModel) {
-        screenModel.onAction(Action.ScreenResumed)
-        onPauseOrDispose { screenModel.onAction(Action.ScreenPaused) }
-    }
-
-    LaunchedEffect(openedConversationId) {
-        screenModel.onAction(Action.OpenedConversationChanged(openedConversationId))
-    }
+    ConversationListVisibilityEffects(
+        screenModel = screenModel,
+        openedConversationId = openedConversationId,
+    )
 
     ConversationListNavEvents(
         navigationEvents = screenModel.navigationEvents,
@@ -110,6 +108,7 @@ internal fun ConversationListScreen(
         snackbarHostState = snackbarHostState,
         pinAnimationController = pinAnimationController,
         onAction = screenModel::onAction,
+        resolveQuickActions = screenModel::resolveQuickActions,
         onDeleteClick = { pendingDelete = true },
         onSnoozeClick = { pendingSnooze = true },
         modifier = modifier.fillMaxSize(),
@@ -132,12 +131,28 @@ internal fun ConversationListScreen(
 }
 
 @Composable
+private fun ConversationListVisibilityEffects(
+    screenModel: ConversationListScreenModel,
+    openedConversationId: ConversationId?,
+) {
+    LifecycleResumeEffect(screenModel) {
+        screenModel.onAction(Action.ScreenResumed)
+        onPauseOrDispose { screenModel.onAction(Action.ScreenPaused) }
+    }
+
+    LaunchedEffect(openedConversationId) {
+        screenModel.onAction(Action.OpenedConversationChanged(openedConversationId))
+    }
+}
+
+@Composable
 private fun ConversationListScaffoldWithPinOverlay(
     uiState: State,
     listState: LazyListState,
     snackbarHostState: SnackbarHostState,
     pinAnimationController: OverlayReorderAnimationController<Model, ConversationId>,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     onDeleteClick: () -> Unit,
     onSnoozeClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -155,19 +170,24 @@ private fun ConversationListScaffoldWithPinOverlay(
             snackbarHostState = snackbarHostState,
             pinAnimationController = pinAnimationController,
             onAction = onAction,
+            resolveQuickActions = resolveQuickActions,
             onDeleteClick = onDeleteClick,
             onSnoozeClick = onSnoozeClick,
             onScrollToTop = { onAction(Action.ScrollToTopClicked) },
             modifier = Modifier.fillMaxSize(),
         )
 
-        ConversationListPinOverlay(pinAnimationController)
+        ConversationListPinOverlay(
+            controller = pinAnimationController,
+            resolveQuickActions = resolveQuickActions,
+        )
     }
 }
 
 @Composable
 private fun ConversationListPinOverlay(
     controller: OverlayReorderAnimationController<Model, ConversationId>,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
 ) {
     OverlayReorderAnimation(controller = controller) { item ->
         ConversationListItemRow(
@@ -175,6 +195,7 @@ private fun ConversationListPinOverlay(
             modifier = Modifier.conversationRowHorizontalPadding(horizontalSafeDrawingInsets()),
             onClick = {},
             onLongClick = {},
+            resolveQuickActions = { resolveQuickActions(item) },
         )
     }
 }
@@ -272,6 +293,7 @@ internal fun ConversationListScaffold(
     snackbarHostState: SnackbarHostState,
     pinAnimationController: OverlayReorderAnimationController<Model, ConversationId>?,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     onDeleteClick: () -> Unit,
     onSnoozeClick: () -> Unit,
     onScrollToTop: () -> Unit,
@@ -334,6 +356,7 @@ internal fun ConversationListScaffold(
                 isSelectionMode = isSelectionMode,
                 pinAnimationController = pinAnimationController,
                 onAction = onAction,
+                resolveQuickActions = resolveQuickActions,
                 onScrollToTop = onScrollToTop,
             )
         }
@@ -348,6 +371,7 @@ private fun BoxScope.ConversationListPaneContent(
     isSelectionMode: Boolean,
     pinAnimationController: OverlayReorderAnimationController<Model, ConversationId>?,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     onScrollToTop: () -> Unit,
 ) {
     when {
@@ -358,6 +382,7 @@ private fun BoxScope.ConversationListPaneContent(
                 content = uiState.search.content,
                 scaffoldContentPadding = contentPadding,
                 onAction = onAction,
+                resolveQuickActions = resolveQuickActions,
             )
         }
 
@@ -366,6 +391,7 @@ private fun BoxScope.ConversationListPaneContent(
                 content = uiState.content,
                 listState = listState,
                 onAction = onAction,
+                resolveQuickActions = resolveQuickActions,
                 scaffoldContentPadding = contentPadding,
                 isSelectionMode = isSelectionMode,
                 fabBottomReserve = FabBottomReserve,
@@ -463,6 +489,7 @@ private fun ConversationListScaffoldItemsPreview() {
             snackbarHostState = remember { SnackbarHostState() },
             pinAnimationController = null,
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             onDeleteClick = {},
             onSnoozeClick = {},
             onScrollToTop = {},
@@ -483,6 +510,7 @@ private fun ConversationListScaffoldEmptyPreview() {
             snackbarHostState = remember { SnackbarHostState() },
             pinAnimationController = null,
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             onDeleteClick = {},
             onSnoozeClick = {},
             onScrollToTop = {},

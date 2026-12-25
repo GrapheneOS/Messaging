@@ -20,6 +20,7 @@ import com.android.messaging.ui.conversationlist.common.item.ConversationSwipeKi
 import com.android.messaging.ui.conversationlist.common.support.CONVERSATION_LIST_TEST_TAG
 import com.android.messaging.ui.conversationlist.common.support.conversationListItemTestTag
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
 import com.android.messaging.ui.core.AppTheme
 import kotlinx.collections.immutable.persistentSetOf
@@ -117,6 +118,7 @@ internal class ConversationListItemsPinAnimationTest {
                         startToEnd = ConversationSwipeKind.ToggleRead,
                         endToStart = ConversationSwipeKind.Archive,
                     ),
+                    resolveQuickActions = ::previewConversationListQuickActions,
                     onItemEvent = {},
                 )
             }

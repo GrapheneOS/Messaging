@@ -12,6 +12,7 @@ import com.android.messaging.sms.cleanseMmsSubject
 import com.android.messaging.ui.conversationlist.model.ConversationListAvatarUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListPreviewUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListSnippetUiModel
 import com.android.messaging.util.ContentType
 import com.android.messaging.util.OsUtil
@@ -24,6 +25,8 @@ internal interface ConversationListItemUiMapper {
         isSelected: Boolean,
         isOpened: Boolean,
     ): ConversationListItemUiModel
+
+    fun mapQuickActions(item: ConversationListItemUiModel): ConversationListQuickActionsUiModel
 }
 
 internal class ConversationListItemUiMapperImpl @Inject constructor(
@@ -43,6 +46,21 @@ internal class ConversationListItemUiMapperImpl @Inject constructor(
         return item.toItemUiModel(
             isSelected = isSelected,
             isOpened = isOpened,
+        )
+    }
+
+    override fun mapQuickActions(
+        item: ConversationListItemUiModel,
+    ): ConversationListQuickActionsUiModel {
+        val oneOnOneDestination = item.avatar.normalizedDestination
+            .takeIf { !item.avatar.isGroup }
+
+        return ConversationListQuickActionsUiModel(
+            // Only worth a second line when the title is a contact name, not the same number
+            subtitle = oneOnOneDestination
+                ?.let(phoneNumberFormatter::formatForDisplay)
+                ?.takeIf { it != item.title },
+            canCall = canPlacePhoneCall(oneOnOneDestination),
         )
     }
 
@@ -83,7 +101,6 @@ internal class ConversationListItemUiMapperImpl @Inject constructor(
     }
 
     private fun ConversationListItem.toAvatar(): ConversationListAvatarUiModel {
-        val isOneOnOne = !participant.isGroup
         val destination = participant.otherNormalizedDestination?.takeIf(String::isNotBlank)
         val canShowContact = canShowOrAddContact(
             isGroup = participant.isGroup,
@@ -98,12 +115,6 @@ internal class ConversationListItemUiMapperImpl @Inject constructor(
             lookupKey = participant.lookupKey,
             normalizedDestination = destination,
             isGroup = participant.isGroup,
-            // Only worth a second line when the title is a contact name, not the same number
-            subtitle = destination
-                ?.takeIf { isOneOnOne }
-                ?.let(phoneNumberFormatter::formatForDisplay)
-                ?.takeIf { it != title },
-            canCall = isOneOnOne && canPlacePhoneCall(destination),
             canShowContact = canShowContact,
             isContactSaved = isContactSaved(
                 contactId = participant.contactId,

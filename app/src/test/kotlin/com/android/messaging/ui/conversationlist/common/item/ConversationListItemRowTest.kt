@@ -6,19 +6,28 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.android.common.test.helpers.targetContext
 import com.android.messaging.FactoryTestAccess
+import com.android.messaging.R
 import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.testutil.installTestFactory
 import com.android.messaging.ui.common.components.LocalIsListDetailPane
 import com.android.messaging.ui.conversationlist.common.support.conversationListItemTestTag
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.core.AppTheme
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -104,6 +113,41 @@ internal class ConversationListItemRowTest {
         assertColorEquals(expected = colorScheme.surfaceContainerLow, actual = rowContainerColor())
     }
 
+    @Test
+    fun avatarTap_asksForQuickActionsOnlyThenAndShowsThem() {
+        val resolveQuickActions = mockk<() -> ConversationListQuickActionsUiModel>()
+        every { resolveQuickActions() } returns quickActions()
+
+        composeTestRule.setContent {
+            AppTheme {
+                ConversationListItemRow(
+                    item = rowItem(),
+                    onClick = {},
+                    onLongClick = {},
+                    onAvatarCallClick = {},
+                    resolveQuickActions = resolveQuickActions,
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        verify(exactly = 0) { resolveQuickActions() }
+
+        composeTestRule
+            .onNodeWithContentDescription(
+                targetContext.getString(
+                    R.string.conversation_list_show_conversation_actions,
+                    TITLE,
+                ),
+            )
+            .performClick()
+
+        composeTestRule.onNodeWithText(SUBTITLE).assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription(targetContext.getString(R.string.action_call))
+            .assertIsDisplayed()
+        verify(exactly = 1) { resolveQuickActions() }
+    }
+
     private fun setRow(
         item: ConversationListItemUiModel,
         isListDetailPane: Boolean,
@@ -119,6 +163,7 @@ internal class ConversationListItemRowTest {
                         item = item,
                         onClick = {},
                         onLongClick = {},
+                        resolveQuickActions = ::quickActions,
                     )
                 }
             }
@@ -142,10 +187,14 @@ internal class ConversationListItemRowTest {
         assertEquals(expected.toArgb(), actual.toArgb())
     }
 
+    private fun quickActions(): ConversationListQuickActionsUiModel {
+        return ConversationListQuickActionsUiModel(subtitle = SUBTITLE, canCall = true)
+    }
+
     private fun rowItem(isSelected: Boolean = false): ConversationListItemUiModel {
         return previewConversationListItem(
             conversationId = ROW_ID,
-            title = "Ada Lovelace",
+            title = TITLE,
             snippetText = "Sounds good, thanks!",
             isSelected = isSelected,
         )
@@ -153,6 +202,8 @@ internal class ConversationListItemRowTest {
 
     private companion object {
         private val ROW_ID = ConversationId("row")
+        private const val TITLE = "Ada Lovelace"
+        private const val SUBTITLE = "+1 555-0123"
         private val CONTAINER_SAMPLE_INSET = 4.dp
     }
 }

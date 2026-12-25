@@ -249,6 +249,7 @@ internal class ConversationListNewestConversationVisibilityTest {
         return ConversationListViewModel(
             repository = repository,
             uiStateMapper = uiStateMapper,
+            itemUiMapper = mockk(relaxed = true),
             selectionDelegate = selectionDelegate,
             actionsDelegate = mockk(relaxed = true),
             optimisticSnapshotDelegate = optimisticSnapshotDelegate,

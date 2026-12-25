@@ -38,8 +38,10 @@ import com.android.messaging.ui.common.text.highlightedText
 import com.android.messaging.ui.conversationlist.common.pane.listPaneHighlightedItemColor
 import com.android.messaging.ui.conversationlist.common.support.conversationListItemTestTag
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListPreviewUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.core.MessagingPreviewColumn
 import com.android.messaging.util.Dates
 import kotlinx.collections.immutable.ImmutableList
@@ -50,6 +52,7 @@ internal fun ConversationListItemRow(
     item: ConversationListItemUiModel,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
+    resolveQuickActions: () -> ConversationListQuickActionsUiModel,
     modifier: Modifier = Modifier,
     titleMatchRanges: ImmutableList<IntRange> = persistentListOf(),
     isArchivedBadgeVisible: Boolean = false,
@@ -70,6 +73,7 @@ internal fun ConversationListItemRow(
                 onCallClick = onAvatarCallClick,
                 onContactClick = onAvatarContactClick,
                 onInfoClick = onAvatarInfoClick,
+                resolveQuickActions = resolveQuickActions,
             )
         },
         titleContent = {
@@ -309,26 +313,22 @@ private fun ConversationListMessageStatus.isDraftOrUnknown(): Boolean {
 private fun ConversationListItemRowPreview() {
     MessagingPreviewColumn {
         Column(verticalArrangement = Arrangement.spacedBy(space = 2.dp)) {
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("unread"),
                     title = "Jane Doe",
                     snippetText = "Are we still on for tomorrow?",
                     isUnread = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("read"),
                     title = "Ada Lovelace",
                     snippetText = "Sounds good, thanks!",
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("draft"),
                     title = "Grace Hopper",
@@ -336,10 +336,8 @@ private fun ConversationListItemRowPreview() {
                     status = ConversationListMessageStatus.Draft,
                     isDraft = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("sending"),
                     title = "Amelia Brown",
@@ -347,10 +345,8 @@ private fun ConversationListItemRowPreview() {
                     status = ConversationListMessageStatus.Sending,
                     isOutgoing = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("failed"),
                     title = "Marina Silva",
@@ -358,8 +354,6 @@ private fun ConversationListItemRowPreview() {
                     status = ConversationListMessageStatus.Failed(rawTelephonyStatus = 0),
                     isOutgoing = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
         }
     }
@@ -370,7 +364,7 @@ private fun ConversationListItemRowPreview() {
 private fun ConversationListItemRowBadgesPreview() {
     MessagingPreviewColumn {
         Column(verticalArrangement = Arrangement.spacedBy(space = 2.dp)) {
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("muted_group"),
                     title = "Weekend plans",
@@ -379,60 +373,48 @@ private fun ConversationListItemRowBadgesPreview() {
                     isMuted = true,
                     isUnread = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("snoozed"),
                     title = "Liam Carter",
                     snippetText = "Let's catch up later",
                     isSnoozed = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("enterprise"),
                     title = "Alex Appleseed",
                     snippetText = "The report is ready for review",
                     isEnterprise = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("selected"),
                     title = "Brian Cohen",
                     snippetText = "Happy birthday!",
                     isSelected = true,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("subject"),
                     title = "Maria Tamm",
                     snippetText = "Check out the details below",
                     subject = "Meeting agenda",
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("audio"),
                     title = "Sara Lindberg",
                     snippetText = null,
                     preview = ConversationListPreviewUiModel.Audio,
                 ),
-                onClick = {},
-                onLongClick = {},
             )
-            ConversationListItemRow(
+            PreviewConversationListItemRow(
                 item = previewConversationListItem(
                     conversationId = ConversationId("picture"),
                     title = "Tomas Kask",
@@ -443,9 +425,17 @@ private fun ConversationListItemRowBadgesPreview() {
                         contentType = "image/jpeg",
                     ),
                 ),
-                onClick = {},
-                onLongClick = {},
             )
         }
     }
+}
+
+@Composable
+private fun PreviewConversationListItemRow(item: ConversationListItemUiModel) {
+    ConversationListItemRow(
+        item = item,
+        onClick = {},
+        onLongClick = {},
+        resolveQuickActions = { previewConversationListQuickActions(item = item) },
+    )
 }

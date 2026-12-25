@@ -315,7 +315,6 @@ internal class ConversationListUiStateMapperImplTest {
         )
 
         val avatar = singleItem(state).avatar
-        assertTrue(avatar.canCall)
         assertTrue(avatar.canShowContact)
         assertTrue(avatar.isContactSaved)
         assertEquals("+1555000a", avatar.normalizedDestination)

@@ -35,6 +35,7 @@ import com.android.messaging.ui.conversationlist.common.support.AppearanceAnimat
 import com.android.messaging.ui.conversationlist.common.support.CONVERSATION_LIST_TEST_TAG
 import com.android.messaging.ui.conversationlist.common.support.rememberAppearanceAnimationTokens
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel as Model
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 
@@ -60,6 +61,7 @@ internal fun ConversationListItems(
     fabBottomReserve: Dp,
     pinAnimationController: OverlayReorderAnimationController<Model, ConversationId>?,
     swipeSpec: ConversationListSwipeSpec,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     onItemEvent: (ConversationListItemEvent) -> Unit,
 ) {
     val rowHorizontalInsets = horizontalSafeDrawingInsets()
@@ -115,6 +117,7 @@ internal fun ConversationListItems(
                     }
                 },
                 swipeSpec = swipeSpec,
+                resolveQuickActions = resolveQuickActions,
                 onItemEvent = onItemEvent,
             )
         }
@@ -131,6 +134,7 @@ private fun LazyItemScope.ConversationListRow(
     pinAnimationController: OverlayReorderAnimationController<Model, ConversationId>?,
     onAppearanceAnimationFinished: () -> Unit,
     swipeSpec: ConversationListSwipeSpec,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     onItemEvent: (ConversationListItemEvent) -> Unit,
 ) {
     val isHiddenByPinAnimation = pinAnimationController?.isItemHidden(item.conversationId) == true
@@ -182,6 +186,7 @@ private fun LazyItemScope.ConversationListRow(
             item = item,
             isSelectionMode = isSelectionMode,
             horizontalInsets = horizontalInsets,
+            resolveQuickActions = resolveQuickActions,
             onItemEvent = onItemEvent,
         )
     }
@@ -192,6 +197,7 @@ private fun ConversationListItemContent(
     item: Model,
     isSelectionMode: Boolean,
     horizontalInsets: PaddingValues,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     onItemEvent: (ConversationListItemEvent) -> Unit,
 ) {
     val destination = item.avatar.normalizedDestination
@@ -213,13 +219,14 @@ private fun ConversationListItemContent(
             if (destination != null) {
                 onItemEvent(ConversationListItemEvent.AvatarCallClicked(destination))
             }
-        }.takeIf { item.avatar.canCall },
+        },
         onAvatarContactClick = {
             onItemEvent(ConversationListItemEvent.AvatarContactClicked(item))
         }.takeIf { item.avatar.canShowContact },
         onAvatarInfoClick = {
             onItemEvent(ConversationListItemEvent.AvatarInfoClicked(item.conversationId))
         },
+        resolveQuickActions = { resolveQuickActions(item) },
     )
 }
 

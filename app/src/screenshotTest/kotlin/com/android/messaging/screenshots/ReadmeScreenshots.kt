@@ -68,6 +68,7 @@ import com.android.messaging.ui.conversation.screen.ConversationScreenModel
 import com.android.messaging.ui.conversation.screen.ConversationScreenScaffold
 import com.android.messaging.ui.conversation.screen.model.ConversationScreenScaffoldUiState
 import com.android.messaging.ui.conversationlist.chats.ConversationListScaffold
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.core.MessagingPreviewTheme
 import com.android.tools.screenshot.PreviewTest
 import java.io.File
@@ -211,6 +212,7 @@ private fun ConversationList() {
             snackbarHostState = SnackbarHostState(),
             pinAnimationController = null,
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             onDeleteClick = {},
             onSnoozeClick = {},
             onScrollToTop = {},
