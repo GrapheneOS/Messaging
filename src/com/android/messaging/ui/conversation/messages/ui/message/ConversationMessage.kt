@@ -53,6 +53,7 @@ internal fun ConversationMessage(
     isSelected: Boolean = false,
     isSelectionMode: Boolean = false,
     isHighlighted: Boolean = false,
+    isTouchExplorationEnabled: Boolean = rememberIsTouchExplorationEnabled(),
     showIncomingParticipantIdentity: Boolean = true,
     youTubeLinkPreviewsEnabled: Boolean = false,
     simDisplayName: String? = null,
@@ -84,8 +85,6 @@ internal fun ConversationMessage(
                 )
             },
     ) {
-        val isTouchExplorationEnabled = rememberIsTouchExplorationEnabled()
-
         ConversationMessageSelectionScope(
             conversationId = message.conversationId,
             messageId = message.messageId,

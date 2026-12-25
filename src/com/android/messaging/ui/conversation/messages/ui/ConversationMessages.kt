@@ -38,6 +38,7 @@ import com.android.messaging.ui.conversation.messages.ui.attachment.OnConversati
 import com.android.messaging.ui.conversation.messages.ui.message.ConversationMessage
 import com.android.messaging.ui.conversation.messages.ui.message.conversationMessageDisplayEpochDay
 import com.android.messaging.ui.conversation.messages.ui.message.formatDateSeparatorText
+import com.android.messaging.ui.conversation.messages.ui.message.rememberIsTouchExplorationEnabled
 import com.android.messaging.ui.conversation.messages.ui.message.resolveConversationMessageSimDisplayName
 import com.android.messaging.ui.conversation.messages.ui.text.LocalConversationMessageLinkOpeningMode
 import com.android.messaging.ui.conversation.preview.previewMessages
@@ -107,6 +108,7 @@ internal fun ConversationMessages(
         subscriptions = subscriptions,
     )
     val isSelectionMode = selectedMessageIds.isNotEmpty()
+    val isTouchExplorationEnabled = rememberIsTouchExplorationEnabled()
     val shouldShowSendSimIndicator = conversationMessagesLeadingItemCount(
         currentSendSimDisplayName = currentSendSimDisplayName,
     ) > 0
@@ -137,6 +139,7 @@ internal fun ConversationMessages(
                 selectedMessageIds = selectedMessageIds,
                 highlightedMessageId = highlightedMessageId,
                 isSelectionMode = isSelectionMode,
+                isTouchExplorationEnabled = isTouchExplorationEnabled,
                 showIncomingParticipantIdentity = showIncomingParticipantIdentity,
                 youTubeLinkPreviewsEnabled = youTubeLinkPreviewsEnabled,
                 simDisplayNameByParticipantId = simDisplayNameByParticipantId,
@@ -171,6 +174,7 @@ private fun LazyListScope.conversationMessageItems(
     selectedMessageIds: ImmutableSet<MessageId>,
     highlightedMessageId: MessageId?,
     isSelectionMode: Boolean,
+    isTouchExplorationEnabled: Boolean,
     showIncomingParticipantIdentity: Boolean,
     youTubeLinkPreviewsEnabled: Boolean,
     simDisplayNameByParticipantId: ImmutableMap<ParticipantId, String>,
@@ -204,6 +208,7 @@ private fun LazyListScope.conversationMessageItems(
             isSelectionMode = isSelectionMode,
             isSelected = selectedMessageIds.contains(message.messageId),
             isHighlighted = message.messageId == highlightedMessageId,
+            isTouchExplorationEnabled = isTouchExplorationEnabled,
             showIncomingParticipantIdentity = showIncomingParticipantIdentity,
             youTubeLinkPreviewsEnabled = youTubeLinkPreviewsEnabled,
             simDisplayNameByParticipantId = simDisplayNameByParticipantId,
@@ -327,6 +332,7 @@ private fun ConversationMessagesItem(
     isSelectionMode: Boolean,
     isSelected: Boolean,
     isHighlighted: Boolean,
+    isTouchExplorationEnabled: Boolean,
     showIncomingParticipantIdentity: Boolean,
     youTubeLinkPreviewsEnabled: Boolean,
     simDisplayNameByParticipantId: ImmutableMap<ParticipantId, String>,
@@ -365,6 +371,7 @@ private fun ConversationMessagesItem(
             isSelected = isSelected,
             isSelectionMode = isSelectionMode,
             isHighlighted = isHighlighted,
+            isTouchExplorationEnabled = isTouchExplorationEnabled,
             message = message,
             showIncomingParticipantIdentity = showIncomingParticipantIdentity,
             youTubeLinkPreviewsEnabled = youTubeLinkPreviewsEnabled,
