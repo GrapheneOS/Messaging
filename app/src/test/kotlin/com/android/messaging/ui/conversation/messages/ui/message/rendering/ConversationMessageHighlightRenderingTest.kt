@@ -68,6 +68,19 @@ internal class ConversationMessageHighlightRenderingTest {
     }
 
     @Test
+    fun conversationMessage_highlightStarted_tintsTheBubbleAlreadyShown() {
+        var isHighlighted by mutableStateOf(false)
+        setMessagesContent(message = ::textMessage, isHighlighted = { isHighlighted })
+        val plainBubblePixel = bubbleEndPixel(messageId = PLAIN_MESSAGE_ID)
+        assertEquals(plainBubblePixel, bubbleEndPixel(messageId = HIGHLIGHTED_MESSAGE_ID))
+
+        composeTestRule.runOnIdle { isHighlighted = true }
+        composeTestRule.waitForIdle()
+
+        assertNotEquals(plainBubblePixel, bubbleEndPixel(messageId = HIGHLIGHTED_MESSAGE_ID))
+    }
+
+    @Test
     fun conversationMessage_highlightEnded_fadesTheBubbleBackToItsOwnColor() {
         var isHighlighted by mutableStateOf(true)
         setMessagesContent(message = ::textMessage, isHighlighted = { isHighlighted })
