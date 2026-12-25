@@ -225,11 +225,11 @@ class RecipientPickerDelegateNumberMatchingTest {
     private fun contactsRepositoryFinding(query: String, contact: Contact): ContactsRepository {
         val contactsRepository = mockk<ContactsRepository>()
         every {
-            contactsRepository.searchContacts(query = query, offset = 0)
+            contactsRepository.searchContacts(query = query)
         } returns flowOf(
             ContactsPage(
                 contacts = persistentListOf(contact),
-                nextOffset = null,
+                continuation = null,
             ),
         )
 

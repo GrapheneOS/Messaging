@@ -3,6 +3,7 @@ package com.android.messaging.ui.recipientselection.delegate
 import androidx.lifecycle.SavedStateHandle
 import com.android.messaging.data.contact.formatter.ContactDestinationFormatter
 import com.android.messaging.data.contact.model.Contact
+import com.android.messaging.data.contact.model.ContactsContinuation
 import com.android.messaging.data.contact.model.ContactsPage
 import com.android.messaging.data.contact.repository.ContactsRepository
 import com.android.messaging.data.phone.formatter.PhoneNumberFormatter
@@ -24,6 +25,7 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -86,7 +88,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
     private var searchSession = ContactSearchSession(
         query = queryFlow.value,
         hasCompletedInitialLoad = false,
-        nextPageOffset = null,
+        continuation = null,
     )
 
     private val searchSessionMutex = Mutex()
@@ -180,7 +182,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
             currentSearchSession.copy(
                 query = initialSearchResult.query,
                 hasCompletedInitialLoad = true,
-                nextPageOffset = initialSearchResult.page.nextOffset,
+                continuation = initialSearchResult.page.continuation,
             )
         }
 
@@ -197,7 +199,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
         updateSearchSession { currentSearchSession ->
             currentSearchSession.copy(
                 query = query,
-                nextPageOffset = null,
+                continuation = null,
             )
         }
 
@@ -215,6 +217,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
 
     private suspend fun applySearchStartedState() {
         val shouldShowInitialLoader = searchSessionMutex.withLock {
+            searchSession = searchSession.copy(continuation = null)
             !searchSession.hasCompletedInitialLoad
         }
 
@@ -232,8 +235,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
         searchInputs: SearchInputs,
     ): InitialSearchResult {
         val page = loadContactsPage(
-            query = searchInputs.query,
-            offset = 0,
+            pageFlow = contactsRepository.searchContacts(query = searchInputs.query),
             excludedDestinations = searchInputs.excludedDestinations,
         )
 
@@ -244,46 +246,38 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
     }
 
     private suspend fun loadContactsPage(
-        query: String,
-        offset: Int,
+        pageFlow: Flow<ContactsPage>,
         excludedDestinations: Set<String>,
     ): ContactsPage {
-        var nextOffset: Int? = offset
-        val visibleContacts = mutableListOf<Contact>()
+        var page = pageFlow
+            .first()
+            .withoutDestinations(excludedDestinations = excludedDestinations)
+        var continuation = page.continuation
 
-        while (nextOffset != null) {
-            val rawPage = contactsRepository
-                .searchContacts(
-                    query = query,
-                    offset = nextOffset,
-                )
+        while (page.contacts.isEmpty() && continuation != null) {
+            page = contactsRepository
+                .loadNextPage(continuation = continuation)
                 .first()
+                .withoutDestinations(excludedDestinations = excludedDestinations)
+            continuation = page.continuation
+        }
 
-            rawPage.contacts.forEach { contact ->
-                val filtered = filterExcludedDestinations(
+        return page
+    }
+
+    private fun ContactsPage.withoutDestinations(
+        excludedDestinations: Set<String>,
+    ): ContactsPage {
+        val visibleContacts = contacts
+            .mapNotNull { contact ->
+                filterExcludedDestinations(
                     contact = contact,
                     excludedDestinations = excludedDestinations,
                 )
-
-                if (filtered != null) {
-                    visibleContacts.add(filtered)
-                }
             }
+            .toImmutableList()
 
-            if (visibleContacts.isNotEmpty() || rawPage.nextOffset == null) {
-                return ContactsPage(
-                    contacts = visibleContacts.toImmutableList(),
-                    nextOffset = rawPage.nextOffset,
-                )
-            }
-
-            nextOffset = rawPage.nextOffset
-        }
-
-        return ContactsPage(
-            contacts = persistentListOf(),
-            nextOffset = null,
-        )
+        return copy(contacts = visibleContacts)
     }
 
     private fun filterExcludedDestinations(
@@ -316,7 +310,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
                     excludedDestinations = excludedDestinationsFlow.value,
                 ),
                 itemsQuery = result.query,
-                canLoadMore = result.page.nextOffset != null,
+                canLoadMore = result.page.continuation != null,
                 hasContactsPermission = true,
                 isLoading = false,
                 isLoadingMore = false,
@@ -333,12 +327,12 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
 
             else -> {
                 searchSessionMutex.withLock {
-                    val nextPageOffset = searchSession.nextPageOffset ?: return@withLock null
+                    val continuation = searchSession.continuation ?: return@withLock null
 
                     LoadMoreRequest(
                         query = searchSession.query,
                         excludedDestinations = excludedDestinationsFlow.value,
-                        offset = nextPageOffset,
+                        continuation = continuation,
                     )
                 }
             }
@@ -349,23 +343,16 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
         applyLoadMoreStartedState()
 
         val nextPage = loadContactsPage(
-            query = request.query,
-            offset = request.offset,
+            pageFlow = contactsRepository.loadNextPage(continuation = request.continuation),
             excludedDestinations = request.excludedDestinations,
         )
 
-        if (!isLoadMoreRequestCurrent(request = request)) {
-            applyLoadMoreStoppedState()
-            return
-        }
+        val isRequestCurrent = continueSearchSession(request = request, nextPage = nextPage)
 
-        updateSearchSession { currentSearchSession ->
-            currentSearchSession.copy(
-                nextPageOffset = nextPage.nextOffset,
-            )
+        when {
+            isRequestCurrent -> applyLoadMoreResult(query = request.query, page = nextPage)
+            else -> applyLoadMoreStoppedState()
         }
-
-        applyLoadMoreResult(query = request.query, page = nextPage)
     }
 
     private fun applyLoadMoreStartedState() {
@@ -376,13 +363,25 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
         }
     }
 
-    private suspend fun isLoadMoreRequestCurrent(request: LoadMoreRequest): Boolean {
-        val currentSessionQuery = searchSessionMutex.withLock {
-            searchSession.query
-        }
+    /**
+     * Moves the session past [nextPage] unless a newer search has replaced the listing it is from.
+     * Comparing queries isn't enough: a refresh keeps the query, and the rest of the older listing
+     * must not follow the refreshed contacts.
+     */
+    private suspend fun continueSearchSession(
+        request: LoadMoreRequest,
+        nextPage: ContactsPage,
+    ): Boolean {
+        return searchSessionMutex.withLock {
+            val isRequestCurrent = searchSession.continuation === request.continuation &&
+                _state.value.query == request.query
 
-        return currentSessionQuery == request.query &&
-            _state.value.query == request.query
+            if (isRequestCurrent) {
+                searchSession = searchSession.copy(continuation = nextPage.continuation)
+            }
+
+            isRequestCurrent
+        }
     }
 
     private fun applyLoadMoreStoppedState() {
@@ -413,7 +412,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
 
             currentState.copy(
                 items = visibleItems,
-                canLoadMore = page.nextOffset != null,
+                canLoadMore = page.continuation != null,
                 isLoadingMore = false,
             )
         }
@@ -569,13 +568,13 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
     private data class LoadMoreRequest(
         val query: String,
         val excludedDestinations: Set<String>,
-        val offset: Int,
+        val continuation: ContactsContinuation,
     )
 
     private data class ContactSearchSession(
         val query: String,
         val hasCompletedInitialLoad: Boolean,
-        val nextPageOffset: Int?,
+        val continuation: ContactsContinuation?,
     )
 
     private data class SearchInputs(
