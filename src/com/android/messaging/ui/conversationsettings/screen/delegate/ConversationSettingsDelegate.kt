@@ -10,6 +10,7 @@ import com.android.messaging.data.conversationsettings.repository.ConversationSe
 import com.android.messaging.data.subscription.repository.SubscriptionsRepository
 import com.android.messaging.datamodel.ParticipantRefresh
 import com.android.messaging.di.core.ApplicationCoroutineScope
+import com.android.messaging.di.core.DefaultDispatcher
 import com.android.messaging.domain.conversation.usecase.action.ArchiveConversation
 import com.android.messaging.domain.conversation.usecase.action.UnarchiveConversation
 import com.android.messaging.domain.conversationsettings.usecase.SetConversationSelfParticipantId
@@ -18,6 +19,7 @@ import com.android.messaging.ui.conversationsettings.screen.CONVERSATION_SETTING
 import com.android.messaging.ui.conversationsettings.screen.mapper.ConversationSettingsUiStateMapper
 import com.android.messaging.ui.conversationsettings.screen.model.ConversationSettingsUiState
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -27,9 +29,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 
 internal interface ConversationSettingsDelegate :
@@ -51,6 +54,7 @@ internal class ConversationSettingsDelegateImpl @Inject constructor(
     private val unarchiveConversation: UnarchiveConversation,
     private val setConversationSelfParticipantId: SetConversationSelfParticipantId,
     @param:ApplicationCoroutineScope private val applicationScope: CoroutineScope,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     savedStateHandle: SavedStateHandle,
 ) : ConversationSettingsDelegate {
 
@@ -85,7 +89,7 @@ internal class ConversationSettingsDelegateImpl @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeUiState(id: ConversationId): Flow<ConversationSettingsUiState> {
         val settings = refreshTriggers
-            .onStart { emit(Unit) }
+            .onSubscription { emit(Unit) }
             .flatMapLatest { repository.getConversationSettings(id) }
 
         return combine(
@@ -98,7 +102,7 @@ internal class ConversationSettingsDelegateImpl @Inject constructor(
                 subscriptions = subscriptions,
                 defaultSmsSubscriptionId = defaultSmsSubscriptionId,
             )
-        }
+        }.flowOn(defaultDispatcher)
     }
 
     override fun refresh() {

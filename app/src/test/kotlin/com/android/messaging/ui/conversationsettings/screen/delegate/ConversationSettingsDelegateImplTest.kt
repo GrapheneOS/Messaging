@@ -11,21 +11,39 @@ import com.android.messaging.data.conversationsettings.repository.ConversationSe
 import com.android.messaging.data.subscription.model.SubId
 import com.android.messaging.data.subscription.model.Subscription
 import com.android.messaging.data.subscription.repository.SubscriptionsRepository
+import com.android.messaging.datamodel.ParticipantRefresh
 import com.android.messaging.domain.conversation.usecase.action.ArchiveConversation
 import com.android.messaging.domain.conversation.usecase.action.UnarchiveConversation
 import com.android.messaging.domain.conversationsettings.usecase.SetConversationSelfParticipantId
 import com.android.messaging.ui.conversationsettings.screen.CONVERSATION_SETTINGS_CONVERSATION_ID_ARG
+import com.android.messaging.ui.conversationsettings.screen.mapper.ConversationSettingsUiStateMapper
 import com.android.messaging.ui.conversationsettings.screen.mapper.ConversationSettingsUiStateMapperImpl
+import com.android.messaging.ui.conversationsettings.screen.model.ConversationSettingsUiState
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.runs
+import io.mockk.unmockkStatic
+import io.mockk.verify
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -37,6 +55,17 @@ internal class ConversationSettingsDelegateImplTest {
         mockk<SetConversationSelfParticipantId>(relaxed = true)
     private val archiveConversation = mockk<ArchiveConversation>(relaxed = true)
     private val unarchiveConversation = mockk<UnarchiveConversation>(relaxed = true)
+
+    @Before
+    fun setUp() {
+        mockkStatic(ParticipantRefresh::class)
+        every { ParticipantRefresh.refreshParticipantsIfNeeded() } just runs
+    }
+
+    @After
+    fun tearDown() {
+        unmockkStatic(ParticipantRefresh::class)
+    }
 
     @Test
     fun bind_conversationBoundToDefaultSelf_showsDefaultSmsSubscription() {
@@ -61,6 +90,51 @@ internal class ConversationSettingsDelegateImplTest {
             runCurrent()
 
             assertEquals(FIRST_SUBSCRIPTION, delegate.state.value.selectedSubscription)
+        }
+    }
+
+    @Test
+    fun bind_mapsSettingsOnTheDefaultDispatcher() {
+        val executor = Executors.newSingleThreadExecutor()
+        val defaultThread = executor.submit(Callable { Thread.currentThread() }).get()
+        val mappingThread = CompletableDeferred<Thread>()
+        val mapper = mockk<ConversationSettingsUiStateMapper>()
+        every { mapper.map(any(), any(), any()) } answers {
+            mappingThread.complete(Thread.currentThread())
+            ConversationSettingsUiState(conversationId = CONVERSATION_ID)
+        }
+
+        executor.asCoroutineDispatcher().use { defaultDispatcher ->
+            runTest {
+                stubConversationSelfParticipantId(ParticipantId(FIRST_SELF_PARTICIPANT_ID))
+                val delegate = createDelegate(
+                    applicationScope = backgroundScope,
+                    mapper = mapper,
+                    defaultDispatcher = defaultDispatcher,
+                )
+
+                delegate.bind(backgroundScope)
+
+                assertSame(defaultThread, mappingThread.await())
+            }
+        }
+    }
+
+    @Test
+    fun refresh_whileTheFirstQueryStarts_readsTheSettingsAgain() {
+        runTest {
+            stubConversationSelfParticipantId(ParticipantId(FIRST_SELF_PARTICIPANT_ID))
+            val delegate = createDelegate(applicationScope = backgroundScope)
+            val settings = flowOf(ConversationSettingsData(conversationId = CONVERSATION_ID))
+            every { settingsRepository.getConversationSettings(CONVERSATION_ID) } answers {
+                delegate.refresh()
+                settings
+            } andThen settings
+
+            delegate.bind(backgroundScope)
+            runCurrent()
+
+            verify(exactly = 2) { settingsRepository.getConversationSettings(CONVERSATION_ID) }
         }
     }
 
@@ -140,21 +214,26 @@ internal class ConversationSettingsDelegateImplTest {
         )
     }
 
-    private fun createDelegate(applicationScope: CoroutineScope): ConversationSettingsDelegateImpl {
+    private fun TestScope.createDelegate(
+        applicationScope: CoroutineScope,
+        mapper: ConversationSettingsUiStateMapper = ConversationSettingsUiStateMapperImpl(
+            canPlacePhoneCall = { false },
+            canShowOrAddContact = { _, _, _, _ -> false },
+            isContactSavedUseCase = { _, _ -> false },
+        ),
+        defaultDispatcher: CoroutineDispatcher = StandardTestDispatcher(scheduler = testScheduler),
+    ): ConversationSettingsDelegateImpl {
         return ConversationSettingsDelegateImpl(
             repository = settingsRepository,
             notificationRepository = mockk<ConversationNotificationRepository>(relaxed = true),
             subscriptionsRepository = subscriptionsRepository,
-            mapper = ConversationSettingsUiStateMapperImpl(
-                canPlacePhoneCall = { false },
-                canShowOrAddContact = { _, _, _, _ -> false },
-                isContactSavedUseCase = { _, _ -> false },
-            ),
+            mapper = mapper,
             blockedParticipantsRepository = mockk<BlockedParticipantsRepository>(relaxed = true),
             archiveConversation = archiveConversation,
             unarchiveConversation = unarchiveConversation,
             setConversationSelfParticipantId = setConversationSelfParticipantId,
             applicationScope = applicationScope,
+            defaultDispatcher = defaultDispatcher,
             savedStateHandle = SavedStateHandle(
                 mapOf(CONVERSATION_SETTINGS_CONVERSATION_ID_ARG to CONVERSATION_ID.value),
             ),
