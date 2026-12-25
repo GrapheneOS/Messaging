@@ -3,7 +3,7 @@ package com.android.messaging.ui.conversation.messages.ui.message
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,28 +67,23 @@ internal fun ConversationMessage(
     onMessageResendClick: () -> Unit = {},
     onSimSelectorClick: () -> Unit = {},
 ) {
-    BoxWithConstraints(
+    val layout = rememberConversationMessageLayout(
+        message = message,
+        showIncomingParticipantIdentity = showIncomingParticipantIdentity,
+        youTubeLinkPreviewsEnabled = youTubeLinkPreviewsEnabled,
+    )
+    val maxBubbleWidth = remember { MeasuredWidthLimit() }
+
+    Box(
         modifier = modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .updateWidthLimit(limit = maxBubbleWidth) { messageWidth ->
+                conversationMessageMaxBubbleWidth(
+                    messageWidth = messageWidth,
+                    showAvatarGutter = layout.showAvatarGutter,
+                )
+            },
     ) {
-        val layout = rememberConversationMessageLayout(
-            message = message,
-            showIncomingParticipantIdentity = showIncomingParticipantIdentity,
-            youTubeLinkPreviewsEnabled = youTubeLinkPreviewsEnabled,
-        )
-
-        val maxBubbleWidth = remember(maxWidth) {
-            (maxWidth * MESSAGE_BUBBLE_WIDTH_FRACTION)
-                .coerceAtMost(MESSAGE_BUBBLE_MAX_WIDTH_DP.dp)
-        }
-
-        val maxAdjustedBubbleWidth = remember(maxBubbleWidth, layout.showAvatarGutter) {
-            conversationMessageMaxBubbleWidth(
-                maxBubbleWidth = maxBubbleWidth,
-                showAvatarGutter = layout.showAvatarGutter,
-            )
-        }
-
         val isTouchExplorationEnabled = rememberIsTouchExplorationEnabled()
 
         ConversationMessageSelectionScope(
@@ -115,7 +110,7 @@ internal fun ConversationMessage(
                     isHighlighted = isHighlighted,
                     isTouchExplorationEnabled = isTouchExplorationEnabled,
                     layout = layout,
-                    maxBubbleWidth = maxAdjustedBubbleWidth,
+                    maxBubbleWidth = maxBubbleWidth,
                     simDisplayName = simDisplayName,
                     onAttachmentClick = onAttachmentClick,
                     onExternalUriClick = onExternalUriClick,
@@ -209,9 +204,12 @@ private fun rememberConversationMessageLayout(
 }
 
 private fun conversationMessageMaxBubbleWidth(
-    maxBubbleWidth: Dp,
+    messageWidth: Dp,
     showAvatarGutter: Boolean,
 ): Dp {
+    val maxBubbleWidth = (messageWidth * MESSAGE_BUBBLE_WIDTH_FRACTION)
+        .coerceAtMost(MESSAGE_BUBBLE_MAX_WIDTH_DP.dp)
+
     return when {
         showAvatarGutter -> {
             (maxBubbleWidth - CONVERSATION_MESSAGE_AVATAR_GUTTER_WIDTH)
@@ -305,7 +303,7 @@ private fun ConversationMessageContent(
     isHighlighted: Boolean,
     isTouchExplorationEnabled: Boolean,
     layout: ConversationMessageLayout,
-    maxBubbleWidth: Dp,
+    maxBubbleWidth: MeasuredWidthLimit,
     simDisplayName: String?,
     onAttachmentClick: OnConversationAttachmentClick,
     onExternalUriClick: (String) -> Unit,
