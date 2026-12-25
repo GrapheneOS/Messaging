@@ -40,6 +40,7 @@ internal fun SelectionListContent(
     loadMoreItemCount: Int,
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(),
     isFloatingActionVisible: Boolean = false,
     floatingActionEnterTransition: EnterTransition = EnterTransition.None,
@@ -48,8 +49,6 @@ internal fun SelectionListContent(
     content: LazyListScope.() -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-
-    val listState = rememberLazyListState()
 
     val animatedListBottomPadding by animateDpAsState(
         targetValue = when {
