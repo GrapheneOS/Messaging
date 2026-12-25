@@ -68,7 +68,7 @@ internal fun ConversationScreenDialogs(
 
     if (uiState.isSubjectDialogVisible) {
         ConversationSubjectFieldDialog(
-            initialSubjectText = uiState.composer.subjectText,
+            initialSubjectText = uiState.subjectText,
             onConfirm = screenModel::onSubjectDialogConfirm,
             onDismiss = screenModel::onSubjectDialogDismiss,
         )

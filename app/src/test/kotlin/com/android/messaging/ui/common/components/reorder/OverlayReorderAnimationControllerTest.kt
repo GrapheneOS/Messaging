@@ -1,6 +1,9 @@
 package com.android.messaging.ui.common.components.reorder
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -68,12 +71,19 @@ class OverlayReorderAnimationControllerTest {
     private fun seedItem(itemKey: String) {
         controller.updateItems(listOf(itemKey))
         controller.updateContainerBounds(Rect(left = 0f, top = 0f, right = 100f, bottom = 1_000f))
-        controller.updateItemBounds(
+        controller.updateItemCoordinates(
             itemKey = itemKey,
-            boundsInRoot = Rect(left = 0f, top = 0f, right = 100f, bottom = 50f),
-            isPhysicallyVisible = true,
-            firstVisibleItemIndex = 0,
-            lastVisibleItemIndex = 0,
+            coordinates = rootCoordinates(
+                bounds = Rect(left = 0f, top = 0f, right = 100f, bottom = 50f),
+            ),
         )
+    }
+
+    private fun rootCoordinates(bounds: Rect): LayoutCoordinates {
+        return mockk {
+            every { isAttached } returns true
+            every { parentLayoutCoordinates } returns null
+            every { localBoundingBoxOf(any(), any()) } returns bounds
+        }
     }
 }

@@ -1,11 +1,5 @@
 package com.android.messaging.ui.common.components.selection
 
-import androidx.compose.animation.animateColor
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Transition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,12 +13,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.selected
@@ -48,15 +41,8 @@ internal fun SelectionListItem(
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    val selectionTransition = updateTransition(
-        targetState = isSelected,
-        label = "selectionListItemSelection",
-    )
-
+    val selectionProgress = rememberSelectionProgress(isSelected = isSelected)
     val colors = currentSelectionListItemColors()
-    val containerColor by selectionTransition.animateSelectionContainerColor(colors)
-    val primaryTextColor by selectionTransition.animateSelectionPrimaryTextColor(colors)
-    val secondaryTextColor by selectionTransition.animateSelectionSecondaryTextColor(colors)
 
     Row(
         modifier = Modifier
@@ -65,7 +51,7 @@ internal fun SelectionListItem(
             .optionalTestTag(testTag)
             .semantics { selected = isSelected }
             .clip(shape = shape)
-            .background(color = containerColor)
+            .drawBehind { drawRect(color = colors.containerColor(selectionProgress)) }
             .combinedClickable(
                 enabled = enabled,
                 onClick = {
@@ -90,8 +76,8 @@ internal fun SelectionListItem(
         SelectionListItemText(
             primaryText = primaryText,
             secondaryText = secondaryText,
-            primaryTextColor = primaryTextColor,
-            secondaryTextColor = secondaryTextColor,
+            primaryTextColor = { colors.primaryTextColor(selectionProgress) },
+            secondaryTextColor = { colors.secondaryTextColor(selectionProgress) },
         )
 
         trailingContent()
@@ -119,8 +105,8 @@ internal fun SelectionListTrailingIndicator(
 private fun RowScope.SelectionListItemText(
     primaryText: String,
     secondaryText: String?,
-    primaryTextColor: Color,
-    secondaryTextColor: Color,
+    primaryTextColor: ColorProducer,
+    secondaryTextColor: ColorProducer,
 ) {
     Column(
         modifier = Modifier
@@ -146,67 +132,4 @@ private fun RowScope.SelectionListItemText(
             )
         }
     }
-}
-
-@Composable
-internal fun Transition<Boolean>.animateSelectionContainerColor(
-    colors: SelectionListItemColors,
-): State<Color> {
-    return animateColor(
-        transitionSpec = {
-            tween(
-                durationMillis = 200,
-                easing = FastOutSlowInEasing,
-            )
-        },
-        label = "selectionListItemContainerColor",
-        targetValueByState = { isItemSelected ->
-            when {
-                isItemSelected -> colors.selectedContainerColor
-                else -> colors.containerColor
-            }
-        },
-    )
-}
-
-@Composable
-internal fun Transition<Boolean>.animateSelectionPrimaryTextColor(
-    colors: SelectionListItemColors,
-): State<Color> {
-    return animateColor(
-        transitionSpec = {
-            tween(
-                durationMillis = 200,
-                easing = FastOutSlowInEasing,
-            )
-        },
-        label = "selectionListItemPrimaryTextColor",
-        targetValueByState = { isItemSelected ->
-            when {
-                isItemSelected -> colors.selectedPrimaryTextColor
-                else -> colors.primaryTextColor
-            }
-        },
-    )
-}
-
-@Composable
-internal fun Transition<Boolean>.animateSelectionSecondaryTextColor(
-    colors: SelectionListItemColors,
-): State<Color> {
-    return animateColor(
-        transitionSpec = {
-            tween(
-                durationMillis = 200,
-                easing = FastOutSlowInEasing,
-            )
-        },
-        label = "selectionListItemSecondaryTextColor",
-        targetValueByState = { isItemSelected ->
-            when {
-                isItemSelected -> colors.selectedSecondaryTextColor
-                else -> colors.secondaryTextColor
-            }
-        },
-    )
 }

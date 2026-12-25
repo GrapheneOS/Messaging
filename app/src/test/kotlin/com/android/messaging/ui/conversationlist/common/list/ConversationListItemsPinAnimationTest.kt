@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.dp
 import com.android.common.test.helpers.targetContext
 import com.android.messaging.FactoryTestAccess
@@ -15,12 +17,16 @@ import com.android.messaging.testutil.installTestFactory
 import com.android.messaging.ui.common.components.reorder.OverlayReorderAnimationController
 import com.android.messaging.ui.common.components.reorder.rememberOverlayReorderAnimationController
 import com.android.messaging.ui.conversationlist.common.item.ConversationSwipeKind
+import com.android.messaging.ui.conversationlist.common.support.CONVERSATION_LIST_TEST_TAG
+import com.android.messaging.ui.conversationlist.common.support.conversationListItemTestTag
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
 import com.android.messaging.ui.core.AppTheme
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
@@ -72,6 +78,24 @@ internal class ConversationListItemsPinAnimationTest {
         assertNotNull(currentTargetBounds())
     }
 
+    @Test
+    fun pinAnimation_scrolledList_startsWhereTheRowIsNow() {
+        val pinnedConversationId = "12"
+        setListContent((0 until 30).map { index -> item(conversationId = "$index") })
+        composeTestRule
+            .onNodeWithTag(CONVERSATION_LIST_TEST_TAG)
+            .performScrollToIndex(index = 10)
+        val rowTop = composeTestRule
+            .onNodeWithTag(conversationListItemTestTag(ConversationId(pinnedConversationId)))
+            .fetchSemanticsNode()
+            .boundsInRoot
+            .top
+
+        commitPinChange(conversationId = pinnedConversationId, isPinned = true)
+
+        assertEquals(rowTop, controller.animations.single().sourceBounds.top, 1f)
+    }
+
     private fun setListContent(initialItems: List<ConversationListItemUiModel>) {
         items = initialItems
 
@@ -94,6 +118,7 @@ internal class ConversationListItemsPinAnimationTest {
                         startToEnd = ConversationSwipeKind.ToggleRead,
                         endToStart = ConversationSwipeKind.Archive,
                     ),
+                    resolveQuickActions = ::previewConversationListQuickActions,
                     onItemEvent = {},
                 )
             }

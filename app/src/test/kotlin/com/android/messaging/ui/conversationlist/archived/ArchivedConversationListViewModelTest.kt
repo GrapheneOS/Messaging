@@ -13,6 +13,9 @@ import com.android.messaging.ui.conversationlist.archived.model.ArchivedConversa
 import com.android.messaging.ui.conversationlist.conversationItem
 import com.android.messaging.ui.conversationlist.delegate.ConversationListOptimisticSnapshotDelegate
 import com.android.messaging.ui.conversationlist.delegate.ConversationListSelectionDelegate
+import com.android.messaging.ui.conversationlist.mapper.ConversationListItemUiMapper
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.conversationlist.snapshotOf
 import io.mockk.MockKMatcherScope
 import io.mockk.every
@@ -36,6 +39,7 @@ internal class ArchivedConversationListViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val uiStateMapper = mockk<ArchivedConversationListUiStateMapper>()
+    private val itemUiMapper = mockk<ConversationListItemUiMapper>()
     private val optimisticSnapshotDelegate =
         mockk<ConversationListOptimisticSnapshotDelegate>(relaxed = true)
     private val selectionDelegate = mockk<ConversationListSelectionDelegate>(relaxed = true)
@@ -135,6 +139,15 @@ internal class ArchivedConversationListViewModelTest {
         }
     }
 
+    @Test
+    fun resolveQuickActions_asksItemMapper() {
+        val item = mockk<ConversationListItemUiModel>()
+        val quickActions = ConversationListQuickActionsUiModel(subtitle = "1", canCall = true)
+        every { itemUiMapper.mapQuickActions(item) } returns quickActions
+
+        assertEquals(quickActions, createViewModel().resolveQuickActions(item))
+    }
+
     private fun MockKMatcherScope.mapWithOpenedConversation(
         openedConversationId: ConversationId?,
     ): State {
@@ -156,6 +169,7 @@ internal class ArchivedConversationListViewModelTest {
             optimisticSnapshotDelegate = optimisticSnapshotDelegate,
             selectionDelegate = selectionDelegate,
             uiStateMapper = uiStateMapper,
+            itemUiMapper = itemUiMapper,
             resolveContactAction = { _, _, _ -> ResolveContactActionResult.Unavailable },
             conversationArchiveEvents = conversationArchiveEvents,
             debugFeaturesProvider = { false },

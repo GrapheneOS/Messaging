@@ -65,10 +65,12 @@ internal class ConversationTextSelectionState(
 
     // The context menu keeps its last anchor once the selected text scrolls out of view.
     fun clearSelectionOutOfView() {
+        if (!hasSelection) return
+
         val isVisible = textCoordinates.values.any { coordinates ->
             coordinates.isAttached && !coordinates.boundsInWindow().isEmpty
         }
-        if (hasSelection && !isVisible) selection.clear()
+        if (!isVisible) selection.clear()
     }
 
     fun containsText(positionInRoot: Offset): Boolean {

@@ -12,6 +12,7 @@ import android.view.textclassifier.TextClassification
 import android.view.textclassifier.TextClassificationManager
 import android.view.textclassifier.TextClassifier
 import android.view.textclassifier.TextLinks
+import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.text.contextmenu.data.TextContextMenuItem
 import androidx.compose.foundation.text.contextmenu.data.TextContextMenuKeys
 import androidx.compose.foundation.text.contextmenu.data.TextContextMenuSeparator
@@ -455,17 +456,22 @@ internal class ConversationMessageTextLinkGestureTest : BaseConversationMessageR
     private class RecordingTextContextMenuToolbar : TextContextMenuProvider {
         private var shownMenu: TextContextMenuDataProvider? = null
         private var lastShownMenu: TextContextMenuDataProvider? = null
+        private val menuMutex = MutatorMutex()
 
         val isShown: Boolean
             get() = shownMenu != null
 
+        // Like the platform toolbar, a new menu waits until the one it replaces is closed. Without
+        // that, the old call could end after the new one started and clear the new menu.
         override suspend fun showTextContextMenu(dataProvider: TextContextMenuDataProvider) {
-            shownMenu = dataProvider
-            lastShownMenu = dataProvider
-            try {
-                awaitCancellation()
-            } finally {
-                shownMenu = null
+            menuMutex.mutate {
+                shownMenu = dataProvider
+                lastShownMenu = dataProvider
+                try {
+                    awaitCancellation()
+                } finally {
+                    shownMenu = null
+                }
             }
         }
 

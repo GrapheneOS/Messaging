@@ -40,6 +40,7 @@ internal fun SelectionListContent(
     loadMoreItemCount: Int,
     onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(),
     isFloatingActionVisible: Boolean = false,
     floatingActionEnterTransition: EnterTransition = EnterTransition.None,
@@ -48,8 +49,6 @@ internal fun SelectionListContent(
     content: LazyListScope.() -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-
-    val listState = rememberLazyListState()
 
     val animatedListBottomPadding by animateDpAsState(
         targetValue = when {
@@ -109,15 +108,13 @@ private fun SelectionListLoadMoreEffect(
     loadMoreItemCount: Int,
     onLoadMore: () -> Unit,
 ) {
+    if (!canLoadMore || isLoading || isLoadingMore) {
+        return
+    }
+
     val currentOnLoadMore by rememberUpdatedState(onLoadMore)
 
-    LaunchedEffect(
-        listState,
-        canLoadMore,
-        isLoading,
-        isLoadingMore,
-        loadMoreItemCount,
-    ) {
+    LaunchedEffect(listState, loadMoreItemCount) {
         snapshotFlow {
             val lastVisibleIndex = listState
                 .layoutInfo
@@ -128,14 +125,7 @@ private fun SelectionListLoadMoreEffect(
 
             lastVisibleIndex >= loadMoreItemCount - LOAD_MORE_THRESHOLD
         }.collect { isNearEnd ->
-            if (
-                shouldRequestSelectionListLoadMore(
-                    isNearEnd = isNearEnd,
-                    canLoadMore = canLoadMore,
-                    isLoading = isLoading,
-                    isLoadingMore = isLoadingMore,
-                )
-            ) {
+            if (isNearEnd) {
                 currentOnLoadMore()
             }
         }
@@ -167,16 +157,4 @@ private fun SelectionListEndAnchorEffect(
         isAnchoredToEndState.value = isAnchoredToEnd
         previousBottomPaddingPx.intValue = bottomPaddingPx
     }
-}
-
-private fun shouldRequestSelectionListLoadMore(
-    isNearEnd: Boolean,
-    canLoadMore: Boolean,
-    isLoading: Boolean,
-    isLoadingMore: Boolean,
-): Boolean {
-    return isNearEnd &&
-        canLoadMore &&
-        !isLoading &&
-        !isLoadingMore
 }

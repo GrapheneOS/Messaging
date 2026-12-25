@@ -27,6 +27,7 @@ import com.android.messaging.ui.common.components.participant.participantAvatarL
 import com.android.messaging.ui.common.components.participant.participantColorSeed
 import com.android.messaging.ui.common.components.selection.SelectionListAvatar
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 
 @Composable
 internal fun ConversationListItemAvatar(
@@ -37,26 +38,29 @@ internal fun ConversationListItemAvatar(
     onCallClick: (() -> Unit)?,
     onContactClick: (() -> Unit)?,
     onInfoClick: () -> Unit,
+    resolveQuickActions: () -> ConversationListQuickActionsUiModel,
 ) {
     val fallbackIcon = when {
         item.avatar.isGroup -> Icons.Default.Group
         else -> Icons.Default.Person
     }
 
-    val fallbackLabel = when {
-        item.avatar.isGroup -> null
-        else -> participantAvatarLabel(source = item.title)
+    val fallbackLabel = rememberAvatarFallbackLabel(item)
+
+    val colorSeedCode = remember(item.avatar.normalizedDestination) {
+        participantColorSeed(normalizedDestination = item.avatar.normalizedDestination)
     }
 
-    val colorSeedCode = participantColorSeed(
-        normalizedDestination = item.avatar.normalizedDestination,
-    )
-
     var showQuickActions by remember { mutableStateOf(false) }
+    var quickActions by remember { mutableStateOf<ConversationListQuickActionsUiModel?>(null) }
     val onAvatarClick = {
         when {
             isSelectionMode -> onToggleSelection()
-            else -> showQuickActions = true
+
+            else -> {
+                quickActions = resolveQuickActions()
+                showQuickActions = true
+            }
         }
     }
     val avatarContentDescription = stringResource(
@@ -85,6 +89,7 @@ internal fun ConversationListItemAvatar(
 
         ConversationListAvatarQuickActions(
             item = item,
+            quickActions = quickActions,
             visible = showQuickActions && !isSelectionMode,
             fallbackIcon = fallbackIcon,
             fallbackLabel = fallbackLabel,
@@ -95,6 +100,16 @@ internal fun ConversationListItemAvatar(
             onContactClick = onContactClick,
             onInfoClick = onInfoClick,
         )
+    }
+}
+
+@Composable
+private fun rememberAvatarFallbackLabel(item: ConversationListItemUiModel): String? {
+    return remember(item.avatar.isGroup, item.title) {
+        when {
+            item.avatar.isGroup -> null
+            else -> participantAvatarLabel(source = item.title)
+        }
     }
 }
 
@@ -116,6 +131,7 @@ private fun Modifier.conversationListAvatarClickSemantics(
 @Composable
 private fun ConversationListAvatarQuickActions(
     item: ConversationListItemUiModel,
+    quickActions: ConversationListQuickActionsUiModel?,
     visible: Boolean,
     fallbackIcon: ImageVector,
     fallbackLabel: String?,
@@ -130,7 +146,7 @@ private fun ConversationListAvatarQuickActions(
         visible = visible,
         avatarUri = item.avatar.uri,
         displayName = item.title.orEmpty(),
-        subtitle = item.avatar.subtitle,
+        subtitle = quickActions?.subtitle,
         fallbackIcon = fallbackIcon,
         fallbackLabel = fallbackLabel,
         colorSeedCode = colorSeedCode,
@@ -142,7 +158,7 @@ private fun ConversationListAvatarQuickActions(
         onCallClick = {
             onCallClick?.invoke()
             onDismiss()
-        }.takeIf { item.avatar.canCall && onCallClick != null },
+        }.takeIf { quickActions?.canCall == true && onCallClick != null },
         onContactClick = {
             onContactClick?.invoke()
             onDismiss()

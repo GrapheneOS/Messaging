@@ -26,8 +26,10 @@ import com.android.messaging.ui.conversationlist.common.list.unsupportedSwipeKin
 import com.android.messaging.ui.conversationlist.common.status.ConversationListLoadingIndicator
 import com.android.messaging.ui.conversationlist.common.status.ConversationListStatusMessage
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItems
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel as Model
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.core.MessagingPreviewTheme
 
 private val ChatSwipeSpec = ConversationListSwipeSpec(
@@ -40,6 +42,7 @@ internal fun ConversationListContent(
     content: ConversationListContentUiState,
     listState: LazyListState,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     scaffoldContentPadding: PaddingValues,
     isSelectionMode: Boolean,
     fabBottomReserve: Dp,
@@ -81,6 +84,7 @@ internal fun ConversationListContent(
                     fabBottomReserve = fabBottomReserve,
                     pinAnimationController = pinAnimationController,
                     swipeSpec = ChatSwipeSpec,
+                    resolveQuickActions = resolveQuickActions,
                     onItemEvent = { onAction(it.toChatAction()) },
                 )
             }
@@ -136,6 +140,7 @@ private fun ConversationListContentEmptyPreview() {
             content = ConversationListContentUiState.Empty,
             listState = rememberLazyListState(),
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             scaffoldContentPadding = PaddingValues(),
             isSelectionMode = false,
             fabBottomReserve = 0.dp,
@@ -152,6 +157,7 @@ private fun ConversationListContentWaitingForSyncPreview() {
             content = ConversationListContentUiState.WaitingForSync,
             listState = rememberLazyListState(),
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             scaffoldContentPadding = PaddingValues(),
             isSelectionMode = false,
             fabBottomReserve = 0.dp,
@@ -170,6 +176,7 @@ private fun ConversationListContentItemsPreview() {
             ),
             listState = rememberLazyListState(),
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             scaffoldContentPadding = PaddingValues(),
             isSelectionMode = false,
             fabBottomReserve = 0.dp,

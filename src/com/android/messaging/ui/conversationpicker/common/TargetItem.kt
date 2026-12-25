@@ -14,7 +14,6 @@ import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.ui.common.components.selection.SelectionListAvatar
 import com.android.messaging.ui.common.components.selection.SelectionListItem
 import com.android.messaging.ui.common.components.selection.SelectionListItemTokens
-import com.android.messaging.ui.common.components.selection.SelectionListTrailingIndicator
 import com.android.messaging.ui.common.text.asLtrText
 import com.android.messaging.ui.conversationpicker.model.TargetUiState
 import com.android.messaging.ui.core.MessagingPreviewColumn
@@ -98,12 +97,6 @@ private fun TargetRow(
                 colorSeedCode = colorSeedCode,
                 fallbackIcon = fallbackIcon,
                 isSelected = isSelected,
-            )
-        },
-        trailingContent = {
-            SelectionListTrailingIndicator(
-                visible = false,
-                testTag = null,
             )
         },
     )

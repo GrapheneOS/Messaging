@@ -8,13 +8,17 @@ import android.provider.ContactsContract
 import com.android.messaging.data.contact.formatter.ContactDestinationFormatterImpl
 import com.android.messaging.data.contact.model.Contact
 import com.android.messaging.data.contact.model.ContactDestination
+import com.android.messaging.data.contact.model.ContactsPage
 import com.android.messaging.data.phone.formatter.PhoneNumberFormatterImpl
 import com.android.messaging.sms.MmsSmsUtils
 import com.android.messaging.util.PhoneUtils
+import io.mockk.clearMocks
+import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -107,7 +111,7 @@ internal class ContactsRepositoryImplTest {
         stubExpansionEmailCursor(rows = emptyList())
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "Multi", offset = 0).first()
+        val page = repo.searchContacts(query = "Multi").first()
 
         val contact = page.contacts.single()
         Assert.assertEquals(1L, contact.id)
@@ -118,7 +122,7 @@ internal class ContactsRepositoryImplTest {
         )
         Assert.assertEquals(ContactDestination.Kind.PHONE, contact.destinations[0].kind)
         Assert.assertTrue(contact.destinations[0].isSuperPrimary)
-        Assert.assertNull(page.nextOffset)
+        Assert.assertNull(page.continuation)
     }
 
     @Test
@@ -160,7 +164,7 @@ internal class ContactsRepositoryImplTest {
         stubExpansionEmailCursor(rows = emptyList())
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "Bob", offset = 0).first()
+        val page = repo.searchContacts(query = "Bob").first()
 
         val contact = page.contacts.single()
         Assert.assertEquals(7L, contact.id)
@@ -200,10 +204,7 @@ internal class ContactsRepositoryImplTest {
         stubExpansionEmailCursor(rows = emptyList())
 
         val repo = createRepository()
-        val page = repo.searchContacts(
-            query = "Dana",
-            offset = 0,
-        ).first()
+        val page = repo.searchContacts(query = "Dana").first()
 
         val destination = page.contacts.single().destinations.single()
         Assert.assertEquals("+17777777", destination.normalizedValue)
@@ -248,7 +249,7 @@ internal class ContactsRepositoryImplTest {
         stubExpansionEmailCursor(rows = emptyList())
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "Same", offset = 0).first()
+        val page = repo.searchContacts(query = "Same").first()
 
         Assert.assertEquals(listOf(1L, 2L), page.contacts.map(Contact::id))
         page.contacts.forEach { contact ->
@@ -283,7 +284,7 @@ internal class ContactsRepositoryImplTest {
         stubExpansionEmailCursor(rows = emptyList())
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "1234", offset = 0).first()
+        val page = repo.searchContacts(query = "1234").first()
 
         Assert.assertEquals(3L, page.contacts.single().id)
     }
@@ -308,13 +309,12 @@ internal class ContactsRepositoryImplTest {
         )
 
         val repo = createRepository()
-        val firstPage = repo.searchContacts(query = "", offset = 0).first()
-        val secondPage = repo.searchContacts(query = "", offset = 200).first()
+        val firstPage = repo.searchContacts(query = "").first()
+        val secondPage = repo.loadNextPage(continuation = firstPage.continuation!!).first()
 
         Assert.assertEquals(200, firstPage.contacts.size)
-        Assert.assertEquals(200, firstPage.nextOffset)
         Assert.assertEquals(50, secondPage.contacts.size)
-        Assert.assertNull(secondPage.nextOffset)
+        Assert.assertNull(secondPage.continuation)
     }
 
     @Test
@@ -347,10 +347,7 @@ internal class ContactsRepositoryImplTest {
         )
 
         val repo = createRepository()
-        val page = repo.searchContacts(
-            query = "",
-            offset = 0,
-        ).first()
+        val page = repo.searchContacts(query = "").first()
 
         Assert.assertEquals(listOf(1L, 2L), page.contacts.map(Contact::id))
         Assert.assertEquals(
@@ -383,7 +380,7 @@ internal class ContactsRepositoryImplTest {
         )
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "", offset = 0).first()
+        val page = repo.searchContacts(query = "").first()
 
         Assert.assertEquals((1L..8L).toList(), page.contacts.map(Contact::id))
     }
@@ -404,7 +401,7 @@ internal class ContactsRepositoryImplTest {
         stubExpansionEmailCursor(rows = emailRows)
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "e", offset = 0).first()
+        val page = repo.searchContacts(query = "e").first()
 
         Assert.assertEquals(listOf(1L, 2L, 3L, 4L), page.contacts.map(Contact::id))
     }
@@ -445,7 +442,7 @@ internal class ContactsRepositoryImplTest {
         )
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "Dee", offset = 0).first()
+        val page = repo.searchContacts(query = "Dee").first()
 
         val contact = page.contacts.single()
         Assert.assertEquals(2, contact.destinations.size)
@@ -472,10 +469,10 @@ internal class ContactsRepositoryImplTest {
         stubExpansionEmailCursor(rows = emptyList())
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "Person", offset = 0).first()
+        val page = repo.searchContacts(query = "Person").first()
 
         Assert.assertEquals(200, page.contacts.size)
-        Assert.assertEquals(200, page.nextOffset)
+        Assert.assertNotNull(page.continuation)
         val firstContact = page.contacts.first()
         Assert.assertFalse(firstContact.destinations.isEmpty())
     }
@@ -533,12 +530,193 @@ internal class ContactsRepositoryImplTest {
         }
 
         val repo = createRepository()
-        val page = repo.searchContacts(query = "Person", offset = 0).first()
+        val page = repo.searchContacts(query = "Person").first()
 
         Assert.assertEquals(200, page.contacts.size)
-        Assert.assertEquals(200, page.nextOffset)
+        Assert.assertNotNull(page.continuation)
         Assert.assertEquals((1L..200L).toSet(), queriedPhoneContactIds)
         Assert.assertEquals((1L..200L).toSet(), queriedEmailContactIds)
+    }
+
+    @Test
+    fun browseNextPagesContinueWithoutReadingContactsAgain() {
+        runTest {
+            stubDefaultPhoneCursor(rows = phoneRows(contactIds = 1L..450L))
+            stubDefaultEmailCursor(
+                rows = listOf(
+                    emailRow(
+                        contactId = 451L,
+                        sortKey = "Person 00451",
+                        address = "person@example.com",
+                    ),
+                ),
+            )
+
+            val pages = createRepository().loadAllPages(query = "")
+
+            Assert.assertEquals(listOf(200, 200, 51), pages.map { page -> page.contacts.size })
+            Assert.assertEquals((1L..451L).toList(), contactIdsOf(pages = pages))
+            verify(exactly = 2) {
+                contentResolver.query(any(), any(), any<String>(), any(), any())
+            }
+        }
+    }
+
+    @Test
+    fun searchNextPageReadsOnlyTheDestinationsOfItsContacts() {
+        runTest {
+            val rows = phoneRows(contactIds = 1L..250L)
+            stubFilterPhoneCursor(query = "Person", rows = rows)
+            stubFilterEmailCursor(query = "Person", rows = emptyList())
+            stubExpansionPhoneCursor(rows = rows)
+            stubExpansionEmailCursor(rows = emptyList())
+
+            val repository = createRepository()
+            val firstPage = repository.searchContacts(query = "Person").first()
+            clearMocks(contentResolver, answers = false)
+            val secondPage = repository
+                .loadNextPage(continuation = firstPage.continuation!!)
+                .first()
+
+            Assert.assertEquals((201L..250L).toList(), secondPage.contacts.map(Contact::id))
+            Assert.assertNull(secondPage.continuation)
+            val secondPageSelectionArgs = (201L..250L).map(Long::toString).toTypedArray()
+            verify(exactly = 1) {
+                contentResolver.query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    any(),
+                    any(),
+                    secondPageSelectionArgs,
+                    any(),
+                )
+                contentResolver.query(
+                    ContactsContract.CommonDataKinds.Email.CONTENT_URI,
+                    any(),
+                    any(),
+                    secondPageSelectionArgs,
+                    any(),
+                )
+            }
+            confirmVerified(contentResolver)
+        }
+    }
+
+    @Test
+    fun digitFallbackNextPageDoesNotReadTheMatchesAgain() {
+        runTest {
+            val rows = phoneRows(contactIds = 1L..250L)
+            stubFilterPhoneCursor(query = "555", rows = emptyList())
+            stubFilterEmailCursor(query = "555", rows = emptyList())
+            stubDefaultPhoneCursor(rows = rows)
+            stubExpansionPhoneCursor(rows = rows)
+            stubExpansionEmailCursor(rows = emptyList())
+
+            val pages = createRepository().loadAllPages(query = "555")
+
+            Assert.assertEquals((1L..250L).toList(), contactIdsOf(pages = pages))
+            verify(exactly = 1) {
+                contentResolver.query(
+                    match { uri -> isPhoneFilterUri(uri = uri, query = "555") },
+                    any(),
+                    any<String>(),
+                    any(),
+                    any(),
+                )
+                contentResolver.query(
+                    match { uri -> isDefaultPhoneUri(uri = uri) },
+                    any(),
+                    any<String>(),
+                    any(),
+                    any(),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun browseNextPageContinuesTheFirstPageAfterContactsChanged() {
+        runTest {
+            stubDefaultPhoneCursor(rows = phoneRows(contactIds = 101L..350L))
+            stubDefaultEmailCursor(rows = emptyList())
+            val repository = createRepository()
+
+            val firstPage = repository.searchContacts(query = "").first()
+            stubDefaultPhoneCursor(rows = phoneRows(contactIds = 1L..320L))
+            val secondPage = repository
+                .loadNextPage(continuation = firstPage.continuation!!)
+                .first()
+
+            val contactIds = contactIdsOf(pages = listOf(firstPage, secondPage))
+            Assert.assertEquals((101L..350L).toList(), contactIds)
+        }
+    }
+
+    @Test
+    fun searchNextPageContinuesTheFirstPageAfterContactsChanged() {
+        runTest {
+            val rows = phoneRows(contactIds = 101L..350L)
+            stubFilterPhoneCursor(query = "Person", rows = rows)
+            stubFilterEmailCursor(query = "Person", rows = emptyList())
+            stubExpansionPhoneCursor(rows = rows)
+            stubExpansionEmailCursor(rows = emptyList())
+            val repository = createRepository()
+
+            val firstPage = repository.searchContacts(query = "Person").first()
+            val changedRows = phoneRows(contactIds = 1L..320L)
+            stubFilterPhoneCursor(query = "Person", rows = changedRows)
+            stubExpansionPhoneCursor(rows = changedRows)
+            val secondPage = repository
+                .loadNextPage(continuation = firstPage.continuation!!)
+                .first()
+
+            // Contacts 321 to 350 were deleted, so there is nothing left to show of them
+            val contactIds = contactIdsOf(pages = listOf(firstPage, secondPage))
+            Assert.assertEquals((101L..320L).toList(), contactIds)
+        }
+    }
+
+    @Test
+    fun repeatedSearchReadsChangedContacts() {
+        runTest {
+            stubDefaultPhoneCursor(rows = phoneRows(contactIds = 1L..250L))
+            stubDefaultEmailCursor(rows = emptyList())
+            val repository = createRepository()
+
+            repository.loadAllPages(query = "")
+            stubDefaultPhoneCursor(rows = phoneRows(contactIds = 2L..3L))
+            val refreshedPage = repository.searchContacts(query = "").first()
+
+            Assert.assertEquals(listOf(2L, 3L), refreshedPage.contacts.map(Contact::id))
+            Assert.assertNull(refreshedPage.continuation)
+        }
+    }
+
+    @Test
+    fun fullLastPageHasNoContinuation() {
+        runTest {
+            stubDefaultPhoneCursor(rows = phoneRows(contactIds = 1L..400L))
+            stubDefaultEmailCursor(rows = emptyList())
+
+            val pages = createRepository().loadAllPages(query = "")
+
+            Assert.assertEquals(listOf(200, 200), pages.map { page -> page.contacts.size })
+        }
+    }
+
+    private suspend fun ContactsRepositoryImpl.loadAllPages(query: String): List<ContactsPage> {
+        val pages = mutableListOf(searchContacts(query = query).first())
+        var continuation = pages.last().continuation
+
+        while (continuation != null) {
+            pages += loadNextPage(continuation = continuation).first()
+            continuation = pages.last().continuation
+        }
+
+        return pages
+    }
+
+    private fun contactIdsOf(pages: List<ContactsPage>): List<Long> {
+        return pages.flatMap { page -> page.contacts }.map(Contact::id)
     }
 
     private fun createRepository(): ContactsRepositoryImpl {
@@ -731,6 +909,16 @@ internal class ContactsRepositoryImplTest {
             )
         }
         return cursor
+    }
+
+    private fun phoneRows(contactIds: LongRange): List<RawRow> {
+        return contactIds.map { id ->
+            phoneRow(
+                contactId = id,
+                sortKey = "Person %05d".format(id),
+                number = "+1555%07d".format(id),
+            )
+        }
     }
 
     private fun phoneRow(

@@ -8,12 +8,14 @@ import com.android.messaging.domain.conversation.usecase.participant.CanShowOrAd
 import com.android.messaging.domain.conversation.usecase.participant.IsContactSaved
 import com.android.messaging.domain.conversation.usecase.telephony.CanPlacePhoneCall
 import com.android.messaging.ui.conversationlist.conversationItem
-import com.android.messaging.ui.conversationlist.model.ConversationListAvatarUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.util.OsUtil
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -25,10 +27,14 @@ internal class ConversationListItemUiMapperImplTest {
     private val phoneNumberFormatter = mockk<PhoneNumberFormatter> {
         every { formatForDisplay(NORMALIZED_DESTINATION) } returns DISPLAY_DESTINATION
     }
+    private val canPlacePhoneCall = mockk<CanPlacePhoneCall> {
+        every { this@mockk.invoke(NORMALIZED_DESTINATION) } returns true
+        every { this@mockk.invoke(null) } returns false
+    }
 
     private val mapper = ConversationListItemUiMapperImpl(
         context = mockk<Context>(relaxed = true),
-        canPlacePhoneCall = mockk<CanPlacePhoneCall>(relaxed = true),
+        canPlacePhoneCall = canPlacePhoneCall,
         canShowOrAddContact = mockk<CanShowOrAddContact>(relaxed = true),
         isContactSaved = mockk<IsContactSaved>(relaxed = true),
         phoneNumberFormatter = phoneNumberFormatter,
@@ -47,42 +53,58 @@ internal class ConversationListItemUiMapperImplTest {
     }
 
     @Test
-    fun map_oneOnOne_formatsSubtitleAndKeepsNormalizedDestinationCanonical() {
-        val avatar = mapAvatar(isGroup = false)
+    fun map_oneOnOne_keepsNormalizedDestinationCanonicalWithoutFormattingOrCheckingIt() {
+        val item = mapItem(isGroup = false)
 
-        assertEquals(DISPLAY_DESTINATION, avatar.subtitle)
-        assertEquals(NORMALIZED_DESTINATION, avatar.normalizedDestination)
+        assertEquals(NORMALIZED_DESTINATION, item.avatar.normalizedDestination)
+        verify(exactly = 0) { phoneNumberFormatter.formatForDisplay(any()) }
+        verify(exactly = 0) { canPlacePhoneCall(any()) }
     }
 
     @Test
-    fun map_group_hasNoSubtitle() {
-        assertNull(mapAvatar(isGroup = true).subtitle)
+    fun mapQuickActions_oneOnOne_formatsSubtitleAndAllowsCall() {
+        val quickActions = mapper.mapQuickActions(mapItem(isGroup = false))
+
+        assertEquals(
+            ConversationListQuickActionsUiModel(subtitle = DISPLAY_DESTINATION, canCall = true),
+            quickActions,
+        )
     }
 
     @Test
-    fun map_unsavedNumberTitledByItsOwnDestination_hasNoSubtitle() {
-        assertNull(mapAvatar(isGroup = false, title = DISPLAY_DESTINATION).subtitle)
+    fun mapQuickActions_group_hasNoSubtitleAndNoCall() {
+        val quickActions = mapper.mapQuickActions(mapItem(isGroup = true))
+
+        assertEquals(
+            ConversationListQuickActionsUiModel(subtitle = null, canCall = false),
+            quickActions,
+        )
     }
 
-    private fun mapAvatar(
+    @Test
+    fun mapQuickActions_unsavedNumberTitledByItsOwnDestination_hasNoSubtitle() {
+        val item = mapItem(isGroup = false, title = DISPLAY_DESTINATION)
+
+        assertNull(mapper.mapQuickActions(item).subtitle)
+    }
+
+    private fun mapItem(
         isGroup: Boolean,
         title: String? = null,
-    ): ConversationListAvatarUiModel {
+    ): ConversationListItemUiModel {
         val item = conversationItem(conversationId = CONVERSATION_ID)
 
-        return mapper
-            .map(
-                item = item.copy(
-                    title = title ?: item.title,
-                    participant = item.participant.copy(
-                        otherNormalizedDestination = NORMALIZED_DESTINATION,
-                        isGroup = isGroup,
-                    ),
+        return mapper.map(
+            item = item.copy(
+                title = title ?: item.title,
+                participant = item.participant.copy(
+                    otherNormalizedDestination = NORMALIZED_DESTINATION,
+                    isGroup = isGroup,
                 ),
-                isSelected = false,
-                isOpened = false,
-            )
-            .avatar
+            ),
+            isSelected = false,
+            isOpened = false,
+        )
     }
 
     private companion object {

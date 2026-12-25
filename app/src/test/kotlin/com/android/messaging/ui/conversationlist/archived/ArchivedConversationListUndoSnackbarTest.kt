@@ -17,7 +17,10 @@ import com.android.messaging.ui.conversationlist.archived.model.ArchivedConversa
 import com.android.messaging.ui.conversationlist.archived.model.ArchivedConversationListNavEvent as NavEvent
 import com.android.messaging.ui.conversationlist.archived.model.ArchivedConversationListUiState as State
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListContentUiState
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.core.AppTheme
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -149,6 +152,12 @@ internal class ArchivedConversationListUndoSnackbarTest {
 
         override fun onAction(action: Action) {
             onAction.invoke(action)
+        }
+
+        override fun resolveQuickActions(
+            item: ConversationListItemUiModel,
+        ): ConversationListQuickActionsUiModel {
+            return previewConversationListQuickActions(item)
         }
     }
 

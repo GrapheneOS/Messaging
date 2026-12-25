@@ -2,22 +2,18 @@ package com.android.messaging.ui.conversationlist.common.item
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.android.messaging.R
 import com.android.messaging.data.conversationlist.model.ConversationListMessageStatus
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
-import com.android.messaging.util.Dates
 
 @Composable
 internal fun conversationListItemContentDescription(
     item: ConversationListItemUiModel,
+    time: String,
     isArchivedBadgeVisible: Boolean = false,
 ): String {
     val message = conversationListItemContentDescriptionMessage(item)
-    val time = remember(item.timestampMillis) {
-        Dates.getConversationContentDescriptionTimeString(item.timestampMillis).toString()
-    }
     val spec = conversationListItemContentDescriptionSpec(
         item = item,
         message = message,

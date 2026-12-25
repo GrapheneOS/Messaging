@@ -70,58 +70,69 @@ internal class PhoneNumberFormatterImplTest {
     }
 
     @Test
-    fun isSameNumber_invalidNationalNumberSavedWithCountryCode_matches() {
-        assertTrue(
-            formatter.isSameNumber(
-                first = INVALID_NATIONAL_NUMBER,
-                second = "+1 337-123-4567",
-                country = "US",
-            ),
+    fun sameNumberMatcher_invalidNationalNumberSavedWithCountryCode_matches() {
+        val isSameNumber = formatter.sameNumberMatcher(
+            number = INVALID_NATIONAL_NUMBER,
+            country = "US",
         )
+
+        assertTrue(isSameNumber("+1 337-123-4567"))
     }
 
     @Test
-    fun isSameNumber_sameDigitsUnderAnotherCountryCode_doesNotMatch() {
-        assertFalse(
-            formatter.isSameNumber(
-                first = INVALID_NATIONAL_NUMBER,
-                second = "+44 337 123 4567",
-                country = "US",
-            ),
+    fun sameNumberMatcher_usedForSeveralNumbers_checksEachOnItsOwn() {
+        val isSameNumber = formatter.sameNumberMatcher(
+            number = INVALID_NATIONAL_NUMBER,
+            country = "US",
         )
+        val savedNumbers = listOf(
+            "+44 337 123 4567",
+            "+1 337-123-4567",
+            "someone@example.com",
+            "(337) 123-4567",
+            "+1 337-123-4568",
+        )
+
+        val sameNumbers = savedNumbers.filter(isSameNumber)
+
+        assertEquals(listOf("+1 337-123-4567", "(337) 123-4567"), sameNumbers)
     }
 
     @Test
-    fun isSameNumber_numberIsOnlyASuffixOfTheOther_doesNotMatch() {
-        assertFalse(
-            formatter.isSameNumber(
-                first = "1234567",
-                second = "+1 337-123-4567",
-                country = "US",
-            ),
+    fun sameNumberMatcher_sameDigitsUnderAnotherCountryCode_doesNotMatch() {
+        val isSameNumber = formatter.sameNumberMatcher(
+            number = INVALID_NATIONAL_NUMBER,
+            country = "US",
         )
+
+        assertFalse(isSameNumber("+44 337 123 4567"))
     }
 
     @Test
-    fun isSameNumber_nationalNumberReadUnderAnotherCountry_doesNotMatch() {
-        assertFalse(
-            formatter.isSameNumber(
-                first = INVALID_NATIONAL_NUMBER,
-                second = "+1 337-123-4567",
-                country = "IN",
-            ),
-        )
+    fun sameNumberMatcher_numberIsOnlyASuffixOfTheOther_doesNotMatch() {
+        val isSameNumber = formatter.sameNumberMatcher(number = "1234567", country = "US")
+
+        assertFalse(isSameNumber("+1 337-123-4567"))
     }
 
     @Test
-    fun isSameNumber_notAPhoneNumber_doesNotMatch() {
-        assertFalse(
-            formatter.isSameNumber(
-                first = "someone@example.com",
-                second = "+1 337-123-4567",
-                country = "US",
-            ),
+    fun sameNumberMatcher_nationalNumberReadUnderAnotherCountry_doesNotMatch() {
+        val isSameNumber = formatter.sameNumberMatcher(
+            number = INVALID_NATIONAL_NUMBER,
+            country = "IN",
         )
+
+        assertFalse(isSameNumber("+1 337-123-4567"))
+    }
+
+    @Test
+    fun sameNumberMatcher_notAPhoneNumber_doesNotMatch() {
+        val isSameNumber = formatter.sameNumberMatcher(
+            number = "someone@example.com",
+            country = "US",
+        )
+
+        assertFalse(isSameNumber("+1 337-123-4567"))
     }
 
     private companion object {

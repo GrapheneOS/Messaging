@@ -4,17 +4,17 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.VerticalAlignmentLine
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -23,6 +23,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.ceil
+
+/** Where the first line of a text ends, which the layout around the text reads to follow it. */
+private val FirstLineRight = VerticalAlignmentLine { firstRight, secondRight ->
+    maxOf(firstRight, secondRight)
+}
 
 @Composable
 internal fun TextWithTrailingContent(
@@ -38,19 +43,33 @@ internal fun TextWithTrailingContent(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
-    var textLineRightPx by remember(text, inlineContent) {
-        mutableIntStateOf(value = 0)
+    if (trailingContent == null) {
+        Text(
+            text = text,
+            modifier = modifier,
+            inlineContent = inlineContent,
+            color = color,
+            fontStyle = fontStyle,
+            fontWeight = fontWeight,
+            style = style,
+            maxLines = maxLines,
+            overflow = overflow,
+        )
+
+        return
     }
-    val measurePolicy = textWithTrailingContentMeasurePolicy(
-        textLineRightPx = textLineRightPx,
-        trailingSpacing = trailingSpacing,
-    )
+
+    val firstLine = remember { TextFirstLine() }
+    val measurePolicy = remember(trailingSpacing) {
+        textWithTrailingContentMeasurePolicy(trailingSpacing = trailingSpacing)
+    }
 
     Layout(
         modifier = modifier,
         content = {
             Text(
                 text = text,
+                modifier = Modifier.provideFirstLineRight(firstLine = firstLine),
                 inlineContent = inlineContent,
                 color = color,
                 fontStyle = fontStyle,
@@ -58,27 +77,43 @@ internal fun TextWithTrailingContent(
                 style = style,
                 maxLines = maxLines,
                 overflow = overflow,
-                onTextLayout = { layoutResult ->
-                    textLineRightPx = when {
-                        layoutResult.lineCount > 0 -> {
-                            ceil(layoutResult.getLineRight(lineIndex = 0)).toInt()
-                        }
-
-                        else -> 0
-                    }
-                },
+                onTextLayout = { layoutResult -> firstLine.update(layoutResult) },
             )
 
-            trailingContent?.invoke()
+            trailingContent()
         },
         measurePolicy = measurePolicy,
     )
 }
 
-private fun textWithTrailingContentMeasurePolicy(
-    textLineRightPx: Int,
-    trailingSpacing: Dp,
-): MeasurePolicy {
+private class TextFirstLine {
+    var rightPx = 0
+        private set
+
+    fun update(layoutResult: TextLayoutResult) {
+        rightPx = when {
+            layoutResult.lineCount > 0 -> ceil(layoutResult.getLineRight(lineIndex = 0)).toInt()
+            else -> 0
+        }
+    }
+}
+
+private fun Modifier.provideFirstLineRight(firstLine: TextFirstLine): Modifier {
+    return layout { measurable, constraints ->
+        // This is when the text updates its first line
+        val placeable = measurable.measure(constraints = constraints)
+
+        layout(
+            width = placeable.width,
+            height = placeable.height,
+            alignmentLines = mapOf(FirstLineRight to firstLine.rightPx),
+        ) {
+            placeable.place(x = 0, y = 0)
+        }
+    }
+}
+
+private fun textWithTrailingContentMeasurePolicy(trailingSpacing: Dp): MeasurePolicy {
     return MeasurePolicy { measurables, constraints ->
         val textMeasurable = measurables.firstOrNull() ?: return@MeasurePolicy layout(
             width = constraints.minWidth,
@@ -101,7 +136,7 @@ private fun textWithTrailingContentMeasurePolicy(
             reservedTrailingWidth = reservedTrailingWidth,
         )
         val visualTextWidth = visualTextWidth(
-            textLineRightPx = textLineRightPx,
+            textLineRightPx = textPlaceable[FirstLineRight],
             textPlaceable = textPlaceable,
         )
         val width = layoutWidth(

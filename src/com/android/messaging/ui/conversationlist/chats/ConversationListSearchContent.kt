@@ -33,6 +33,9 @@ import com.android.messaging.ui.conversationlist.common.list.conversationRowHori
 import com.android.messaging.ui.conversationlist.common.status.ConversationListStatusMessage
 import com.android.messaging.ui.conversationlist.common.support.CONVERSATION_LIST_SEARCH_RESULTS_TEST_TAG
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItems
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchConversationUiModel as Model
 import com.android.messaging.ui.core.MessagingPreviewTheme
@@ -49,6 +52,7 @@ internal fun ConversationListSearchContent(
     content: ConversationListSearchContentUiState,
     scaffoldContentPadding: PaddingValues,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (ConversationListItemUiModel) -> ConversationListQuickActionsUiModel,
     modifier: Modifier = Modifier,
 ) {
     val bottomPadding = maxOf(
@@ -72,6 +76,7 @@ internal fun ConversationListSearchContent(
                     conversations = content.conversations,
                     bottomPadding = bottomPadding,
                     onAction = onAction,
+                    resolveQuickActions = resolveQuickActions,
                 )
             }
         }
@@ -83,6 +88,7 @@ private fun ConversationListSearchResults(
     conversations: ImmutableList<Model>,
     bottomPadding: Dp,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (ConversationListItemUiModel) -> ConversationListQuickActionsUiModel,
 ) {
     val horizontalInsets = horizontalSafeDrawingInsets()
 
@@ -115,6 +121,7 @@ private fun ConversationListSearchResults(
                 conversation = conversation,
                 horizontalInsets = horizontalInsets,
                 onAction = onAction,
+                resolveQuickActions = resolveQuickActions,
             )
         }
     }
@@ -145,6 +152,7 @@ private fun ConversationListSearchConversationRow(
     conversation: Model,
     horizontalInsets: PaddingValues,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (ConversationListItemUiModel) -> ConversationListQuickActionsUiModel,
 ) {
     val item = conversation.item
     val destination = item.avatar.normalizedDestination
@@ -166,13 +174,14 @@ private fun ConversationListSearchConversationRow(
             if (destination != null) {
                 onAction(Action.AvatarCallClicked(destination))
             }
-        }.takeIf { item.avatar.canCall },
+        },
         onAvatarContactClick = {
             onAction(Action.AvatarContactClicked(item.avatar))
         }.takeIf { item.avatar.canShowContact },
         onAvatarInfoClick = {
             onAction(Action.AvatarInfoClicked(item.conversationId))
         },
+        resolveQuickActions = { resolveQuickActions(item) },
     )
 }
 
@@ -194,6 +203,7 @@ private fun ConversationListSearchContentResultsPreview() {
             ),
             scaffoldContentPadding = PaddingValues(),
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
         )
     }
 }
@@ -206,6 +216,7 @@ private fun ConversationListSearchContentNoResultsPreview() {
             content = ConversationListSearchContentUiState.NoResults,
             scaffoldContentPadding = PaddingValues(),
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
         )
     }
 }
