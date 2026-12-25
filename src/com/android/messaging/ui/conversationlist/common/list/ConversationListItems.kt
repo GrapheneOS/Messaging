@@ -148,7 +148,7 @@ private fun LazyItemScope.ConversationListRow(
 
     DisposableEffect(item.conversationId, pinAnimationController) {
         onDispose {
-            pinAnimationController?.removeItemBounds(item.conversationId)
+            pinAnimationController?.removeItemCoordinates(item.conversationId)
         }
     }
 
@@ -259,6 +259,16 @@ private fun Modifier.trackPinAnimationBounds(
     }
 
     return onGloballyPositioned { coordinates ->
+        pinAnimationController.updateItemCoordinates(
+            itemKey = conversationId,
+            coordinates = coordinates,
+        )
+
+        // Runs for every visible row in every scroll frame, so the rest waits for an animation
+        if (!pinAnimationController.isAnimating) {
+            return@onGloballyPositioned
+        }
+
         val layoutInfo = listState.layoutInfo
         val physicallyVisibleItems = layoutInfo.visibleItemsInfo.filter { visibleItem ->
             visibleItem.offset < layoutInfo.viewportEndOffset &&
