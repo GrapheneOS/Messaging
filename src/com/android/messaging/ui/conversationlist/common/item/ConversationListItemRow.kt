@@ -1,5 +1,6 @@
 package com.android.messaging.ui.conversationlist.common.item
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,10 @@ internal fun ConversationListItemRow(
     onAvatarContactClick: (() -> Unit)? = null,
     onAvatarInfoClick: () -> Unit = {},
 ) {
+    val time = remember(item.timestampMillis, item.status) {
+        conversationListItemTime(timestampMillis = item.timestampMillis)
+    }
+
     TwoLineListItem(
         onClick = onClick,
         leadingContent = {
@@ -79,6 +84,7 @@ internal fun ConversationListItemRow(
         titleContent = {
             ConversationListItemHeader(
                 item = item,
+                time = time.label,
                 titleMatchRanges = titleMatchRanges,
                 isArchivedBadgeVisible = isArchivedBadgeVisible,
             )
@@ -90,6 +96,7 @@ internal fun ConversationListItemRow(
         color = itemContainerColor(item),
         contentDescription = conversationListItemContentDescription(
             item = item,
+            time = time.contentDescription,
             isArchivedBadgeVisible = isArchivedBadgeVisible,
         ),
         keepLeadingContentAccessible = true,
@@ -99,9 +106,30 @@ internal fun ConversationListItemRow(
     )
 }
 
+private data class ConversationListItemTime(
+    val label: String,
+    val contentDescription: String,
+)
+
+/** The two texts differ only in how they name a weekday, so an older time is formatted once. */
+private fun conversationListItemTime(timestampMillis: Long): ConversationListItemTime {
+    val label = Dates.getConversationTimeString(timestampMillis).toString()
+    val isOlderThanWeek =
+        System.currentTimeMillis() - timestampMillis >= DateUtils.WEEK_IN_MILLIS
+
+    return ConversationListItemTime(
+        label = label,
+        contentDescription = when {
+            isOlderThanWeek -> label
+            else -> Dates.getConversationContentDescriptionTimeString(timestampMillis).toString()
+        },
+    )
+}
+
 @Composable
 private fun ConversationListItemHeader(
     item: ConversationListItemUiModel,
+    time: String,
     titleMatchRanges: ImmutableList<IntRange>,
     isArchivedBadgeVisible: Boolean,
 ) {
@@ -140,7 +168,10 @@ private fun ConversationListItemHeader(
             horizontalArrangement = Arrangement.spacedBy(ItemBadgeSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ConversationListItemStatusLabel(item)
+            ConversationListItemStatusLabel(
+                item = item,
+                time = time,
+            )
 
             if (item.isUnread) {
                 ConversationListItemStatusDot(color = MaterialTheme.colorScheme.primary)
@@ -224,7 +255,10 @@ private fun ConversationListItemBadgeIcon(icon: ImageVector) {
 }
 
 @Composable
-private fun ConversationListItemStatusLabel(item: ConversationListItemUiModel) {
+private fun ConversationListItemStatusLabel(
+    item: ConversationListItemUiModel,
+    time: String,
+) {
     val text = when {
         item.status.isDraftOrUnknown() -> {
             stringResource(R.string.conversation_list_item_view_draft_message)
@@ -234,11 +268,7 @@ private fun ConversationListItemStatusLabel(item: ConversationListItemUiModel) {
             stringResource(R.string.message_status_sending)
         }
 
-        else -> {
-            remember(item.timestampMillis) {
-                Dates.getConversationTimeString(item.timestampMillis).toString()
-            }
-        }
+        else -> time
     }
 
     val color = when {
