@@ -82,6 +82,27 @@ class RecipientPickerDelegateNumberMatchingTest {
     }
 
     @Test
+    fun queryMatchedDestination_sameNumberWrittenDifferently_isThatNumber() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            listOf(
+                "(202) 555-0123" to "202.555.0123",
+                VALID_US_NATIONAL_NUMBER to "+1 (202) 555-0123",
+                VALID_US_NUMBER to "202-555-0123",
+                SHORT_CODE to SHORT_CODE,
+            ).forEach { (query, savedNumber) ->
+                val state = loadState(
+                    query = query,
+                    countryCandidates = listOf(US),
+                    contactNumbers = listOf(OTHER_INVALID_US_NUMBER, savedNumber),
+                )
+
+                val contactItem = state.items.single() as RecipientPickerListItem.Contact
+                assertEquals(query, savedNumber, contactItem.queryMatchedDestination?.value)
+            }
+        }
+    }
+
+    @Test
     fun queryMatchedDestination_sameDigitsInAnotherCountryListedFirst_isResolvedNumber() {
         runTest(context = mainDispatcherRule.testDispatcher) {
             val state = loadState(
@@ -198,12 +219,16 @@ class RecipientPickerDelegateNumberMatchingTest {
         numbers: List<String>,
         contactDestinationFormatter: ContactDestinationFormatter,
     ): Contact {
+        val countryCandidates = contactDestinationFormatter.countryCandidates()
         val destinations = numbers.mapIndexed { index, number ->
             ContactDestination(
                 dataId = index.toLong(),
                 contactId = CONTACT_ID,
                 value = number,
-                normalizedValue = contactDestinationFormatter.canonicalize(value = number),
+                normalizedValue = contactDestinationFormatter.canonicalize(
+                    value = number,
+                    countryCandidates = countryCandidates,
+                ),
                 displayValue = number,
                 kind = ContactDestination.Kind.PHONE,
                 type = 1,
@@ -256,5 +281,6 @@ class RecipientPickerDelegateNumberMatchingTest {
         private const val VALID_US_NATIONAL_NUMBER = "2025550123"
         private const val VALID_US_NUMBER = "+12025550123"
         private const val VALID_INDIAN_NUMBER = "+912025550123"
+        private const val SHORT_CODE = "40404"
     }
 }

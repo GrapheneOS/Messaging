@@ -492,38 +492,48 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
         return when {
             trimmedQuery.isEmpty() -> null
             !PhoneUtils.isValidSmsMmsDestination(trimmedQuery) -> null
-            else -> {
-                val destinationIdentity = createDestinationIdentity(rawDestination = trimmedQuery)
-
-                SyntheticCandidate(
-                    rawQuery = trimmedQuery,
-                    destinationIdentity = destinationIdentity,
-                    unresolvedNumberCountry = unresolvedNumberCountryOrNull(
-                        destinationIdentity = destinationIdentity,
-                    ),
-                )
-            }
+            else -> createSyntheticCandidate(rawQuery = trimmedQuery)
         }
     }
 
-    private fun unresolvedNumberCountryOrNull(destinationIdentity: DestinationIdentity): String? {
+    private fun createSyntheticCandidate(rawQuery: String): SyntheticCandidate {
+        val countryCandidates = contactDestinationFormatter.countryCandidates()
+        val destinationIdentity = DestinationIdentity(
+            rawDestination = rawQuery,
+            normalizedDestination = contactDestinationFormatter.canonicalize(
+                value = rawQuery,
+                countryCandidates = countryCandidates,
+            ),
+        )
+
+        return SyntheticCandidate(
+            rawQuery = rawQuery,
+            destinationIdentity = destinationIdentity,
+            unresolvedNumberMatcher = unresolvedNumberMatcherOrNull(
+                destinationIdentity = destinationIdentity,
+                country = countryCandidates.firstOrNull(),
+            ),
+        )
+    }
+
+    private fun unresolvedNumberMatcherOrNull(
+        destinationIdentity: DestinationIdentity,
+        country: String?,
+    ): ((String) -> Boolean)? {
         val isResolvedNumber = destinationIdentity.normalizedDestination
             .startsWith(INTERNATIONAL_NUMBER_PREFIX)
 
         return when {
+            country == null -> null
             MmsSmsUtils.isEmailAddress(destinationIdentity.rawDestination) -> null
             isResolvedNumber -> null
-            else -> phoneNumberFormatter.countryCandidates().firstOrNull()
+            else -> {
+                phoneNumberFormatter.sameNumberMatcher(
+                    number = destinationIdentity.rawDestination,
+                    country = country,
+                )
+            }
         }
-    }
-
-    private fun createDestinationIdentity(rawDestination: String): DestinationIdentity {
-        val trimmedDestination = rawDestination.trim()
-
-        return DestinationIdentity(
-            rawDestination = trimmedDestination,
-            normalizedDestination = normalizeDestination(rawDestination = trimmedDestination),
-        )
     }
 
     private fun SyntheticCandidate.matchingDestinationOrNull(
@@ -540,24 +550,19 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
         destination: ContactDestinationUiModel,
     ): Boolean {
         return destinationIdentity.matches(
-            other = createDestinationIdentity(rawDestination = destination.value),
+            other = DestinationIdentity(
+                rawDestination = destination.value,
+                normalizedDestination = destination.normalizedValue,
+            ),
         )
     }
 
     private fun SyntheticCandidate.isSameUnresolvedNumber(
         destination: ContactDestinationUiModel,
     ): Boolean {
-        return unresolvedNumberCountry != null &&
+        return unresolvedNumberMatcher != null &&
             destination.kind == ContactDestinationUiModel.Kind.PHONE &&
-            phoneNumberFormatter.isSameNumber(
-                first = rawQuery,
-                second = destination.value,
-                country = unresolvedNumberCountry,
-            )
-    }
-
-    private fun normalizeDestination(rawDestination: String): String {
-        return contactDestinationFormatter.canonicalize(value = rawDestination)
+            unresolvedNumberMatcher(destination.value)
     }
 
     private data class InitialSearchResult(
@@ -605,7 +610,7 @@ internal class RecipientPickerDelegateImpl @Inject constructor(
     private data class SyntheticCandidate(
         val rawQuery: String,
         val destinationIdentity: DestinationIdentity,
-        val unresolvedNumberCountry: String?,
+        val unresolvedNumberMatcher: ((String) -> Boolean)?,
     ) {
         fun isExcludedBy(excludedDestinations: Set<String>): Boolean {
             return destinationIdentity.isExcludedBy(excludedDestinations = excludedDestinations)

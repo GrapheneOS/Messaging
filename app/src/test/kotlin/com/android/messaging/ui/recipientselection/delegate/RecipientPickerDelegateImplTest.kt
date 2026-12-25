@@ -63,6 +63,9 @@ class RecipientPickerDelegateImplTest {
         every { phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any()) } answers {
             firstArg<String>()
         }
+        every { phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any(), any()) } answers {
+            firstArg<String>()
+        }
     }
 
     @After
@@ -576,6 +579,31 @@ class RecipientPickerDelegateImplTest {
     }
 
     @Test
+    fun queryMatchedDestination_savedEmailHasCapitals_isThatEmail() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val savedEmail = destination(
+                value = "Ada@Example.com",
+                contactId = 62L,
+                isEmail = true,
+                normalizedValue = "ada@example.com",
+            )
+            val delegate = createDelegate(
+                initialQuery = "ada@example.com",
+                pages = mapOf(
+                    "ada@example.com" to pageOf(
+                        contact(id = 62L, destinations = listOf(savedEmail)),
+                    ),
+                ),
+            )
+
+            val finalState = bindAndAwait(delegate = delegate)
+
+            val contactItem = finalState.items.single() as RecipientPickerListItem.Contact
+            assertEquals("Ada@Example.com", contactItem.queryMatchedDestination?.value)
+        }
+    }
+
+    @Test
     fun queryMatchedDestination_queryIsTheContactName_isNull() {
         runTest(
             context = mainDispatcherRule.testDispatcher
@@ -605,6 +633,47 @@ class RecipientPickerDelegateImplTest {
                 .single()
             assertNull(contactItem.queryMatchedDestination)
             assertEquals(2, finalState.items.size)
+        }
+    }
+
+    @Test
+    fun queryMatchedDestination_severalListedNumbers_looksUpTheCountryOnce() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            every {
+                phoneUtilsInstance.getCanonicalForEnteredPhoneNumber("5550002", any())
+            } returns "+15550002"
+            val savedNumbers = listOf("(555) 0001", "(555) 0002", "555-0003")
+            val contacts = savedNumbers.mapIndexed { index, savedNumber ->
+                val contactId = index + 1L
+                contact(
+                    id = contactId,
+                    destinations = listOf(
+                        destination(
+                            value = savedNumber,
+                            contactId = contactId,
+                            normalizedValue = "+1555000$contactId",
+                        ),
+                    ),
+                )
+            }
+            val delegate = createDelegate(
+                initialQuery = "5550002",
+                pages = mapOf("5550002" to pageOf(*contacts.toTypedArray())),
+            )
+
+            val finalState = bindAndAwait(delegate = delegate)
+
+            val matchedNumbers = finalState.items
+                .filterIsInstance<RecipientPickerListItem.Contact>()
+                .map { item -> item.queryMatchedDestination?.value }
+            assertEquals(listOf(null, "(555) 0002", null), matchedNumbers)
+            verify(exactly = 1) {
+                phoneUtilsInstance.countryCandidatesForEnteredPhoneNumber
+                phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any(), any())
+            }
+            verify(exactly = 0) {
+                phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any())
+            }
         }
     }
 

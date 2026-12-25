@@ -14,7 +14,9 @@ internal interface PhoneNumberFormatter {
     fun getCanonicalForEnteredNumber(number: String): String
     fun getCanonicalForEnteredNumber(number: String, countryCandidates: List<String>): String
     fun countryCandidates(): List<String>
-    fun isSameNumber(first: String, second: String, country: String): Boolean
+
+    /** The returned check compares any number with [number], which is parsed only once. */
+    fun sameNumberMatcher(number: String, country: String): (String) -> Boolean
 }
 
 internal class PhoneNumberFormatterImpl @Inject constructor(
@@ -48,14 +50,29 @@ internal class PhoneNumberFormatterImpl @Inject constructor(
         return phoneUtils.apply { warmUp() }.countryCandidatesForEnteredPhoneNumber
     }
 
-    override fun isSameNumber(first: String, second: String, country: String): Boolean {
+    override fun sameNumberMatcher(number: String, country: String): (String) -> Boolean {
         val phoneNumberUtil = PhoneNumberUtil.getInstance()
-        val firstNumber = phoneNumberUtil.parseOrNull(number = first, country = country)
-        val secondNumber = phoneNumberUtil.parseOrNull(number = second, country = country)
+        val parsedNumber = phoneNumberUtil.parseOrNull(number = number, country = country)
 
-        return firstNumber != null &&
-            secondNumber != null &&
-            phoneNumberUtil.isNumberMatch(firstNumber, secondNumber) == MatchType.EXACT_MATCH
+        return { otherNumber ->
+            parsedNumber != null &&
+                phoneNumberUtil.isSameNumber(
+                    number = parsedNumber,
+                    otherNumber = otherNumber,
+                    country = country,
+                )
+        }
+    }
+
+    private fun PhoneNumberUtil.isSameNumber(
+        number: PhoneNumber,
+        otherNumber: String,
+        country: String,
+    ): Boolean {
+        val parsedOtherNumber = parseOrNull(number = otherNumber, country = country)
+
+        return parsedOtherNumber != null &&
+            isNumberMatch(number, parsedOtherNumber) == MatchType.EXACT_MATCH
     }
 
     private fun PhoneNumberUtil.parseOrNull(number: String, country: String): PhoneNumber? {
