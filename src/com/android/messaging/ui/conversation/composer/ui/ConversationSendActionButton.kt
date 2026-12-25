@@ -245,17 +245,6 @@ private fun animateConversationSendActionButtonVisualState(
     isRecordingActive: Boolean,
     isRecordGestureActive: Boolean,
 ): ConversationSendActionButtonVisualState {
-    val pulseAnimation = rememberInfiniteTransition(
-        label = "conversation_send_action_pulse",
-    )
-
-    val pulseScale by pulseAnimation.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.1f,
-        animationSpec = SEND_ACTION_BUTTON_PULSE_SCALE_ANIMATION_SPEC,
-        label = "conversation_send_action_pulse_scale",
-    )
-
     val baseButtonScale by animateFloatAsState(
         targetValue = when {
             isRecordingActive -> 1.1f
@@ -267,7 +256,7 @@ private fun animateConversationSendActionButtonVisualState(
     )
 
     val buttonScale = when {
-        isRecordingActive -> baseButtonScale * pulseScale
+        isRecordingActive -> baseButtonScale * animateConversationSendActionButtonPulseScale()
         else -> baseButtonScale
     }
 
@@ -294,6 +283,22 @@ private fun animateConversationSendActionButtonVisualState(
         containerColor = containerColor,
         contentColor = contentColor,
     )
+}
+
+@Composable
+private fun animateConversationSendActionButtonPulseScale(): Float {
+    val pulseAnimation = rememberInfiniteTransition(
+        label = "conversation_send_action_pulse",
+    )
+
+    val pulseScale by pulseAnimation.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.1f,
+        animationSpec = SEND_ACTION_BUTTON_PULSE_SCALE_ANIMATION_SPEC,
+        label = "conversation_send_action_pulse_scale",
+    )
+
+    return pulseScale
 }
 
 @Composable
