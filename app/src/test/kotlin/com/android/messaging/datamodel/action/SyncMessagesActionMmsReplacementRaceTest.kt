@@ -15,6 +15,7 @@ import androidx.core.content.contentValuesOf
 import com.android.messaging.BugleApplication
 import com.android.messaging.FactoryTestAccess
 import com.android.messaging.datamodel.ActionSyncTestDataModel
+import com.android.messaging.datamodel.BugleDatabaseOperations
 import com.android.messaging.datamodel.DatabaseHelper
 import com.android.messaging.datamodel.DatabaseHelper.ConversationColumns
 import com.android.messaging.datamodel.DatabaseHelper.ConversationParticipantsColumns
@@ -417,6 +418,35 @@ class SyncMessagesActionMmsReplacementRaceTest {
     }
 
     @Test
+    fun syncDetectsDownloadedMmsReplacingImportedNotificationWithSameTimestamp() {
+        val notificationId = TEST_ID_BASE
+        val downloadedMmsId = TEST_ID_BASE + 1
+
+        telephonyProvider.addMmsRow(
+            id = notificationId,
+            timestampMillis = TEST_TIMESTAMP_MILLIS,
+            messageType = PduHeaders.MESSAGE_TYPE_NOTIFICATION_IND,
+        )
+        runSyncBatch()
+        assertTrue(isSynchronized())
+
+        telephonyProvider.removeMmsRow(id = notificationId)
+        telephonyProvider.addMmsRow(
+            id = downloadedMmsId,
+            timestampMillis = TEST_TIMESTAMP_MILLIS,
+            threadId = notificationId,
+            transactionId = transactionIdFor(id = notificationId),
+        )
+
+        assertFalse(isSynchronized())
+        runSyncBatch()
+
+        assertEquals(0, countMessagesByUri(messageUri = "content://mms/$notificationId"))
+        assertEquals(1, countMessagesByUri(messageUri = "content://mms/$downloadedMmsId"))
+        assertTrue(isSynchronized())
+    }
+
+    @Test
     fun syncCountTreatsDownloadedMmsReplacingExpiredLocalNotificationAsUnsynchronized() {
         val notificationId = TEST_ID_BASE
         val downloadedMmsId = TEST_ID_BASE + protectedStatusCount
@@ -746,6 +776,8 @@ class SyncMessagesActionMmsReplacementRaceTest {
             messagesToDelete,
             dataModel.syncManager.threadInfoCache,
         )
+        // Each test has a new database, but the participant ID cache is static.
+        BugleDatabaseOperations.clearParticipantIdCache()
         batch.updateLocalDatabase()
     }
 
@@ -1119,6 +1151,10 @@ class SyncMessagesActionMmsReplacementRaceTest {
                 Mms.RETRIEVE_STATUS to 0,
                 Mms.SUBSCRIPTION_ID to ParticipantData.DEFAULT_SELF_SUB_ID,
             )
+        }
+
+        fun removeMmsRow(id: Long) {
+            mmsRows.removeAll { it[Mms._ID] == id }
         }
 
         fun setThreadRecipient(threadId: Long, recipientId: Long) {
