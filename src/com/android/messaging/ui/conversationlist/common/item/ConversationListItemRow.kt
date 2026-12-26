@@ -179,6 +179,7 @@ private fun ConversationListItemBody(item: ConversationListItemUiModel) {
         Text(
             text = subject,
             style = MaterialTheme.typography.titleSmall,
+            fontStyle = FontStyle.Italic.takeIf { item.snippet.isDraft },
             color = itemSnippetColor(item),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
