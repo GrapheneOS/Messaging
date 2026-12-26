@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect as ComposeRect
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.data.conversation.model.MessageId
@@ -151,7 +152,7 @@ internal fun ConversationScreenScaffold(
     )
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.hiddenBehindMediaPicker(isMediaPickerOpen = isMediaPickerOpen),
         snackbarHost = { MessagingSnackbarHost(hostState = snackbarHostState) },
         topBar = {
             ConversationScreenTopBar(
@@ -237,6 +238,14 @@ private fun rememberShowSimSelectorSheetCallback(
                 simSheetState.show()
             }
         }
+    }
+}
+
+// Stays composed under the media picker, so hide it from TalkBack.
+private fun Modifier.hiddenBehindMediaPicker(isMediaPickerOpen: Boolean): Modifier {
+    return when {
+        isMediaPickerOpen -> clearAndSetSemantics {}
+        else -> this
     }
 }
 
