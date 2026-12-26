@@ -26,7 +26,6 @@ internal fun DebugMmsConfigTopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.debug_mms_config_title),
-                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
