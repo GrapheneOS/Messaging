@@ -85,11 +85,15 @@ internal fun conversationListItemContentDescriptionSpec(
 private fun conversationListItemContentDescriptionMessage(
     item: ConversationListItemUiModel,
 ): String {
-    return item.mmsDownloadTitleResId?.let { stringResource(it) }
+    val body = item.mmsDownloadTitleResId?.let { stringResource(it) }
         ?: item.snippet.text?.takeIf(String::isNotBlank)
         ?: item.snippet.preview?.let { preview ->
             stringResource(preview.snippetLabelResId())
-        }.orEmpty()
+        }
+
+    return listOfNotNull(item.subject, body)
+        .filter(String::isNotBlank)
+        .joinToString(separator = ". ")
 }
 
 internal fun conversationListItemBadgeContentDescriptionResIds(
