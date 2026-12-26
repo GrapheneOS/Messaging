@@ -47,8 +47,6 @@ internal interface ConversationNavigator {
     )
 
     fun replaceCurrentConversation(conversationId: ConversationId)
-
-    fun replaceWithConversation(conversationId: ConversationId)
 }
 
 internal class ConversationNavigatorImpl(
@@ -159,10 +157,6 @@ internal class ConversationNavigatorImpl(
         }
 
         backStack.add(updatedConversation)
-    }
-
-    override fun replaceWithConversation(conversationId: ConversationId) {
-        navigator.replaceTop(destination = ConversationNavKey(conversationId = conversationId))
     }
 
     private fun removeTrailingConversationEntryDestinations() {

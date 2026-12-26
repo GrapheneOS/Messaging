@@ -35,7 +35,7 @@ private fun blockedParticipantsRouteContent(): @Composable (BlockedParticipantsN
             effectHandler = effectHandler,
             onNavigateBack = navigator::back,
             onNavigateToConversation = { conversationId ->
-                conversationNavigator.replaceWithConversation(conversationId = conversationId)
+                conversationNavigator.navigateToConversation(conversationId = conversationId)
             },
         )
     }

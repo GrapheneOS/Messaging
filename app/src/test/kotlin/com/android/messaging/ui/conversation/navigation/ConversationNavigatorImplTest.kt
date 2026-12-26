@@ -5,7 +5,9 @@ import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.testutil.TEST_CONVERSATION_ID as CONVERSATION_ID
 import com.android.messaging.testutil.assertThat
+import com.android.messaging.ui.blockedparticipants.navigation.BlockedParticipantsNavKey
 import com.android.messaging.ui.conversation.entry.ConversationEntryScreenModel
+import com.android.messaging.ui.conversationlist.navigation.ConversationListNavKey
 import com.android.messaging.ui.navigation.NavigationReducerImpl
 import com.android.messaging.ui.navigation.NavigatorImpl
 import com.android.messaging.ui.vcarddetail.navigation.VCardDetailNavKey
@@ -129,15 +131,20 @@ class ConversationNavigatorImplTest {
     }
 
     @Test
-    fun replaceWithConversation_swapsTheCurrentDestination() {
-        val backStack = mutableListOf<NavKey>(NewChatNavKey)
-
-        navigator(backStack = backStack).replaceWithConversation(
-            conversationId = CONVERSATION_ID,
+    fun navigateToConversation_fromBlockedParticipants_keepsThemToGoBackTo() {
+        val backStack = mutableListOf<NavKey>(
+            ConversationListNavKey,
+            BlockedParticipantsNavKey,
         )
 
+        navigator(backStack = backStack).navigateToConversation(conversationId = CONVERSATION_ID)
+
         assertEquals(
-            listOf(ConversationNavKey(conversationId = CONVERSATION_ID)),
+            listOf(
+                ConversationListNavKey,
+                BlockedParticipantsNavKey,
+                ConversationNavKey(conversationId = CONVERSATION_ID),
+            ),
             backStack,
         )
     }
