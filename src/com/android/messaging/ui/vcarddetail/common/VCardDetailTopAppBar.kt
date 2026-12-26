@@ -29,7 +29,6 @@ internal fun VCardDetailTopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.vcard_detail_activity_title),
-                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

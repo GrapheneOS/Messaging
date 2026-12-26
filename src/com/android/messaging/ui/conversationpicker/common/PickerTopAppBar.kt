@@ -81,7 +81,6 @@ internal fun PickerReviewTopAppBar(
         title = {
             Text(
                 text = stringResource(id = title),
-                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -123,7 +122,6 @@ private fun PickerTopAppBarTitle(
         inSelectionMode -> {
             Text(
                 text = stringResource(R.string.share_selection_count, selectedCount),
-                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -133,7 +131,6 @@ private fun PickerTopAppBarTitle(
         else -> {
             Text(
                 text = stringResource(id = title),
-                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

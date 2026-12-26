@@ -36,7 +36,6 @@ internal fun BlockedParticipantsTopAppBar(
                     )
                     else -> stringResource(R.string.blocked_contacts_title)
                 },
-                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
