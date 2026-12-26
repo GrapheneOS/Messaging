@@ -51,6 +51,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import androidx.annotation.Nullable;
 
@@ -527,6 +528,131 @@ public class BugleDatabaseOperations {
             dbWrapper.endTransaction();
         }
         return conversationDeleted;
+    }
+
+    /**
+     * Count the messages received at or before a timestamp, excluding drafts.
+     */
+    @DoesNotRunOnMainThread
+    public static int countMessagesOlderThan(final DatabaseWrapper dbWrapper,
+            final long cutoffTimestamp) {
+        Assert.isNotMainThread();
+        return (int) dbWrapper.queryNumEntries(DatabaseHelper.MESSAGES_TABLE,
+                getOldMessageSelection(), getOldMessageSelectionArgs(cutoffTimestamp));
+    }
+
+    /**
+     * Delete the messages received at or before a timestamp, excluding drafts, along with their
+     * parts, and drop the conversations that are left without any messages at all, drafts
+     * included.
+     * <p>
+     * The deletion runs in a single transaction so that sync never observes a conversation
+     * whose messages are only partly deleted. A conversation that keeps newer messages keeps
+     * its latest-message metadata, since its latest message didn't change. One left with a
+     * draft only loses that metadata, which now describes a deleted message, and looks like a
+     * conversation that never held a message.
+     *
+     * @return the number of messages deleted, the ids of the conversations that lost messages
+     *         and the ids of those that were removed
+     */
+    @DoesNotRunOnMainThread
+    public static OldMessageDeletion deleteOldMessages(final DatabaseWrapper dbWrapper,
+            final long cutoffTimestamp) {
+        Assert.isNotMainThread();
+        final OldMessageDeletion deletion = new OldMessageDeletion();
+        final String selection = getOldMessageSelection();
+        final String[] selectionArgs = getOldMessageSelectionArgs(cutoffTimestamp);
+        Cursor cursor = null;
+        dbWrapper.beginTransaction();
+        try {
+            // One row per conversation that holds messages to delete
+            cursor = dbWrapper.query(DatabaseHelper.MESSAGES_TABLE,
+                    new String[] { MessageColumns.CONVERSATION_ID }, selection, selectionArgs,
+                    MessageColumns.CONVERSATION_ID, null, null);
+            while (cursor.moveToNext()) {
+                final String conversationId = cursor.getString(0);
+                if (conversationId != null) {
+                    deletion.affectedConversationIds.add(conversationId);
+                }
+            }
+            cursor.close();
+            cursor = null;
+
+            // Parts go with their messages through the foreign key cascade
+            deletion.deletedMessageCount = dbWrapper.delete(
+                    DatabaseHelper.MESSAGES_TABLE, selection, selectionArgs);
+
+            for (final String conversationId : deletion.affectedConversationIds) {
+                // Unlike a manual deletion, a pass must not take a draft down with its
+                // conversation, so the conversation only goes once nothing at all is left
+                if (countMessages(dbWrapper, conversationId, null) == 0) {
+                    dbWrapper.delete(DatabaseHelper.CONVERSATIONS_TABLE,
+                            ConversationColumns._ID + "=?", new String[] { conversationId });
+                    deletion.deletedConversationIds.add(conversationId);
+                } else if (countMessages(dbWrapper, conversationId,
+                        MessageColumns.STATUS + "!=" + MessageData.BUGLE_STATUS_OUTGOING_DRAFT)
+                        == 0) {
+                    clearLatestMessageInTransaction(dbWrapper, conversationId);
+                }
+            }
+            dbWrapper.setTransactionSuccessful();
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            dbWrapper.endTransaction();
+        }
+        return deletion;
+    }
+
+    private static long countMessages(final DatabaseWrapper dbWrapper,
+            final String conversationId, final String extraSelection) {
+        final String selection = TextUtils.isEmpty(extraSelection)
+                ? MessageColumns.CONVERSATION_ID + "=?"
+                : MessageColumns.CONVERSATION_ID + "=? AND " + extraSelection;
+        return dbWrapper.queryNumEntries(DatabaseHelper.MESSAGES_TABLE, selection,
+                new String[] { conversationId });
+    }
+
+    /**
+     * Drop the latest-message metadata of a conversation that only holds a draft, so that it
+     * looks like a conversation that never held a message: no latest message, snippet or
+     * preview, and sorted by the draft.
+     */
+    private static void clearLatestMessageInTransaction(final DatabaseWrapper dbWrapper,
+            final String conversationId) {
+        final ContentValues values = new ContentValues();
+        values.putNull(ConversationColumns.LATEST_MESSAGE_ID);
+        values.putNull(ConversationColumns.SNIPPET_TEXT);
+        values.putNull(ConversationColumns.SUBJECT_TEXT);
+        values.putNull(ConversationColumns.PREVIEW_URI);
+        values.putNull(ConversationColumns.PREVIEW_CONTENT_TYPE);
+        values.put(ConversationColumns.SORT_TIMESTAMP,
+                getConversationMaxTimestamp(dbWrapper, conversationId));
+        updateConversationRow(dbWrapper, conversationId, values);
+    }
+
+    private static String getOldMessageSelection() {
+        return MessageColumns.RECEIVED_TIMESTAMP + "<=? AND " + MessageColumns.STATUS + "!=?";
+    }
+
+    private static String[] getOldMessageSelectionArgs(final long cutoffTimestamp) {
+        return new String[] {
+                Long.toString(cutoffTimestamp),
+                Integer.toString(MessageData.BUGLE_STATUS_OUTGOING_DRAFT)
+        };
+    }
+
+    /** Outcome of {@link #deleteOldMessages} */
+    public static final class OldMessageDeletion {
+        /** Messages removed from the database */
+        public int deletedMessageCount;
+
+        /** Conversations that lost messages; some of them may have been removed */
+        public final Set<String> affectedConversationIds = new HashSet<>();
+
+        /** Conversations removed because no messages were left in them */
+        public final Set<String> deletedConversationIds = new HashSet<>();
     }
 
     private static final String MAX_RECEIVED_TIMESTAMP =

@@ -2333,6 +2333,25 @@ public class MmsUtils {
     }
 
     /**
+     * Delete the SMS and MMS messages received at or before a cutoff timestamp.
+     * <p>
+     * Unlike {@link #deleteThread}, this is safe to call with a cutoff that leaves messages
+     * behind: the provider applies a selection to the raw tables, where SMS dates are in
+     * milliseconds but MMS dates are in seconds, so the cutoff is converted per table.
+     * Threads that run out of messages are left alone; the app may still hold a draft for one,
+     * and the next message it sends needs the thread row in place.
+     *
+     * @return the number of SMS and MMS messages deleted
+     */
+    public static int deleteOldMessages(final long cutOffTimestampInMillis) {
+        final ContentResolver resolver = Factory.get().getApplicationContext().getContentResolver();
+        final int count = resolver.delete(Sms.CONTENT_URI, Sms.DATE + "<=?",
+                new String[] { Long.toString(cutOffTimestampInMillis) });
+        return count + resolver.delete(Mms.CONTENT_URI, Mms.DATE + "<=?",
+                new String[] { Long.toString(cutOffTimestampInMillis / 1000) });
+    }
+
+    /**
      * Whether a thread still has SMS or MMS messages up to the cutoff, i.e. the messages
      * {@link #deleteThread} would delete
      */

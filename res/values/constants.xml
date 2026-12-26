@@ -25,6 +25,9 @@
     <bool name="youtube_link_previews_pref_default" translatable="false">false</bool>
     <string name="link_opening_pref_key" translatable="false">link_opening</string>
     <string name="link_opening_pref_default" translatable="false">ask</string>
+    <!-- Age in days past which messages are deleted automatically; 0 keeps everything -->
+    <string name="message_retention_pref_key" translatable="false">message_retention_days</string>
+    <integer name="message_retention_pref_default" translatable="false">0</integer>
 
     <!-- Subscription-specific settings. The values of these pref keys must be prefixed with
          "buglesub_" to allow for runtime checks -->
