@@ -58,7 +58,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
         val ignoredMessageIds = syncState.ignoredMessageIds
         val adjustedLocalCount = localCount - ignoredMessageIds.size
         val isInSync = when {
-            syncState.hasRemoteReplacement -> false
+            syncState.hasStaleNotification -> false
             ignoredMessageIds.isEmpty() -> localCount == remoteCount
             adjustedLocalCount != remoteCount -> false
             remoteCount == 0 -> true
@@ -78,7 +78,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
             localCount = localCount,
             adjustedLocalCount = adjustedLocalCount,
             ignoredLocalCount = ignoredMessageIds.size,
-            hasRemoteReplacement = syncState.hasRemoteReplacement,
+            hasStaleNotification = syncState.hasStaleNotification,
             remoteCount = remoteCount,
         )
 
@@ -103,6 +103,12 @@ internal class IsMmsNotificationDownloadCountSynchronized(
             localNotifications = localNotifications,
             existingRemoteMmsIds = existingRemoteMmsIds,
         )
+
+        // A download in the owner profile can replace a notification in a secondary
+        // profile without changing the message count.
+        if (missingRemoteNotifications.any { it.status !in mmsNotificationDownloadStatuses }) {
+            return SyncState(hasStaleNotification = true)
+        }
 
         val replacementTransactionIds = queryRemoteReplacementTransactionIds(
             transactionIds = collectTransactionIds(
@@ -131,7 +137,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
 
             when {
                 notificationHasRemoteReplacement -> {
-                    return SyncState(hasRemoteReplacement = true)
+                    return SyncState(hasStaleNotification = true)
                 }
 
                 isMmsNotificationExpired(
@@ -266,7 +272,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
         localCount: Int,
         adjustedLocalCount: Int,
         ignoredLocalCount: Int,
-        hasRemoteReplacement: Boolean,
+        hasStaleNotification: Boolean,
         remoteCount: Int,
     ) {
         if (isInSync) {
@@ -281,7 +287,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
                 TAG,
                 "SyncCursorPair: Not in sync; # local messages = $localCount" +
                     ", # ignored local MMS notifications = $ignoredLocalCount" +
-                    ", has remote MMS replacement = $hasRemoteReplacement" +
+                    ", has stale MMS notification = $hasStaleNotification" +
                     ", # remote message = $remoteCount",
             )
         }
@@ -291,10 +297,10 @@ internal class IsMmsNotificationDownloadCountSynchronized(
         val notificationSelection = localSelection + SqlSelection(
             selection = "${MessageColumns.PROTOCOL}=? AND " +
                 "${MessageColumns.STATUS} IN " +
-                mmsNotificationDownloadStatusInOperand,
+                notificationStatusInOperand,
             selectionArgs = arrayOf(
                 MessageData.PROTOCOL_MMS_PUSH_NOTIFICATION.toString(),
-                *mmsNotificationDownloadStatusArgs,
+                *notificationStatusArgs,
             ),
         )
 
@@ -305,6 +311,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
                 MessageColumns.SMS_MESSAGE_URI,
                 MessageColumns.MMS_TRANSACTION_ID,
                 MessageColumns.MMS_EXPIRY,
+                MessageColumns.STATUS,
             ),
             notificationSelection.selection,
             notificationSelection.selectionArgs,
@@ -438,6 +445,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
         val transactionIdIndex = cursor
             .getColumnIndexOrThrow(MessageColumns.MMS_TRANSACTION_ID)
         val mmsExpiryIndex = cursor.getColumnIndexOrThrow(MessageColumns.MMS_EXPIRY)
+        val statusIndex = cursor.getColumnIndexOrThrow(MessageColumns.STATUS)
 
         return buildList {
             while (cursor.moveToNext()) {
@@ -449,6 +457,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
                         ),
                         transactionId = cursor.getString(transactionIdIndex),
                         mmsExpiry = cursor.getLong(mmsExpiryIndex),
+                        status = cursor.getInt(statusIndex),
                     ),
                 )
             }
@@ -498,7 +507,7 @@ internal class IsMmsNotificationDownloadCountSynchronized(
 
     private data class SyncState(
         val ignoredMessageIds: List<Long> = emptyList(),
-        val hasRemoteReplacement: Boolean = false,
+        val hasStaleNotification: Boolean = false,
     )
 
     private class SqlSelection(
@@ -519,9 +528,15 @@ internal class IsMmsNotificationDownloadCountSynchronized(
         val remoteMmsId: Long?,
         val transactionId: String?,
         val mmsExpiry: Long,
+        val status: Int,
     )
 
     private companion object {
         private const val TAG = LogUtil.BUGLE_TAG
+
+        private val notificationStatusArgs = mmsNotificationDownloadStatusArgs +
+            MessageData.BUGLE_STATUS_INCOMING_YET_TO_MANUAL_DOWNLOAD.toString()
+        private val notificationStatusInOperand = MmsUtils
+            .getSqlInOperand(notificationStatusArgs.size)
     }
 }
