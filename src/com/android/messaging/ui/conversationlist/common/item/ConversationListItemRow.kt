@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +53,7 @@ internal fun ConversationListItemRow(
     onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     titleMatchRanges: ImmutableList<IntRange> = persistentListOf(),
+    snippetMatchRanges: ImmutableList<IntRange> = persistentListOf(),
     isArchivedBadgeVisible: Boolean = false,
     isSelectionMode: Boolean = false,
     onAvatarMessageClick: () -> Unit = {},
@@ -90,7 +92,10 @@ internal fun ConversationListItemRow(
         ),
         keepLeadingContentAccessible = true,
         subtitleContent = {
-            ConversationListItemBody(item)
+            ConversationListItemBody(
+                item = item,
+                snippetMatchRanges = snippetMatchRanges,
+            )
         },
     )
 }
@@ -174,7 +179,10 @@ private fun ConversationListItemBadges(
 }
 
 @Composable
-private fun ConversationListItemBody(item: ConversationListItemUiModel) {
+private fun ConversationListItemBody(
+    item: ConversationListItemUiModel,
+    snippetMatchRanges: ImmutableList<IntRange>,
+) {
     item.subject?.let { subject ->
         Text(
             text = subject,
@@ -185,7 +193,10 @@ private fun ConversationListItemBody(item: ConversationListItemUiModel) {
         )
     }
 
-    itemSnippetText(item)?.let { snippetText ->
+    itemSnippetText(
+        item = item,
+        snippetMatchRanges = snippetMatchRanges,
+    )?.let { snippetText ->
         ConversationListItemSnippet(
             item = item,
             text = snippetText,
@@ -252,24 +263,30 @@ private fun ConversationListItemStatusLabel(item: ConversationListItemUiModel) {
 }
 
 @Composable
-private fun itemSnippetText(item: ConversationListItemUiModel): String? {
+private fun itemSnippetText(
+    item: ConversationListItemUiModel,
+    snippetMatchRanges: ImmutableList<IntRange>,
+): AnnotatedString? {
     val snippetText = item.mmsDownloadTitleResId?.let { stringResource(it) }
         ?: item.snippet.text?.takeIf(String::isNotBlank)
 
     if (snippetText != null) {
         val senderName = item.snippet.senderName?.takeIf(String::isNotBlank)
-
-        return when {
-            item.avatar.isGroup && !item.isOutgoing && senderName != null -> {
-                "$senderName: $snippetText"
-            }
-
-            else -> snippetText
+        val senderPrefix = when {
+            item.avatar.isGroup && !item.isOutgoing && senderName != null -> "$senderName: "
+            else -> ""
         }
+
+        return highlightedText(
+            text = senderPrefix + snippetText,
+            matchRanges = snippetMatchRanges.map { range ->
+                (range.first + senderPrefix.length)..(range.last + senderPrefix.length)
+            },
+        )
     }
 
     return item.snippet.preview?.let { preview ->
-        stringResource(preview.snippetLabelResId())
+        AnnotatedString(stringResource(preview.snippetLabelResId()))
     }
 }
 

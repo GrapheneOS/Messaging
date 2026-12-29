@@ -2,9 +2,11 @@ package com.android.messaging.ui.conversationlist.delegate
 
 import androidx.lifecycle.SavedStateHandle
 import com.android.messaging.data.conversation.model.ConversationId
+import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.data.conversationlist.matcher.ConversationSearchIndex
 import com.android.messaging.data.conversationlist.matcher.ConversationSearchMatcher
 import com.android.messaging.data.conversationlist.model.SearchableConversation
+import com.android.messaging.data.conversationlist.model.SearchableMessage
 import com.android.messaging.data.conversationlist.repository.ConversationListSearchRepository
 import com.android.messaging.di.core.DefaultDispatcher
 import com.android.messaging.ui.conversationlist.mapper.ConversationListSearchUiStateMapper
@@ -12,7 +14,9 @@ import com.android.messaging.ui.conversationlist.model.ConversationListItemUiMod
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchUiState
 import javax.inject.Inject
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -32,6 +36,7 @@ internal interface ConversationListSearchDelegate {
 
     fun observeState(
         openedConversationId: Flow<ConversationId?>,
+        openedMessageId: Flow<MessageId?>,
     ): Flow<ConversationListSearchUiState>
 
     fun open()
@@ -57,10 +62,14 @@ internal class ConversationListSearchDelegateImpl @Inject constructor(
 
     override fun observeState(
         openedConversationId: Flow<ConversationId?>,
+        openedMessageId: Flow<MessageId?>,
     ): Flow<ConversationListSearchUiState> {
         return combine(
             _isActive,
-            observeContent(openedConversationId = openedConversationId),
+            observeContent(
+                openedConversationId = openedConversationId,
+                openedMessageId = openedMessageId,
+            ),
         ) { active, content ->
             when {
                 active -> {
@@ -96,11 +105,18 @@ internal class ConversationListSearchDelegateImpl @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeContent(
         openedConversationId: Flow<ConversationId?>,
+        openedMessageId: Flow<MessageId?>,
     ): Flow<ConversationListSearchContentUiState> {
         return _isActive
             .flatMapLatest { active ->
                 when {
-                    active -> observeActiveContent(openedConversationId = openedConversationId)
+                    active -> {
+                        observeActiveContent(
+                            openedConversationId = openedConversationId,
+                            openedMessageId = openedMessageId,
+                        )
+                    }
+
                     else -> flowOf(ConversationListSearchContentUiState.Idle)
                 }
             }
@@ -109,18 +125,52 @@ internal class ConversationListSearchDelegateImpl @Inject constructor(
 
     private fun observeActiveContent(
         openedConversationId: Flow<ConversationId?>,
+        openedMessageId: Flow<MessageId?>,
     ): Flow<ConversationListSearchContentUiState> {
         return combine(
             repository.observeSearchableConversations().map(::toSearchSource),
-            debouncedQuery(),
+            observeFoundMessages(),
             openedConversationId,
-        ) { source, currentQuery, openedId ->
+            openedMessageId,
+        ) { source, foundMessages, openedId, openedMessage ->
             uiStateMapper.map(
-                query = currentQuery,
-                conversationMatches = source.index.match(currentQuery),
+                query = foundMessages.query,
+                conversationMatches = source.index.match(query = foundMessages.query),
+                messageMatches = source.index.matchMessages(
+                    query = foundMessages.query,
+                    messages = foundMessages.messages,
+                ),
                 items = source.items,
                 openedConversationId = openedId,
+                openedMessageId = openedMessage,
             )
+        }
+    }
+
+    // The query travels with the messages found for it, so both sections of the results
+    // change to a new query together
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeFoundMessages(): Flow<FoundMessages> {
+        return debouncedQuery().flatMapLatest { currentQuery ->
+            when {
+                currentQuery.isBlank() -> {
+                    flowOf(
+                        FoundMessages(
+                            query = currentQuery,
+                            messages = persistentListOf(),
+                        ),
+                    )
+                }
+
+                else -> {
+                    repository.observeMessages(query = currentQuery).map { messages ->
+                        FoundMessages(
+                            query = currentQuery,
+                            messages = messages,
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -144,6 +194,11 @@ internal class ConversationListSearchDelegateImpl @Inject constructor(
             currentQuery
         }
     }
+
+    private class FoundMessages(
+        val query: String,
+        val messages: ImmutableList<SearchableMessage>,
+    )
 
     private class SearchSource(
         val index: ConversationSearchIndex,

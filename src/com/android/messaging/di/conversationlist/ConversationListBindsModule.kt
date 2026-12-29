@@ -10,6 +10,8 @@ import com.android.messaging.data.conversationlist.store.ConversationListSearchD
 import com.android.messaging.data.conversationlist.store.ConversationListSearchDatabaseStoreImpl
 import com.android.messaging.data.conversationlist.store.ConversationListStatusStore
 import com.android.messaging.data.conversationlist.store.ConversationListStatusStoreImpl
+import com.android.messaging.domain.conversationlist.usecase.IndexMessagesForSearch
+import com.android.messaging.domain.conversationlist.usecase.IndexMessagesForSearchImpl
 import com.android.messaging.ui.conversationlist.chats.mapper.ConversationListUiStateMapper
 import com.android.messaging.ui.conversationlist.chats.mapper.ConversationListUiStateMapperImpl
 import com.android.messaging.ui.conversationlist.mapper.ConversationListContentUiStateMapper
@@ -69,6 +71,12 @@ internal abstract class ConversationListBindsModule {
     abstract fun bindConversationListSearchDatabaseStore(
         impl: ConversationListSearchDatabaseStoreImpl,
     ): ConversationListSearchDatabaseStore
+
+    @Binds
+    @Reusable
+    abstract fun bindIndexMessagesForSearch(
+        impl: IndexMessagesForSearchImpl,
+    ): IndexMessagesForSearch
 
     @Binds
     @Reusable

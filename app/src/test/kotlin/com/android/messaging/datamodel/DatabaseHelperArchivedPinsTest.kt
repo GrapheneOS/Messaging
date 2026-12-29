@@ -121,10 +121,6 @@ class DatabaseHelperArchivedPinsTest {
         }
     }
 
-    private fun SQLiteDatabase.freeDisk() {
-        rawQuery("PRAGMA max_page_count = $UNLIMITED_PAGE_COUNT", null).use { it.moveToFirst() }
-    }
-
     private fun SQLiteDatabase.archivedAndPinnedById(): Map<Long, Pair<Boolean, Boolean>> {
         return rawQuery(
             "SELECT _id, ${ConversationColumns.ARCHIVE_STATUS}, ${ConversationColumns.PINNED}" +
@@ -152,7 +148,6 @@ class DatabaseHelperArchivedPinsTest {
     private companion object {
         // Fewer rows leave the update enough free pages to succeed.
         const val FULL_DISK_CONVERSATION_COUNT = 5000
-        const val UNLIMITED_PAGE_COUNT = 1_073_741_823
         const val ARCHIVED_AND_PINNED =
             "${ConversationColumns.ARCHIVE_STATUS}=1 AND ${ConversationColumns.PINNED}=1"
     }
