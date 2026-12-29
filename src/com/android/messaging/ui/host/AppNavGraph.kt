@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.SceneStrategy
 import com.android.messaging.domain.onboarding.usecase.SelfPhoneNumberPermissionPrompt
+import com.android.messaging.ui.conversation.entry.ConversationEntryScreenModel
 import com.android.messaging.ui.conversation.navigation.ProvideConversationEntryNavState
 import com.android.messaging.ui.conversationlist.navigation.ArchivedConversationListNavKey
 import com.android.messaging.ui.conversationlist.navigation.ConversationListNavKey
@@ -33,6 +34,8 @@ internal fun AppNavGraph(
     selfPhoneNumberPermissionPrompt: SelfPhoneNumberPermissionPrompt,
     onAppResumed: () -> Unit,
     onFinish: () -> Unit,
+    conversationEntryModel: ConversationEntryScreenModel,
+    deviceOwnerSmsBlockModel: DeviceOwnerSmsBlockModel,
     modifier: Modifier = Modifier,
     navigationReducer: NavigationReducer = defaultNavigationReducer,
 ) {
@@ -58,6 +61,8 @@ internal fun AppNavGraph(
         onAppResumed = onAppResumed,
     )
 
+    DeviceOwnerSmsBlock(model = deviceOwnerSmsBlockModel)
+
     SelfPhoneNumberPermissionEffect(
         backStack = backStack,
         shouldShowOnboarding = shouldShowOnboarding,
@@ -71,6 +76,7 @@ internal fun AppNavGraph(
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
         ProvideConversationEntryNavState(
+            model = conversationEntryModel,
             isLaunchedFromBubble = isLaunchedFromBubble,
             hasConversationList = hasConversationList,
             hasArchivedConversationList = hasArchivedConversationList,
