@@ -9,6 +9,7 @@ import com.android.messaging.FactoryTestAccess
 import com.android.messaging.datamodel.ActionSyncTestDataModel
 import com.android.messaging.datamodel.BugleDatabaseOperations
 import com.android.messaging.datamodel.DatabaseHelper
+import com.android.messaging.datamodel.DatabaseHelper.ConversationColumns
 import com.android.messaging.datamodel.DatabaseHelper.MessageColumns
 import com.android.messaging.datamodel.DatabaseHelper.ParticipantColumns
 import com.android.messaging.datamodel.DatabaseWrapper
@@ -160,6 +161,41 @@ internal class OutgoingPipelineWorld {
                 }
             }
             conversationId
+        }
+    }
+
+    fun blockRecipient(recipient: String) {
+        onWorker {
+            BugleDatabaseOperations.updateDestination(database, recipient, true)
+        }
+    }
+
+    fun archiveConversation(conversationId: String) {
+        onWorker {
+            inTransaction {
+                BugleDatabaseOperations.updateConversationArchiveStatusInTransaction(
+                    database,
+                    conversationId,
+                    true,
+                )
+            }
+        }
+    }
+
+    fun isArchived(conversationId: String): Boolean {
+        return onWorker {
+            database.query(
+                DatabaseHelper.CONVERSATIONS_TABLE,
+                arrayOf(ConversationColumns.ARCHIVE_STATUS),
+                "${BaseColumns._ID} = ?",
+                arrayOf(conversationId),
+                null,
+                null,
+                null,
+            ).use { cursor ->
+                check(cursor.moveToFirst()) { "Conversation $conversationId is missing" }
+                cursor.getInt(0) == 1
+            }
         }
     }
 
