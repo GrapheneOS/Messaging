@@ -102,6 +102,38 @@ class ConversationComposeBarTest {
     }
 
     @Test
+    fun multiLineInput_keepsAttachmentButtonLevelWithSendButton() {
+        setContent(
+            messageText = "Line 1\nLine 2\nLine 3\nLine 4",
+            subjectText = "",
+        )
+
+        assertEquals(
+            verticalCenterInRoot(testTag = CONVERSATION_SEND_BUTTON_TEST_TAG),
+            verticalCenterInRoot(testTag = CONVERSATION_ATTACHMENT_BUTTON_TEST_TAG),
+            1f,
+        )
+    }
+
+    @Test
+    fun multiLineInput_keepsMmsIndicatorLevelWithSendButton() {
+        setContent(
+            messageText = "Line 1\nLine 2\nLine 3\nLine 4",
+            subjectText = "",
+            sendProtocol = ConversationDraftSendProtocol.MMS,
+        )
+
+        assertEquals(
+            verticalCenterInRoot(testTag = CONVERSATION_SEND_BUTTON_TEST_TAG),
+            verticalCenterInRoot(
+                testTag = CONVERSATION_MMS_INDICATOR_TEST_TAG,
+                useUnmergedTree = true,
+            ),
+            1f,
+        )
+    }
+
+    @Test
     fun mmsSendProtocol_showsMmsIndicatorAndStateDescription() {
         setContent(
             messageText = "Hello",
@@ -1286,6 +1318,20 @@ class ConversationComposeBarTest {
                 }
             } ?: AppTheme(content = content)
         }
+    }
+
+    private fun verticalCenterInRoot(
+        testTag: String,
+        useUnmergedTree: Boolean = false,
+    ): Float {
+        val bounds = composeTestRule
+            .onNodeWithTag(
+                testTag = testTag,
+                useUnmergedTree = useUnmergedTree,
+            )
+            .getUnclippedBoundsInRoot()
+
+        return (bounds.top.value + bounds.bottom.value) / 2f
     }
 
     private fun createHapticFeedbackMock(): HapticFeedback {

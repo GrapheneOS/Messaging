@@ -41,7 +41,7 @@ import com.android.messaging.ui.core.MessagingPreviewColumn
 private val ComposeBarHorizontalPadding = 12.dp
 private val ComposeBarItemSpacing = 8.dp
 private val SendButtonSize = 56.dp
-private val FieldIconMinSize = 48.dp
+private val FieldIconMinWidth = 48.dp
 
 /**
  * @param text the message text the field's owner holds. The field reports each edit through
@@ -159,7 +159,7 @@ private fun MessageComposeField(
                             .testTag(testTag)
                             .heightIn(min = ComposeBarControlHeight)
                             .then(contentHiddenModifier),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.Bottom,
                     ) {
                         leadingContent?.let { MessageComposeFieldIcon(content = it) }
 
@@ -194,9 +194,10 @@ private fun MessageComposeFieldIcon(
     modifier: Modifier = Modifier,
 ) {
     Box(
+        // As tall as the send button, so the content stays level with it
         modifier = modifier.defaultMinSize(
-            minWidth = FieldIconMinSize,
-            minHeight = FieldIconMinSize,
+            minWidth = FieldIconMinWidth,
+            minHeight = ComposeBarControlHeight,
         ),
         contentAlignment = Alignment.Center,
     ) {
