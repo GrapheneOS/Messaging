@@ -40,7 +40,10 @@ internal class ConversationScreenMediaPickerInteractionTest : BaseConversationSc
         composeTestRule.waitForIdle()
 
         composeTestRule
-            .onAllNodesWithTag(CONVERSATION_COMPOSE_BAR_TEST_TAG)
+            .onAllNodesWithTag(
+                testTag = CONVERSATION_COMPOSE_BAR_TEST_TAG,
+                useUnmergedTree = true,
+            )
             .assertCountEquals(expectedSize = 0)
         composeTestRule
             .onAllNodesWithTag(CONVERSATION_MEDIA_PICKER_OVERLAY_TEST_TAG)

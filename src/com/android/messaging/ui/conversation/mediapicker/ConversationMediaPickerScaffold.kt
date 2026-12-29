@@ -16,6 +16,7 @@ import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import com.android.messaging.data.media.model.ConversationCapturedMedia
 import com.android.messaging.ui.conversation.composer.model.ComposerAttachmentUiModel
 import com.android.messaging.ui.conversation.mediapicker.camera.ConversationCameraController
@@ -59,7 +60,9 @@ internal fun ConversationMediaPickerScaffold(
     onCaptureModeChange: (ConversationCaptureMode) -> Unit,
 ) {
     ConversationMediaPickerSheetScaffold(
-        modifier = modifier,
+        modifier = modifier
+            // Empty, but it still keeps taps from reaching the conversation screen underneath.
+            .pointerInput(Unit) {},
         scaffoldState = scaffoldState,
         photoPickerContent = photoPickerContent,
     ) { innerPadding ->

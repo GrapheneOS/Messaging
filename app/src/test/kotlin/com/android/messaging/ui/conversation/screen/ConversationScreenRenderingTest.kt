@@ -6,7 +6,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import com.android.common.test.helpers.targetContext
 import com.android.messaging.R
 import com.android.messaging.data.conversation.model.metadata.ConversationComposerDisabledReason
 import com.android.messaging.testutil.TEST_CONVERSATION_ID
@@ -204,10 +206,26 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
         )
 
         composeTestRule
-            .onNodeWithTag(CONVERSATION_MESSAGES_LIST_TEST_TAG)
+            .onNodeWithTag(CONVERSATION_MESSAGES_LIST_TEST_TAG, useUnmergedTree = true)
             .assertIsDisplayed()
         composeTestRule
-            .onNodeWithTag(CONVERSATION_COMPOSE_BAR_TEST_TAG)
+            .onNodeWithTag(CONVERSATION_COMPOSE_BAR_TEST_TAG, useUnmergedTree = true)
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun scaffold_whenMediaPickerOpen_hidesTheScreenFromAccessibility() {
+        setScaffoldContent(
+            uiState = { createPresentUiStateWithOverflowMenu() },
+            isMediaPickerOpen = true,
+        )
+        val moreOptions = targetContext.getString(R.string.action_more_options)
+
+        composeTestRule
+            .onNodeWithContentDescription(moreOptions, useUnmergedTree = true)
+            .assertExists()
+        composeTestRule
+            .onNodeWithContentDescription(moreOptions)
             .assertDoesNotExist()
     }
 
@@ -290,6 +308,17 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
 
         return uiState.copy(
             composer = uiState.composer.copy(attachments = attachments),
+        )
+    }
+
+    private fun createPresentUiStateWithOverflowMenu(): ConversationScreenScaffoldUiState {
+        return createPresentUiState(
+            messages = createMessages(
+                count = 1,
+                latestMessageId = "message-1",
+                latestMessageIncoming = true,
+            ),
+            canArchive = true,
         )
     }
 
