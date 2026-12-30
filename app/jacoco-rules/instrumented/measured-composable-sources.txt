@@ -1,2 +1,6 @@
 # Composable source files intentionally measured by the instrumented coverage track.
-# Currently empty; composables measured by the unit track are excluded from this track.
+# Composables measured by the unit track are excluded from this track.
+conversationlist/chats/ConversationListContent.kt
+conversationlist/chats/ConversationListDialogs.kt
+conversationlist/chats/ConversationListScreen.kt
+conversationlist/common/item/SwipeableConversationListItem.kt

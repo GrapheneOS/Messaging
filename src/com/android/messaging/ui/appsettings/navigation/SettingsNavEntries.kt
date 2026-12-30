@@ -23,6 +23,7 @@ import com.android.messaging.ui.appsettings.subscription.model.SubscriptionSetti
 import com.android.messaging.ui.appsettings.subscription.model.SubscriptionUiState
 import com.android.messaging.ui.appsettings.subscription.rememberSubscriptionSettingsEffectHandler
 import com.android.messaging.ui.appsettings.subscription.ui.SubscriptionSettingsScreen
+import com.android.messaging.ui.appsettings.swipe.ui.SwipeSettingsScreen
 import com.android.messaging.ui.core.CollectEvents
 import com.android.messaging.ui.license.navigation.LicenseNavKey
 import com.android.messaging.ui.navigation.LocalNavigator
@@ -43,6 +44,10 @@ internal fun EntryProviderScope<NavKey>.settingsEntries() {
     entry<PrivacySettingsNavKey>(
         metadata = paneTitleMetadata(R.string.privacy_settings_activity_title),
         content = privacySettingsRouteContent(),
+    )
+    entry<SwipeSettingsNavKey>(
+        metadata = paneTitleMetadata(R.string.swipe_settings_activity_title),
+        content = swipeSettingsRouteContent(),
     )
     entry<SubscriptionSettingsNavKey>(
         metadata = paneTitleMetadata(R.string.advanced_settings_activity_title),
@@ -136,6 +141,9 @@ private fun AppSettingsDestination(
         onPrivacyClick = {
             navigator.push(destination = PrivacySettingsNavKey)
         },
+        onSwipeSettingsClick = {
+            navigator.push(destination = SwipeSettingsNavKey)
+        },
         isTopLevel = isTopLevel,
         hasAdvancedSettings = advancedSubscription != null,
         onAdvancedClick = {
@@ -160,6 +168,24 @@ private fun privacySettingsRouteContent(): @Composable (PrivacySettingsNavKey) -
         }
 
         PrivacySettingsScreen(
+            appSettings = appSettings,
+            onAction = viewModel::onAction,
+            onNavigateBack = navigator::back,
+        )
+    }
+}
+
+private fun swipeSettingsRouteContent(): @Composable (SwipeSettingsNavKey) -> Unit {
+    return {
+        val navigator = LocalNavigator.current
+        val viewModel = hiltViewModel<AppSettingsViewModel>()
+        val appSettings by viewModel.uiState.collectAsStateWithLifecycle()
+
+        LifecycleEventEffect(event = Lifecycle.Event.ON_RESUME) {
+            viewModel.refreshState()
+        }
+
+        SwipeSettingsScreen(
             appSettings = appSettings,
             onAction = viewModel::onAction,
             onNavigateBack = navigator::back,

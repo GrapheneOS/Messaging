@@ -11,6 +11,7 @@ import com.android.messaging.ui.appsettings.navigation.AppSettingsNavKey
 import com.android.messaging.ui.appsettings.navigation.PrivacySettingsNavKey
 import com.android.messaging.ui.appsettings.navigation.SettingsNavKey
 import com.android.messaging.ui.appsettings.navigation.SubscriptionSettingsNavKey
+import com.android.messaging.ui.appsettings.navigation.SwipeSettingsNavKey
 import com.android.messaging.ui.blockedparticipants.navigation.BlockedParticipantsNavKey
 import com.android.messaging.ui.contact.model.AddContactRequest
 import com.android.messaging.ui.contact.navigation.AddContactNavKey
@@ -159,6 +160,11 @@ class NavKeySerializationTest {
     @Test
     fun privacySettingsNavKey_roundTripsThroughSavedState() {
         assertRoundTrips(PrivacySettingsNavKey)
+    }
+
+    @Test
+    fun swipeSettingsNavKey_roundTripsThroughSavedState() {
+        assertRoundTrips(SwipeSettingsNavKey)
     }
 
     @Test
