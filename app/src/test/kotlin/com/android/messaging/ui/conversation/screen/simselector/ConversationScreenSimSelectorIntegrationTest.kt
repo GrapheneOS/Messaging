@@ -70,13 +70,9 @@ internal class ConversationScreenSimSelectorIntegrationTest :
             .performClick()
         waitForSheetNodeCount(expectedCount = 1)
 
-        screenModel.scaffoldUiStateFlow.value = screenModel.scaffoldUiStateFlow.value.let {
-            it.copy(
-                composer = it.composer.copy(
-                    simSelector = createSingleSimSelector(),
-                ),
-            )
-        }
+        screenModel.scaffoldUiStateFlow.value = screenModel.scaffoldUiStateFlow.value.copy(
+            simSelector = createSingleSimSelector(),
+        )
 
         waitForSheetNodeCount(expectedCount = 0)
     }

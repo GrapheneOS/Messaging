@@ -10,10 +10,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,9 +29,14 @@ import com.android.messaging.ui.conversationlist.chats.model.ConversationListAct
 import com.android.messaging.ui.conversationlist.common.support.CONVERSATION_LIST_SEARCH_RESULTS_TEST_TAG
 import com.android.messaging.ui.conversationlist.common.support.conversationListItemTestTag
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchConversationUiModel
 import com.android.messaging.ui.core.AppTheme
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.After
@@ -46,10 +54,14 @@ internal class ConversationListSearchContentTest {
     val composeTestRule = createComposeRule()
 
     private val emittedActions = mutableListOf<Action>()
+    private val resolveQuickActions =
+        mockk<(ConversationListItemUiModel) -> ConversationListQuickActionsUiModel>()
 
     @Before
     fun setUp() {
         installTestFactory(context = targetContext)
+        every { resolveQuickActions(any()) } returns
+            ConversationListQuickActionsUiModel(subtitle = SUBTITLE, canCall = true)
     }
 
     @After
@@ -111,6 +123,7 @@ internal class ConversationListSearchContentTest {
                         ),
                         scaffoldContentPadding = PaddingValues(),
                         onAction = { action -> emittedActions += action },
+                        resolveQuickActions = resolveQuickActions,
                     )
                 }
             }
@@ -151,6 +164,66 @@ internal class ConversationListSearchContentTest {
     }
 
     @Test
+    fun result_avatarTapped_asksForItsQuickActionsOnlyThenAndShowsThem() {
+        val tappedConversation = searchConversation()
+        setContent(
+            content = ConversationListSearchContentUiState.Results(
+                conversations = persistentListOf(
+                    tappedConversation,
+                    searchConversation(conversationId = OTHER_CONVERSATION_ID),
+                ),
+            ),
+        )
+        composeTestRule.waitForIdle()
+        verify(exactly = 0) { resolveQuickActions(any()) }
+
+        tapAvatar(CONVERSATION_ID)
+
+        composeTestRule.onNodeWithText(SUBTITLE).assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription(string(R.string.action_call))
+            .assertIsDisplayed()
+        verify(exactly = 1) { resolveQuickActions(any()) }
+        verify(exactly = 1) { resolveQuickActions(tappedConversation.item) }
+    }
+
+    @Test
+    fun result_callTapped_callsItsNumber() {
+        val conversation = searchConversation()
+        setContent(
+            content = ConversationListSearchContentUiState.Results(
+                conversations = persistentListOf(conversation),
+            ),
+        )
+
+        tapAvatar(CONVERSATION_ID)
+        composeTestRule.onNodeWithContentDescription(string(R.string.action_call)).performClick()
+
+        val destination = conversation.item.avatar.normalizedDestination!!
+        assertEquals(listOf(Action.AvatarCallClicked(destination)), emittedActions)
+    }
+
+    @Test
+    fun result_thatCannotBeCalled_offersNoCall() {
+        every { resolveQuickActions(any()) } returns
+            ConversationListQuickActionsUiModel(subtitle = null, canCall = false)
+        setContent(
+            content = ConversationListSearchContentUiState.Results(
+                conversations = persistentListOf(searchConversation()),
+            ),
+        )
+
+        tapAvatar(CONVERSATION_ID)
+
+        composeTestRule
+            .onNodeWithContentDescription(string(R.string.action_send_message))
+            .assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription(string(R.string.action_call))
+            .assertDoesNotExist()
+    }
+
+    @Test
     fun noResults_saysSo() {
         setContent(content = ConversationListSearchContentUiState.NoResults)
 
@@ -178,6 +251,7 @@ internal class ConversationListSearchContentTest {
                     content = content,
                     scaffoldContentPadding = PaddingValues(),
                     onAction = { action -> emittedActions += action },
+                    resolveQuickActions = resolveQuickActions,
                 )
             }
         }
@@ -197,6 +271,20 @@ internal class ConversationListSearchContentTest {
             titleMatchRanges = titleMatchRanges,
             isArchived = isArchived,
         )
+    }
+
+    private fun tapAvatar(conversationId: ConversationId) {
+        val avatarDescription = targetContext.getString(
+            R.string.conversation_list_show_conversation_actions,
+            TITLE,
+        )
+
+        composeTestRule
+            .onNode(
+                hasContentDescription(avatarDescription) and
+                    hasAnyAncestor(hasTestTag(conversationListItemTestTag(conversationId))),
+            )
+            .performClick()
     }
 
     private fun rowClickTarget(conversationId: ConversationId): SemanticsNodeInteraction {
@@ -219,6 +307,7 @@ internal class ConversationListSearchContentTest {
 
     private companion object {
         private const val TITLE = "Anna"
+        private const val SUBTITLE = "+1 555-0123"
         private val CONVERSATION_ID = ConversationId("1")
         private val OTHER_CONVERSATION_ID = ConversationId("2")
     }

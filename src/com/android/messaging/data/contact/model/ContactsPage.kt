@@ -4,5 +4,5 @@ import kotlinx.collections.immutable.ImmutableList
 
 internal data class ContactsPage(
     val contacts: ImmutableList<Contact>,
-    val nextOffset: Int?,
+    val continuation: ContactsContinuation?,
 )

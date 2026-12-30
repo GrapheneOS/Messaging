@@ -20,11 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntSize
 import androidx.core.net.toUri
-import com.android.messaging.ui.common.components.attachment.loadMediaThumbnailBitmap
+import com.android.messaging.ui.common.components.attachment.MediaThumbnailRequest
+import com.android.messaging.ui.common.components.attachment.rememberMediaThumbnailBitmapCache
 import com.android.messaging.ui.core.MessagingPreviewTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -41,19 +41,20 @@ internal fun MediaPreviewBackground(
     pagerState: PagerState,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
+    val thumbnailBitmapCache = rememberMediaThumbnailBitmapCache()
 
-    val bitmapLoader: suspend (MediaPreviewItem) -> Bitmap? = remember(context) {
+    val bitmapLoader: suspend (MediaPreviewItem) -> Bitmap? = remember(thumbnailBitmapCache) {
         { item ->
-            loadMediaThumbnailBitmap(
-                contentResolver = context.contentResolver,
-                contentUri = item.contentUri.toUri(),
-                contentType = item.contentType,
-                size = IntSize(
-                    width = MEDIA_PREVIEW_BACKGROUND_BITMAP_SIZE_PX,
-                    height = MEDIA_PREVIEW_BACKGROUND_BITMAP_SIZE_PX,
+            thumbnailBitmapCache.getOrLoad(
+                request = MediaThumbnailRequest(
+                    contentUri = item.contentUri.toUri(),
+                    contentType = item.contentType,
+                    size = IntSize(
+                        width = MEDIA_PREVIEW_BACKGROUND_BITMAP_SIZE_PX,
+                        height = MEDIA_PREVIEW_BACKGROUND_BITMAP_SIZE_PX,
+                    ),
+                    softenBitmap = true,
                 ),
-                softenBitmap = true,
             )
         }
     }

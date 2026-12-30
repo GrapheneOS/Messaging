@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,6 +43,7 @@ import com.android.messaging.ui.recipientselection.model.section.RecipientContac
 import com.android.messaging.ui.recipientselection.model.selection.OnRecipientDestinationAction
 import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionContentUiState
 import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionRowDecorators
+import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionTopList
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableSet
@@ -58,8 +61,9 @@ internal fun RecipientSelectionContactsContent(
     onRecipientDestinationLongClick: OnRecipientDestinationAction?,
     @StringRes emptyStateText: Int,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(),
-    topListContent: (@Composable () -> Unit)? = null,
+    topList: RecipientSelectionTopList? = null,
 ) {
     val primaryAction = uiState.primaryAction
     val pickerUiState = uiState.picker
@@ -80,10 +84,11 @@ internal fun RecipientSelectionContactsContent(
 
     SelectionListContent(
         modifier = modifier,
+        listState = listState,
         canLoadMore = pickerUiState.canLoadMore,
         isLoading = pickerUiState.isLoading,
         isLoadingMore = pickerUiState.isLoadingMore,
-        loadMoreItemCount = pickerUiState.items.size,
+        loadMoreItemCount = (topList?.itemCount ?: 0) + pickerUiState.items.size,
         onLoadMore = onLoadMore,
         contentPadding = contentPadding,
         isFloatingActionVisible = primaryAction != null,
@@ -103,11 +108,7 @@ internal fun RecipientSelectionContactsContent(
             )
         },
     ) {
-        topListContent?.let {
-            item {
-                topListContent()
-            }
-        }
+        topList?.content?.invoke(this)
 
         recipientSelectionContactItems(
             uiState = uiState,
@@ -428,8 +429,10 @@ private fun RecipientSelectionContactsContentTopListContentPreview() {
         PreviewRecipientSelectionContactsContent(
             modifier = Modifier.height(height = 420.dp),
             uiState = previewRecipientSelectionContactsTopContentState(),
-            topListContent = {
-                PreviewRecipientSelectionContactsTopListContent()
+            topList = RecipientSelectionTopList(itemCount = 1) {
+                item {
+                    PreviewRecipientSelectionContactsTopListContent()
+                }
             },
         )
     }

@@ -21,8 +21,10 @@ import com.android.messaging.ui.conversationlist.chats.model.ConversationListUiS
 import com.android.messaging.ui.conversationlist.common.support.CONVERSATION_LIST_TEST_TAG
 import com.android.messaging.ui.conversationlist.common.support.conversationListItemTestTag
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel as Model
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchUiState
 import com.android.messaging.ui.core.AppTheme
 import kotlinx.collections.immutable.toImmutableList
@@ -177,6 +179,10 @@ internal class ConversationListSearchListPositionTest {
         override val uiState = this@ConversationListSearchListPositionTest.uiState
 
         override fun onAction(action: Action) {}
+
+        override fun resolveQuickActions(item: Model): ConversationListQuickActionsUiModel {
+            return previewConversationListQuickActions(item)
+        }
     }
 
     private companion object {

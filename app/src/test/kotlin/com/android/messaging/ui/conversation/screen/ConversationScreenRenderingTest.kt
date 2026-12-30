@@ -17,11 +17,10 @@ import com.android.messaging.ui.conversation.CONVERSATION_LOADING_INDICATOR_TEST
 import com.android.messaging.ui.conversation.CONVERSATION_MESSAGES_LIST_TEST_TAG
 import com.android.messaging.ui.conversation.CONVERSATION_READ_ONLY_NOTICE_TEST_TAG
 import com.android.messaging.ui.conversation.composer.model.ComposerAttachmentUiModel
+import com.android.messaging.ui.conversation.composer.model.ConversationComposerUiState
 import com.android.messaging.ui.conversation.composer.model.ConversationSimSelectorUiState
 import com.android.messaging.ui.conversation.screen.model.ConversationPendingLaunchPayload
-import com.android.messaging.ui.conversation.screen.model.ConversationScreenScaffoldUiState
 import com.android.messaging.ui.core.AppTheme
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -109,20 +108,13 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
     @Test
     fun presentMessagesWithLoadingSimSelector_showsLoadingIndicator() {
         val screenModel = createScreenModel()
-        val uiState = createPresentUiState(
+        screenModel.scaffoldUiStateFlow.value = createPresentUiState(
             messages = createMessages(
                 count = 2,
                 latestMessageId = "message-2",
                 latestMessageIncoming = false,
             ),
-        )
-        screenModel.scaffoldUiStateFlow.value = uiState.copy(
-            composer = uiState.composer.copy(
-                simSelector = ConversationSimSelectorUiState(
-                    isLoading = true,
-                ),
-            ),
-        )
+        ).copy(simSelector = ConversationSimSelectorUiState(isLoading = true))
 
         setContent(screenModel = screenModel.model)
 
@@ -141,17 +133,15 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
     @Test
     fun readOnlyConversation_showsNoticeInsteadOfComposer() {
         val screenModel = createScreenModel()
-        val uiState = createPresentUiState(
+        screenModel.scaffoldUiStateFlow.value = createPresentUiState(
             messages = createMessages(
                 count = 2,
                 latestMessageId = "message-2",
                 latestMessageIncoming = true,
             ),
         )
-        screenModel.scaffoldUiStateFlow.value = uiState.copy(
-            composer = uiState.composer.copy(
-                disabledReason = ConversationComposerDisabledReason.READ_ONLY_CONVERSATION,
-            ),
+        screenModel.composerUiStateFlow.value = createComposerUiState().copy(
+            disabledReason = ConversationComposerDisabledReason.READ_ONLY_CONVERSATION,
         )
 
         setContent(screenModel = screenModel.model)
@@ -190,18 +180,7 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
 
     @Test
     fun scaffold_whenMediaPickerOpen_hidesComposerBottomBar() {
-        val uiState = createPresentUiState(
-            messages = createMessages(
-                count = 2,
-                latestMessageId = "message-2",
-                latestMessageIncoming = false,
-            ),
-        )
-
-        setScaffoldContent(
-            uiState = { uiState },
-            isMediaPickerOpen = true,
-        )
+        setScaffoldContent(isMediaPickerOpen = true)
 
         composeTestRule
             .onNodeWithTag(CONVERSATION_MESSAGES_LIST_TEST_TAG)
@@ -213,11 +192,11 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
 
     @Test
     fun scaffold_whileAttachmentStripExpands_keepsMessagesFlushWithBottomBar() {
-        val uiState = mutableStateOf(value = createScaffoldUiStateWithAttachments())
-        setScaffoldContent(uiState = { uiState.value })
+        val composerUiState = mutableStateOf(value = createComposerUiState())
+        setScaffoldContent(composerUiState = { composerUiState.value })
         composeTestRule.mainClock.autoAdvance = false
 
-        uiState.value = createScaffoldUiStateWithAttachments(
+        composerUiState.value = createComposerUiState().copy(
             attachments = persistentListOf(ATTACHMENT),
         )
 
@@ -226,15 +205,13 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
 
     @Test
     fun scaffold_whileAttachmentStripCollapses_keepsMessagesFlushWithBottomBar() {
-        val uiState = mutableStateOf(
-            value = createScaffoldUiStateWithAttachments(
-                attachments = persistentListOf(ATTACHMENT),
-            ),
+        val composerUiState = mutableStateOf(
+            value = createComposerUiState().copy(attachments = persistentListOf(ATTACHMENT)),
         )
-        setScaffoldContent(uiState = { uiState.value })
+        setScaffoldContent(composerUiState = { composerUiState.value })
         composeTestRule.mainClock.autoAdvance = false
 
-        uiState.value = createScaffoldUiStateWithAttachments()
+        composerUiState.value = createComposerUiState()
 
         assertMessagesFlushWithBottomBarEachFrame()
     }
@@ -277,9 +254,11 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
         return composeBarTop - attachmentStripHeight
     }
 
-    private fun createScaffoldUiStateWithAttachments(
-        attachments: ImmutableList<ComposerAttachmentUiModel> = persistentListOf(),
-    ): ConversationScreenScaffoldUiState {
+    private fun setScaffoldContent(
+        composerUiState: () -> ConversationComposerUiState = ::createComposerUiState,
+        isMediaPickerOpen: Boolean = false,
+    ) {
+        val screenModel = createScreenModel()
         val uiState = createPresentUiState(
             messages = createMessages(
                 count = 2,
@@ -288,22 +267,12 @@ internal class ConversationScreenRenderingTest : BaseConversationScreenTest() {
             ),
         )
 
-        return uiState.copy(
-            composer = uiState.composer.copy(attachments = attachments),
-        )
-    }
-
-    private fun setScaffoldContent(
-        uiState: () -> ConversationScreenScaffoldUiState,
-        isMediaPickerOpen: Boolean = false,
-    ) {
-        val screenModel = createScreenModel()
-
         composeTestRule.setContent {
             AppTheme {
                 ConversationScreenScaffold(
                     conversationId = TEST_CONVERSATION_ID,
-                    uiState = uiState(),
+                    uiState = uiState,
+                    composerUiState = composerUiState,
                     snackbarHostState = SnackbarHostState(),
                     isMediaPickerOpen = isMediaPickerOpen,
                     messageFieldFocusRequester = FocusRequester(),

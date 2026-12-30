@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.android.messaging.data.contact.formatter.ContactDestinationFormatterImpl
 import com.android.messaging.data.contact.model.Contact
 import com.android.messaging.data.contact.model.ContactDestination
+import com.android.messaging.data.contact.model.ContactsContinuation
 import com.android.messaging.data.contact.model.ContactsPage
 import com.android.messaging.data.contact.repository.ContactsRepository
 import com.android.messaging.data.phone.formatter.PhoneNumberFormatterImpl
@@ -19,9 +20,11 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import io.mockk.verifySequence
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -60,6 +63,9 @@ class RecipientPickerDelegateImplTest {
         every { phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any()) } answers {
             firstArg<String>()
         }
+        every { phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any(), any()) } answers {
+            firstArg<String>()
+        }
     }
 
     @After
@@ -74,7 +80,7 @@ class RecipientPickerDelegateImplTest {
         ) {
             val delegate = createDelegate(
                 initialQuery = "",
-                pages = mapOf(searchKey(query = "", offset = 0) to emptyPage()),
+                pages = mapOf("" to emptyPage()),
             )
 
             val finalState = bindAndAwait(delegate = delegate)
@@ -84,7 +90,7 @@ class RecipientPickerDelegateImplTest {
             assertTrue(finalState.hasContactsPermission)
             assertFalse(finalState.isLoading)
             verify {
-                capturedContactsRepository!!.searchContacts(query = "", offset = 0)
+                capturedContactsRepository!!.searchContacts(query = "")
             }
         }
     }
@@ -106,7 +112,7 @@ class RecipientPickerDelegateImplTest {
             val delegate = createDelegate(
                 initialQuery = "multi",
                 pages = mapOf(
-                    searchKey(query = "multi", offset = 0) to pageOf(multiDestContact),
+                    "multi" to pageOf(multiDestContact),
                 ),
             )
 
@@ -150,7 +156,7 @@ class RecipientPickerDelegateImplTest {
             )
             val delegate = createDelegate(
                 initialQuery = "",
-                pages = mapOf(searchKey(query = "", offset = 0) to pageOf(multiDestContact)),
+                pages = mapOf("" to pageOf(multiDestContact)),
             )
             delegate.onExcludedDestinationsChanged(destinations = setOf("(555) 000-0001"))
 
@@ -185,7 +191,7 @@ class RecipientPickerDelegateImplTest {
             )
             val delegate = createDelegate(
                 initialQuery = "",
-                pages = mapOf(searchKey(query = "", offset = 0) to pageOf(singleDestContact)),
+                pages = mapOf("" to pageOf(singleDestContact)),
             )
             delegate.onExcludedDestinationsChanged(destinations = setOf("+1 555-000-0001"))
 
@@ -215,18 +221,11 @@ class RecipientPickerDelegateImplTest {
                 displayName = "Has Free Destination",
                 destinations = listOf(destination(value = "+15550003", contactId = 22L)),
             )
+            val continuation = mockk<ContactsContinuation>()
             val delegate = createDelegate(
                 initialQuery = "",
-                pages = mapOf(
-                    searchKey(query = "", offset = 0) to ContactsPage(
-                        contacts = persistentListOf(firstPageContact),
-                        nextOffset = 1,
-                    ),
-                    searchKey(query = "", offset = 1) to ContactsPage(
-                        contacts = persistentListOf(secondPageContact),
-                        nextOffset = null,
-                    ),
-                ),
+                pages = mapOf("" to pageOf(firstPageContact, continuation = continuation)),
+                nextPages = mapOf(continuation to pageOf(secondPageContact)),
             )
             delegate.onExcludedDestinationsChanged(
                 destinations = setOf("+15550001", "+15550002"),
@@ -255,29 +254,204 @@ class RecipientPickerDelegateImplTest {
                 displayName = "Beta",
                 destinations = listOf(destination(value = "+22222222", contactId = 32L)),
             )
+            val continuation = mockk<ContactsContinuation>()
             val delegate = createDelegate(
                 initialQuery = "",
-                pages = mapOf(
-                    searchKey(query = "", offset = 0) to ContactsPage(
-                        contacts = persistentListOf(firstContact),
-                        nextOffset = 1,
+                pages = mapOf("" to pageOf(firstContact, continuation = continuation)),
+                nextPages = mapOf(continuation to pageOf(secondContact)),
+            )
+
+            bindAndAwait(delegate = delegate)
+            val finalState = loadMoreAndAwait(delegate = delegate)
+
+            assertEquals(listOf(31L, 32L), contactIdsOf(state = finalState))
+            assertFalse(finalState.canLoadMore)
+        }
+    }
+
+    @Test
+    fun loadMore_severalPages_continuesTheFirstSearch() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val firstContinuation = mockk<ContactsContinuation>()
+            val secondContinuation = mockk<ContactsContinuation>()
+            val delegate = createDelegate(
+                initialQuery = "",
+                pages = mapOf("" to pageOf(contact(id = 1L), continuation = firstContinuation)),
+                nextPages = mapOf(
+                    firstContinuation to pageOf(
+                        contact(id = 2L),
+                        continuation = secondContinuation,
                     ),
-                    searchKey(query = "", offset = 1) to ContactsPage(
-                        contacts = persistentListOf(secondContact),
-                        nextOffset = null,
-                    ),
+                    secondContinuation to pageOf(contact(id = 3L)),
                 ),
             )
 
             bindAndAwait(delegate = delegate)
+            loadMoreAndAwait(delegate = delegate)
+            val finalState = loadMoreAndAwait(delegate = delegate)
+
+            assertEquals(listOf(1L, 2L, 3L), contactIdsOf(state = finalState))
+            verifySequence {
+                capturedContactsRepository!!.searchContacts(query = "")
+                capturedContactsRepository!!.loadNextPage(continuation = firstContinuation)
+                capturedContactsRepository!!.loadNextPage(continuation = secondContinuation)
+            }
+        }
+    }
+
+    @Test
+    fun loadMore_afterTheLastPage_loadsNothing() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val continuation = mockk<ContactsContinuation>()
+            val delegate = createDelegate(
+                initialQuery = "",
+                pages = mapOf("" to pageOf(contact(id = 1L), continuation = continuation)),
+                nextPages = mapOf(continuation to pageOf(contact(id = 2L))),
+            )
+
+            bindAndAwait(delegate = delegate)
+            val lastPageState = loadMoreAndAwait(delegate = delegate)
+            val finalState = loadMoreAndAwait(delegate = delegate)
+
+            assertEquals(lastPageState, finalState)
+            verify(exactly = 1) {
+                capturedContactsRepository!!.loadNextPage(continuation = any())
+            }
+        }
+    }
+
+    @Test
+    fun loadMore_whileANewSearchStarts_loadsNothing() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val continuation = mockk<ContactsContinuation>()
+            val delegate = createDelegate(
+                initialQuery = "",
+                pages = mapOf("" to pageOf(contact(id = 1L), continuation = continuation)),
+                nextPages = mapOf(continuation to pageOf(contact(id = 2L))),
+            )
+
+            bindAndAwait(delegate = delegate)
+            delegate.refresh()
+            testScheduler.runCurrent()
             delegate.onLoadMore()
-            testScheduler.advanceTimeBy(delayTimeMillis = 1_000L)
             testScheduler.runCurrent()
 
-            val finalState = delegate.state.value
-            val contactItems = finalState.items.filterIsInstance<RecipientPickerListItem.Contact>()
-            assertEquals(listOf(31L, 32L), contactItems.map { it.contact.id })
+            verify(exactly = 0) {
+                capturedContactsRepository!!.loadNextPage(continuation = any())
+            }
+        }
+    }
+
+    @Test
+    fun loadMore_savedState_holdsOnlyTheQuery() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val savedStateHandle = SavedStateHandle()
+            val firstContinuation = mockk<ContactsContinuation>()
+            val delegate = createDelegate(
+                initialQuery = "",
+                pages = mapOf("Al" to pageOf(contact(id = 1L), continuation = firstContinuation)),
+                nextPages = mapOf(
+                    firstContinuation to pageOf(contact(id = 2L), continuation = mockk()),
+                ),
+                savedStateHandle = savedStateHandle,
+            )
+
+            bindAndAwait(delegate = delegate)
+            delegate.onQueryChanged(query = "Al")
+            settle()
+            loadMoreAndAwait(delegate = delegate)
+
+            assertEquals(setOf("search_query"), savedStateHandle.keys())
+            assertEquals("Al", savedStateHandle.get<String>("search_query"))
+        }
+    }
+
+    @Test
+    fun refresh_afterLoadMore_searchesAgainAndContinuesTheNewListing() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val oldContinuation = mockk<ContactsContinuation>()
+            val newContinuation = mockk<ContactsContinuation>()
+            val delegate = createDelegate(
+                initialQuery = "",
+                pages = mapOf("" to pageOf(contact(id = 1L), continuation = oldContinuation)),
+                nextPages = mapOf(
+                    oldContinuation to pageOf(contact(id = 2L), continuation = mockk()),
+                    newContinuation to pageOf(contact(id = 4L)),
+                ),
+            )
+
+            bindAndAwait(delegate = delegate)
+            loadMoreAndAwait(delegate = delegate)
+            givenSearchFinds(pageOf(contact(id = 3L), continuation = newContinuation))
+            delegate.refresh()
+            settle()
+
+            assertEquals(listOf(3L), contactIdsOf(state = delegate.state.value))
+
+            val finalState = loadMoreAndAwait(delegate = delegate)
+
+            assertEquals(listOf(3L, 4L), contactIdsOf(state = finalState))
             assertFalse(finalState.canLoadMore)
+        }
+    }
+
+    @Test
+    fun refresh_whileTheNextPageLoads_dropsThatPage() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val oldContinuation = mockk<ContactsContinuation>()
+            val newContinuation = mockk<ContactsContinuation>()
+            val oldNextPage = MutableSharedFlow<ContactsPage>()
+            val delegate = createDelegate(
+                initialQuery = "",
+                pages = mapOf("" to pageOf(contact(id = 1L), continuation = oldContinuation)),
+                nextPages = mapOf(newContinuation to pageOf(contact(id = 4L))),
+            )
+            every {
+                capturedContactsRepository!!.loadNextPage(continuation = oldContinuation)
+            } returns oldNextPage
+
+            bindAndAwait(delegate = delegate)
+            loadMoreAndAwait(delegate = delegate)
+            givenSearchFinds(pageOf(contact(id = 3L), continuation = newContinuation))
+            delegate.refresh()
+            settle()
+            oldNextPage.emit(pageOf(contact(id = 2L), continuation = mockk()))
+            settle()
+
+            val refreshedState = delegate.state.value
+            assertEquals(listOf(3L), contactIdsOf(state = refreshedState))
+            assertTrue(refreshedState.canLoadMore)
+            assertFalse(refreshedState.isLoadingMore)
+
+            val finalState = loadMoreAndAwait(delegate = delegate)
+
+            assertEquals(listOf(3L, 4L), contactIdsOf(state = finalState))
+        }
+    }
+
+    @Test
+    fun queryChange_backToAnEarlierQuery_searchesAgain() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val delegate = createDelegate(
+                initialQuery = "",
+                pages = mapOf(
+                    "" to pageOf(contact(id = 1L), continuation = mockk()),
+                    "Al" to pageOf(contact(id = 2L), continuation = mockk()),
+                ),
+            )
+
+            bindAndAwait(delegate = delegate)
+            listOf("Al", "").forEach { query ->
+                delegate.onQueryChanged(query = query)
+                settle()
+            }
+
+            assertEquals(listOf(1L), contactIdsOf(state = delegate.state.value))
+            verifySequence {
+                capturedContactsRepository!!.searchContacts(query = "")
+                capturedContactsRepository!!.searchContacts(query = "Al")
+                capturedContactsRepository!!.searchContacts(query = "")
+            }
         }
     }
 
@@ -292,8 +466,8 @@ class RecipientPickerDelegateImplTest {
             val delegate = createDelegate(
                 initialQuery = "Al",
                 pages = mapOf(
-                    searchKey(query = "Al", offset = 0) to pageOf(alpha),
-                    searchKey(query = "Alp", offset = 0) to pageOf(alpha),
+                    "Al" to pageOf(alpha),
+                    "Alp" to pageOf(alpha),
                 ),
             )
 
@@ -342,7 +516,7 @@ class RecipientPickerDelegateImplTest {
             val delegate = createDelegate(
                 initialQuery = "5550001",
                 pages = mapOf(
-                    searchKey(query = "5550001", offset = 0) to pageOf(contactWithDifferentNumber),
+                    "5550001" to pageOf(contactWithDifferentNumber),
                 ),
             )
 
@@ -369,7 +543,7 @@ class RecipientPickerDelegateImplTest {
             val delegate = createDelegate(
                 initialQuery = "5550001",
                 pages = mapOf(
-                    searchKey(query = "5550001", offset = 0) to pageOf(contactWithMatchingNumber),
+                    "5550001" to pageOf(contactWithMatchingNumber),
                 ),
             )
 
@@ -405,6 +579,31 @@ class RecipientPickerDelegateImplTest {
     }
 
     @Test
+    fun queryMatchedDestination_savedEmailHasCapitals_isThatEmail() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val savedEmail = destination(
+                value = "Ada@Example.com",
+                contactId = 62L,
+                isEmail = true,
+                normalizedValue = "ada@example.com",
+            )
+            val delegate = createDelegate(
+                initialQuery = "ada@example.com",
+                pages = mapOf(
+                    "ada@example.com" to pageOf(
+                        contact(id = 62L, destinations = listOf(savedEmail)),
+                    ),
+                ),
+            )
+
+            val finalState = bindAndAwait(delegate = delegate)
+
+            val contactItem = finalState.items.single() as RecipientPickerListItem.Contact
+            assertEquals("Ada@Example.com", contactItem.queryMatchedDestination?.value)
+        }
+    }
+
+    @Test
     fun queryMatchedDestination_queryIsTheContactName_isNull() {
         runTest(
             context = mainDispatcherRule.testDispatcher
@@ -423,7 +622,7 @@ class RecipientPickerDelegateImplTest {
             val delegate = createDelegate(
                 initialQuery = "555",
                 pages = mapOf(
-                    searchKey(query = "555", offset = 0) to pageOf(multiDestinationContact()),
+                    "555" to pageOf(multiDestinationContact()),
                 ),
             )
 
@@ -437,11 +636,52 @@ class RecipientPickerDelegateImplTest {
         }
     }
 
+    @Test
+    fun queryMatchedDestination_severalListedNumbers_looksUpTheCountryOnce() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            every {
+                phoneUtilsInstance.getCanonicalForEnteredPhoneNumber("5550002", any())
+            } returns "+15550002"
+            val savedNumbers = listOf("(555) 0001", "(555) 0002", "555-0003")
+            val contacts = savedNumbers.mapIndexed { index, savedNumber ->
+                val contactId = index + 1L
+                contact(
+                    id = contactId,
+                    destinations = listOf(
+                        destination(
+                            value = savedNumber,
+                            contactId = contactId,
+                            normalizedValue = "+1555000$contactId",
+                        ),
+                    ),
+                )
+            }
+            val delegate = createDelegate(
+                initialQuery = "5550002",
+                pages = mapOf("5550002" to pageOf(*contacts.toTypedArray())),
+            )
+
+            val finalState = bindAndAwait(delegate = delegate)
+
+            val matchedNumbers = finalState.items
+                .filterIsInstance<RecipientPickerListItem.Contact>()
+                .map { item -> item.queryMatchedDestination?.value }
+            assertEquals(listOf(null, "(555) 0002", null), matchedNumbers)
+            verify(exactly = 1) {
+                phoneUtilsInstance.countryCandidatesForEnteredPhoneNumber
+                phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any(), any())
+            }
+            verify(exactly = 0) {
+                phoneUtilsInstance.getCanonicalForEnteredPhoneNumber(any())
+            }
+        }
+    }
+
     private fun TestScope.soleContactItemForQuery(query: String): RecipientPickerListItem.Contact {
         val delegate = createDelegate(
             initialQuery = query,
             pages = mapOf(
-                searchKey(query = query, offset = 0) to pageOf(multiDestinationContact()),
+                query to pageOf(multiDestinationContact()),
             ),
         )
 
@@ -473,7 +713,7 @@ class RecipientPickerDelegateImplTest {
 
             val delegate = createDelegate(
                 initialQuery = "5550123",
-                pages = mapOf(searchKey(query = "5550123", offset = 0) to emptyPage()),
+                pages = mapOf("5550123" to emptyPage()),
             )
 
             val finalState = bindAndAwait(delegate = delegate)
@@ -496,7 +736,7 @@ class RecipientPickerDelegateImplTest {
 
             val delegate = createDelegate(
                 initialQuery = "5550456",
-                pages = mapOf(searchKey(query = "5550456", offset = 0) to emptyPage()),
+                pages = mapOf("5550456" to emptyPage()),
             )
 
             val finalState = bindAndAwait(delegate = delegate)
@@ -522,7 +762,7 @@ class RecipientPickerDelegateImplTest {
 
             val delegate = createDelegate(
                 initialQuery = "5550789",
-                pages = mapOf(searchKey(query = "5550789", offset = 0) to emptyPage()),
+                pages = mapOf("5550789" to emptyPage()),
             )
 
             val finalState = bindAndAwait(delegate = delegate)
@@ -539,15 +779,37 @@ class RecipientPickerDelegateImplTest {
         delegate: RecipientPickerDelegateImpl,
     ): RecipientPickerUiState {
         delegate.bind(scope = backgroundScope)
-        testScheduler.advanceTimeBy(delayTimeMillis = 1_000L)
-        testScheduler.runCurrent()
+        settle()
         return delegate.state.value
     }
 
-    private fun TestScope.createDelegate(
+    private fun TestScope.loadMoreAndAwait(
+        delegate: RecipientPickerDelegateImpl,
+    ): RecipientPickerUiState {
+        delegate.onLoadMore()
+        settle()
+        return delegate.state.value
+    }
+
+    private fun TestScope.settle() {
+        testScheduler.advanceTimeBy(delayTimeMillis = 1_000L)
+        testScheduler.runCurrent()
+    }
+
+    private fun contactIdsOf(state: RecipientPickerUiState): List<Long> {
+        return state.items
+            .filterIsInstance<RecipientPickerListItem.Contact>()
+            .map { item -> item.contact.id }
+    }
+
+    private fun createDelegate(
         initialQuery: String,
-        pages: Map<SearchKey, ContactsPage>,
+        pages: Map<String, ContactsPage>,
+        nextPages: Map<ContactsContinuation, ContactsPage> = emptyMap(),
         isPermissionGranted: Boolean = true,
+        savedStateHandle: SavedStateHandle = SavedStateHandle(
+            initialState = mapOf("search_query" to initialQuery),
+        ),
     ): RecipientPickerDelegateImpl {
         return RecipientPickerDelegateImpl(
             contactDestinationFormatter = ContactDestinationFormatterImpl(
@@ -555,36 +817,36 @@ class RecipientPickerDelegateImplTest {
             ),
             phoneNumberFormatter = PhoneNumberFormatterImpl(phoneUtilsInstance),
             contactUiModelMapper = ContactUiModelMapperImpl(),
-            contactsRepository = mockContactsRepository(pages = pages),
+            contactsRepository = mockContactsRepository(pages = pages, nextPages = nextPages),
             isReadContactsPermissionGranted = mockIsReadContactsPermissionGranted(
                 isPermissionGranted = isPermissionGranted,
             ),
-            savedStateHandle = SavedStateHandle(
-                initialState = mapOf("search_query" to initialQuery),
-            ),
+            savedStateHandle = savedStateHandle,
             defaultDispatcher = mainDispatcherRule.testDispatcher,
         )
     }
 
     private fun mockContactsRepository(
-        pages: Map<SearchKey, ContactsPage>,
+        pages: Map<String, ContactsPage>,
+        nextPages: Map<ContactsContinuation, ContactsPage>,
     ): ContactsRepository {
         val contactsRepository = mockk<ContactsRepository>()
-        every {
-            contactsRepository.searchContacts(
-                query = any(),
-                offset = any(),
-            )
-        } answers {
-            val key = searchKey(
-                query = firstArg(),
-                offset = secondArg(),
-            )
-            val page = pages[key] ?: emptyPage()
+        every { contactsRepository.searchContacts(query = any()) } answers {
+            val page = pages[firstArg<String>()] ?: emptyPage()
+            flowOf(page)
+        }
+        every { contactsRepository.loadNextPage(continuation = any()) } answers {
+            val page = nextPages.getValue(firstArg<ContactsContinuation>())
             flowOf(page)
         }
 
         return contactsRepository.also { capturedContactsRepository = it }
+    }
+
+    private fun givenSearchFinds(page: ContactsPage) {
+        every {
+            capturedContactsRepository!!.searchContacts(query = any())
+        } returns flowOf(page)
     }
 
     private fun mockIsReadContactsPermissionGranted(
@@ -596,28 +858,29 @@ class RecipientPickerDelegateImplTest {
         return isReadContactsPermissionGranted
     }
 
-    private fun searchKey(query: String, offset: Int): SearchKey {
-        return SearchKey(query = query, offset = offset)
-    }
-
     private fun emptyPage(): ContactsPage {
         return ContactsPage(
             contacts = persistentListOf(),
-            nextOffset = null,
+            continuation = null,
         )
     }
 
-    private fun pageOf(vararg contacts: Contact): ContactsPage {
+    private fun pageOf(
+        vararg contacts: Contact,
+        continuation: ContactsContinuation? = null,
+    ): ContactsPage {
         return ContactsPage(
             contacts = contacts.toList().toImmutableList(),
-            nextOffset = null,
+            continuation = continuation,
         )
     }
 
     private fun contact(
         id: Long,
-        displayName: String,
-        destinations: List<ContactDestination>,
+        displayName: String = "Contact $id",
+        destinations: List<ContactDestination> = listOf(
+            destination(value = "+1555000$id", contactId = id),
+        ),
     ): Contact {
         return Contact(
             id = id,
@@ -651,9 +914,4 @@ class RecipientPickerDelegateImplTest {
             isSuperPrimary = false,
         )
     }
-
-    private data class SearchKey(
-        val query: String,
-        val offset: Int,
-    )
 }

@@ -21,6 +21,9 @@ import com.android.messaging.ui.conversationlist.delegate.ConversationListAction
 import com.android.messaging.ui.conversationlist.delegate.ConversationListOptimisticSnapshotDelegate
 import com.android.messaging.ui.conversationlist.delegate.ConversationListSearchDelegate
 import com.android.messaging.ui.conversationlist.delegate.ConversationListSelectionDelegate
+import com.android.messaging.ui.conversationlist.mapper.ConversationListItemUiMapper
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchContentUiState
 import com.android.messaging.ui.conversationlist.model.ConversationListSearchUiState
 import com.android.messaging.ui.conversationlist.snapshotOf
@@ -55,6 +58,7 @@ class ConversationListViewModelTest {
 
     private val repository = mockk<ConversationListRepository>()
     private val uiStateMapper = mockk<ConversationListUiStateMapper>()
+    private val itemUiMapper = mockk<ConversationListItemUiMapper>()
     private val selectionDelegate = mockk<ConversationListSelectionDelegate>()
     private val actionsDelegate = mockk<ConversationListActionsDelegate>()
     private val optimisticSnapshotDelegate = mockk<ConversationListOptimisticSnapshotDelegate>()
@@ -532,6 +536,15 @@ class ConversationListViewModelTest {
         }
     }
 
+    @Test
+    fun resolveQuickActions_asksItemMapper() {
+        val item = mockk<ConversationListItemUiModel>()
+        val quickActions = ConversationListQuickActionsUiModel(subtitle = "1", canCall = true)
+        every { itemUiMapper.mapQuickActions(item) } returns quickActions
+
+        assertEquals(quickActions, createViewModel().resolveQuickActions(item))
+    }
+
     private fun createViewModel(): ConversationListViewModel {
         every { repository.refresh() } just runs
         every { repository.setNewestConversationVisible(any()) } just runs
@@ -574,6 +587,7 @@ class ConversationListViewModelTest {
         return ConversationListViewModel(
             repository = repository,
             uiStateMapper = uiStateMapper,
+            itemUiMapper = itemUiMapper,
             selectionDelegate = selectionDelegate,
             actionsDelegate = actionsDelegate,
             optimisticSnapshotDelegate = optimisticSnapshotDelegate,

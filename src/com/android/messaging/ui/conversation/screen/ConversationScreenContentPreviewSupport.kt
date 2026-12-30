@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import com.android.messaging.data.conversation.model.ConversationId
 import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.data.conversation.model.ParticipantId
-import com.android.messaging.ui.conversation.composer.model.ConversationComposerUiState
 import com.android.messaging.ui.conversation.composer.model.ConversationSimSelectorUiState
 import com.android.messaging.ui.conversation.messages.model.message.ConversationMessagePartUiModel
 import com.android.messaging.ui.conversation.messages.model.message.ConversationMessageUiModel
@@ -19,7 +18,6 @@ import com.android.messaging.ui.conversation.messages.model.message.Conversation
 import com.android.messaging.ui.conversation.messages.model.message.MmsDownloadUiModel
 import com.android.messaging.ui.conversation.metadata.model.ConversationMetadataUiState
 import com.android.messaging.ui.conversation.preview.previewAudioPart
-import com.android.messaging.ui.conversation.preview.previewComposerUiState
 import com.android.messaging.ui.conversation.preview.previewFilePart
 import com.android.messaging.ui.conversation.preview.previewGroupMetadata
 import com.android.messaging.ui.conversation.preview.previewImagePart
@@ -28,6 +26,7 @@ import com.android.messaging.ui.conversation.preview.previewMessagesUiState
 import com.android.messaging.ui.conversation.preview.previewMetadata
 import com.android.messaging.ui.conversation.preview.previewMmsDownloadUiModel
 import com.android.messaging.ui.conversation.preview.previewOutgoingMessage
+import com.android.messaging.ui.conversation.preview.previewSimSelectorUiState
 import com.android.messaging.ui.conversation.preview.previewSubscription
 import com.android.messaging.ui.conversation.preview.previewVCardPart
 import com.android.messaging.ui.conversation.preview.previewVideoPart
@@ -96,9 +95,7 @@ internal fun previewConversationScreenContentSimLoadingUiState():
         messages = ConversationMessagesUiState.Present(
             messages = previewScreenContentDirectMessages(),
         ),
-        composer = previewComposerUiState().copy(
-            simSelector = ConversationSimSelectorUiState(isLoading = true),
-        ),
+        simSelector = ConversationSimSelectorUiState(isLoading = true),
     )
 }
 
@@ -106,7 +103,7 @@ internal fun previewConversationScreenContentEmptyUiState(): ConversationScreenS
     return previewScreenContentUiState(
         metadata = previewMetadata(),
         messages = ConversationMessagesUiState.Present(messages = persistentListOf()),
-        composer = previewSingleSimComposerUiState(),
+        simSelector = previewSingleSimSelectorUiState(),
     )
 }
 
@@ -116,15 +113,15 @@ internal fun previewConversationScreenContentDirectUiState(): ConversationScreen
         messages = ConversationMessagesUiState.Present(
             messages = previewScreenContentDirectMessages(),
         ),
-        composer = previewSingleSimComposerUiState(),
+        simSelector = previewSingleSimSelectorUiState(),
     )
 }
 
 internal fun previewConversationScreenContentPresentUiState(): ConversationScreenScaffoldUiState {
-    return ConversationScreenScaffoldUiState(
+    return previewScreenContentUiState(
         metadata = previewGroupMetadata(),
         messages = previewMessagesUiState(),
-        composer = previewComposerUiState(),
+        simSelector = previewSimSelectorUiState(),
     )
 }
 
@@ -134,7 +131,7 @@ internal fun previewConversationScreenContentGroupRichUiState(): ConversationScr
         messages = ConversationMessagesUiState.Present(
             messages = previewScreenContentRichMessages(),
         ),
-        composer = previewComposerUiState(),
+        simSelector = previewSimSelectorUiState(),
     )
 }
 
@@ -144,7 +141,7 @@ internal fun previewConversationScreenContentSelectionUiState(): ConversationScr
         messages = ConversationMessagesUiState.Present(
             messages = previewScreenContentRichMessages(),
         ),
-        composer = previewComposerUiState(),
+        simSelector = previewSimSelectorUiState(),
         selection = ConversationMessageSelectionUiState(
             selectedMessageIds = persistentSetOf(
                 MessageId("screen-group-attachments"),
@@ -167,7 +164,7 @@ internal fun previewConversationScreenContentDateSeparatedUiState():
         messages = ConversationMessagesUiState.Present(
             messages = previewScreenContentDateSeparatedMessages(),
         ),
-        composer = previewComposerUiState(),
+        simSelector = previewSimSelectorUiState(),
     )
 }
 
@@ -178,7 +175,7 @@ internal fun previewConversationScreenContentMmsDownloadUiState():
         messages = ConversationMessagesUiState.Present(
             messages = previewScreenContentMmsDownloadMessages(),
         ),
-        composer = previewSingleSimComposerUiState(),
+        simSelector = previewSingleSimSelectorUiState(),
     )
 }
 
@@ -188,44 +185,33 @@ internal fun previewConversationScreenContentNoSendSimUiState(): ConversationScr
         messages = ConversationMessagesUiState.Present(
             messages = previewScreenContentDirectMessages(),
         ),
-        composer = previewDisabledComposerUiState(),
+        simSelector = previewSingleSimSelectorUiState(),
+        isComposerEditable = false,
     )
 }
 
 private fun previewScreenContentUiState(
     metadata: ConversationMetadataUiState,
     messages: ConversationMessagesUiState,
-    composer: ConversationComposerUiState,
+    simSelector: ConversationSimSelectorUiState,
+    isComposerEditable: Boolean = true,
     selection: ConversationMessageSelectionUiState = ConversationMessageSelectionUiState(),
 ): ConversationScreenScaffoldUiState {
     return ConversationScreenScaffoldUiState(
+        isComposerEditable = isComposerEditable,
         metadata = metadata,
         messages = messages,
-        composer = composer,
+        simSelector = simSelector,
         selection = selection,
     )
 }
 
-private fun previewSingleSimComposerUiState(): ConversationComposerUiState {
+private fun previewSingleSimSelectorUiState(): ConversationSimSelectorUiState {
     val subscription = previewSubscription()
-    return previewComposerUiState(messageText = "").copy(
-        simSelector = ConversationSimSelectorUiState(
-            subscriptions = persistentListOf(subscription),
-            selectedSubscription = subscription,
-            isLoading = false,
-        ),
-        isSendEnabled = false,
-        shouldShowRecordAction = true,
-        hasWorkingDraft = false,
-    )
-}
-
-private fun previewDisabledComposerUiState(): ConversationComposerUiState {
-    return previewSingleSimComposerUiState().copy(
-        isMessageFieldEnabled = false,
-        isAttachmentActionEnabled = false,
-        isRecordActionEnabled = false,
-        shouldShowRecordAction = false,
+    return ConversationSimSelectorUiState(
+        subscriptions = persistentListOf(subscription),
+        selectedSubscription = subscription,
+        isLoading = false,
     )
 }
 

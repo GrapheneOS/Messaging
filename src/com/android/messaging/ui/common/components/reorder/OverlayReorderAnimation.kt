@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -61,14 +63,22 @@ internal class OverlayReorderAnimationController<T, K : Any>(
     private var contentTopInRoot = 0f
     private var itemsByKey: Map<K, T> = emptyMap()
     private var itemIndexByKey: Map<K, Int> = emptyMap()
-    private val itemBoundsByKey = mutableMapOf<K, Rect>()
+    private val itemCoordinatesByKey = mutableMapOf<K, LayoutCoordinates>()
     private var nextAnimationId = 0L
 
     internal var animations by mutableStateOf<List<OverlayReorderState<T, K>>>(emptyList())
         private set
 
+    val isAnimating: Boolean
+        get() = animations.isNotEmpty()
+
     fun updateContainerBounds(bounds: Rect) {
         containerBounds = bounds
+    }
+
+    /** Cheap enough for every scroll frame: the bounds are read only for an animation. */
+    fun updateItemCoordinates(itemKey: K, coordinates: LayoutCoordinates) {
+        itemCoordinatesByKey[itemKey] = coordinates
     }
 
     fun updateContentTop(topInRoot: Float) {
@@ -91,13 +101,7 @@ internal class OverlayReorderAnimationController<T, K : Any>(
         firstVisibleItemIndex: Int,
         lastVisibleItemIndex: Int,
     ) {
-        val localBounds = boundsInRoot.translate(
-            Offset(
-                x = -containerBounds.left,
-                y = -containerBounds.top,
-            ),
-        )
-        itemBoundsByKey[itemKey] = localBounds
+        val localBounds = boundsInRoot.toLocalBounds()
 
         val animationIndex = animations.indexOfFirst { animation -> animation.key == itemKey }
         val animation = animations.getOrNull(animationIndex) ?: return
@@ -126,8 +130,24 @@ internal class OverlayReorderAnimationController<T, K : Any>(
         }
     }
 
-    fun removeItemBounds(itemKey: K) {
-        itemBoundsByKey.remove(itemKey)
+    fun removeItemCoordinates(itemKey: K) {
+        itemCoordinatesByKey.remove(itemKey)
+    }
+
+    private fun currentItemBounds(itemKey: K): Rect? {
+        return itemCoordinatesByKey[itemKey]
+            ?.takeIf(LayoutCoordinates::isAttached)
+            ?.boundsInRoot()
+            ?.toLocalBounds()
+    }
+
+    private fun Rect.toLocalBounds(): Rect {
+        return translate(
+            Offset(
+                x = -containerBounds.left,
+                y = -containerBounds.top,
+            ),
+        )
     }
 
     fun prepare(
@@ -137,7 +157,7 @@ internal class OverlayReorderAnimationController<T, K : Any>(
     ) {
         animations = keys.mapNotNull { itemKey ->
             val item = itemsByKey[itemKey] ?: return@mapNotNull null
-            val sourceBounds = itemBoundsByKey[itemKey] ?: return@mapNotNull null
+            val sourceBounds = currentItemBounds(itemKey) ?: return@mapNotNull null
             val sourceIndex = itemIndexByKey[itemKey] ?: return@mapNotNull null
 
             OverlayReorderState(

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
@@ -81,6 +82,7 @@ import com.android.messaging.ui.core.CollectEvents
 import com.android.messaging.ui.core.MessagingPreviewTheme
 import com.android.messaging.ui.recipientselection.component.RecipientSelectionContactsContent
 import com.android.messaging.ui.recipientselection.model.picker.RecipientPickerUiState
+import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionTopList
 import com.android.messaging.ui.subscription.component.SimSelectorRow
 import com.android.messaging.ui.subscription.mapper.rememberSimSelectorUiState
 import com.android.messaging.ui.subscription.model.SimSelectionUiState
@@ -393,8 +395,17 @@ private fun PickerRecentTargetsContent(
     labels: ConversationPickerLabels,
     modifier: Modifier = Modifier,
 ) {
+    val listState = rememberLazyListState()
+    val recentEntries = rememberRecentTargetsListEntries(
+        recent = uiState.targets.recent,
+        hasContactsPermission = uiState.contacts.hasContactsPermission,
+    )
+
+    KeepPlaceWhenRecentTargetsChange(listState = listState, entries = recentEntries)
+
     SelectionListContent(
         modifier = modifier.fillMaxSize(),
+        listState = listState,
         contentPadding = safeDrawingContentPadding(
             top = ScreenContentPadding,
             bottom = bottomPadding,
@@ -406,21 +417,16 @@ private fun PickerRecentTargetsContent(
         loadMoreItemCount = 0,
         onLoadMore = {},
     ) {
-        item(key = "recent_targets") {
-            RecentTargetsSection(
-                recentTargets = uiState.targets.recent.targets,
-                selectedIds = uiState.targets.selection.selectedIds,
-                inSelectionMode = inSelectionMode,
-                allowMultiSelect = allowMultiSelect,
-                canLoadMoreRecent = uiState.targets.recent.canLoadMore,
-                canCollapseRecent = uiState.targets.recent.canCollapse,
-                hasContactsPermission = uiState.contacts.hasContactsPermission,
-                onAction = onAction,
-                onGrantContactsPermission = onGrantContactsPermission,
-                recentConversationsTitle = labels.recentConversationsTitle,
-                modifier = Modifier.animateItem(),
-            )
-        }
+        recentTargetsItems(
+            entries = recentEntries,
+            selectedIds = uiState.targets.selection.selectedIds,
+            inSelectionMode = inSelectionMode,
+            allowMultiSelect = allowMultiSelect,
+            onAction = onAction,
+            onGrantContactsPermission = onGrantContactsPermission,
+            recentConversationsTitle = labels.recentConversationsTitle,
+            animateChanges = true,
+        )
     }
 }
 
@@ -435,8 +441,20 @@ private fun PickerContactsTargetsContent(
     labels: ConversationPickerLabels,
     modifier: Modifier = Modifier,
 ) {
+    val listState = rememberLazyListState()
+    val recentEntries = rememberRecentTargetsListEntries(
+        recent = when {
+            uiState.targets.isSearchActive -> RecentTargetsUiState()
+            else -> uiState.targets.recent
+        },
+        hasContactsPermission = uiState.contacts.hasContactsPermission,
+    )
+
+    KeepPlaceWhenRecentTargetsChange(listState = listState, entries = recentEntries)
+
     RecipientSelectionContactsContent(
         modifier = modifier.fillMaxSize(),
+        listState = listState,
         contentPadding = safeDrawingContentPadding(
             top = ScreenContentPadding,
             bottom = bottomPadding,
@@ -465,24 +483,16 @@ private fun PickerContactsTargetsContent(
 
             else -> null
         },
-        topListContent = when {
-            uiState.targets.isSearchActive -> null
-            else -> {
-                {
-                    RecentTargetsSection(
-                        recentTargets = uiState.targets.recent.targets,
-                        selectedIds = uiState.targets.selection.selectedIds,
-                        inSelectionMode = inSelectionMode,
-                        allowMultiSelect = allowMultiSelect,
-                        canLoadMoreRecent = uiState.targets.recent.canLoadMore,
-                        canCollapseRecent = uiState.targets.recent.canCollapse,
-                        hasContactsPermission = uiState.contacts.hasContactsPermission,
-                        onAction = onAction,
-                        onGrantContactsPermission = onGrantContactsPermission,
-                        recentConversationsTitle = labels.recentConversationsTitle,
-                    )
-                }
-            }
+        topList = RecipientSelectionTopList(itemCount = recentEntries.size) {
+            recentTargetsItems(
+                entries = recentEntries,
+                selectedIds = uiState.targets.selection.selectedIds,
+                inSelectionMode = inSelectionMode,
+                allowMultiSelect = allowMultiSelect,
+                onAction = onAction,
+                onGrantContactsPermission = onGrantContactsPermission,
+                recentConversationsTitle = labels.recentConversationsTitle,
+            )
         },
     )
 }

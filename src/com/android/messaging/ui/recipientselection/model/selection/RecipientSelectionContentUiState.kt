@@ -1,5 +1,6 @@
 package com.android.messaging.ui.recipientselection.model.selection
 
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Immutable
 import com.android.messaging.ui.recipientselection.model.picker.RecipientPickerListItem
 import com.android.messaging.ui.recipientselection.model.picker.RecipientPickerUiState
@@ -39,6 +40,12 @@ internal data class RecipientSelectionPrimaryActionUiState(
 internal data class RecipientSelectionStrings(
     val queryPrefixText: String,
     val queryPlaceholderText: String,
+)
+
+/** List items above the contacts. [itemCount] is how many of them [content] adds. */
+internal data class RecipientSelectionTopList(
+    val itemCount: Int,
+    val content: LazyListScope.() -> Unit,
 )
 
 internal data class RecipientSelectionRowDecorators(

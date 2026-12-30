@@ -1,6 +1,5 @@
 package com.android.messaging.ui.conversation.messages.ui.message
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -38,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.android.messaging.ui.common.components.selection.SelectionAnimatedVisibility
 import com.android.messaging.ui.core.MessagingPreviewColumn
 
 private val MESSAGE_SELECTION_INDICATOR_SIZE = 22.dp
@@ -54,7 +54,7 @@ internal fun ConversationMessageSelectionIndicator(
     expandFrom: Alignment.Horizontal,
     shrinkTowards: Alignment.Horizontal,
 ) {
-    AnimatedVisibility(
+    SelectionAnimatedVisibility(
         visible = visible,
         enter = fadeIn(
             animationSpec = tween(
@@ -92,7 +92,6 @@ internal fun ConversationMessageSelectionIndicator(
             ),
             shrinkTowards = shrinkTowards,
         ),
-        label = "conversationMessageSelectionIndicatorVisibility",
     ) {
         ConversationMessageSelectionIndicatorContent(
             isSelected = isSelected,
@@ -156,7 +155,7 @@ internal fun ConversationMessageSelectionIndicatorOffset(
     expandFrom: Alignment.Horizontal,
     shrinkTowards: Alignment.Horizontal,
 ) {
-    AnimatedVisibility(
+    SelectionAnimatedVisibility(
         visible = visible,
         enter = expandHorizontally(
             animationSpec = tween(
@@ -172,7 +171,6 @@ internal fun ConversationMessageSelectionIndicatorOffset(
             ),
             shrinkTowards = shrinkTowards,
         ),
-        label = "conversationMessageSelectionIndicatorOffset",
     ) {
         Spacer(
             modifier = Modifier

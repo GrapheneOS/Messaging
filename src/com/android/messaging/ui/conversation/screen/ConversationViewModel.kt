@@ -29,6 +29,7 @@ import com.android.messaging.ui.conversation.composer.delegate.ConversationSubsc
 import com.android.messaging.ui.conversation.composer.mapper.ConversationComposerUiStateMapper
 import com.android.messaging.ui.conversation.composer.model.ComposerAttachmentUiModel
 import com.android.messaging.ui.conversation.composer.model.ConversationComposerUiState
+import com.android.messaging.ui.conversation.composer.model.ConversationSimSelectorUiState
 import com.android.messaging.ui.conversation.entry.model.ConversationEntryStartupAttachment
 import com.android.messaging.ui.conversation.focus.delegate.ConversationFocusDelegate
 import com.android.messaging.ui.conversation.links.delegate.ConversationLinkActions
@@ -60,6 +61,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -74,6 +77,7 @@ internal interface ConversationScreenModel :
     val unarchivedConversationIds: Flow<ConversationId>
     val mediaPickerOverlayUiState: StateFlow<ConversationMediaPickerOverlayUiState>
     val scaffoldUiState: StateFlow<ConversationScreenScaffoldUiState>
+    val composerUiState: StateFlow<ConversationComposerUiState>
 
     /** [targetMessageId] is a message the conversation opens scrolled to. */
     fun onConversationIdChanged(
@@ -198,7 +202,7 @@ internal class ConversationViewModel @Inject constructor(
         initializeDelegates()
     }
 
-    private val composerUiState = combine(
+    override val composerUiState: StateFlow<ConversationComposerUiState> = combine(
         conversationAudioRecordingDelegate.state,
         conversationMetadataDelegate.state,
         conversationDraftDelegate.state,
@@ -241,6 +245,7 @@ internal class ConversationViewModel @Inject constructor(
         conversationDraftDelegate.attachmentLimitWarning,
         conversationMetadataDelegate.isDeleteConversationConfirmationVisible,
         conversationDraftDelegate.isSubjectDialogVisible,
+        composerUiState.map { it.subjectText }.distinctUntilChanged(),
         conversationLinkDelegate.state,
         ::ConversationScreenDialogUiState,
     )
@@ -248,20 +253,16 @@ internal class ConversationViewModel @Inject constructor(
     override val scaffoldUiState: StateFlow<ConversationScreenScaffoldUiState> = combine(
         conversationMetadataDelegate.state,
         conversationMessagesDelegate.state,
-        composerUiState,
+        composerUiState.map { it.simSelector }.distinctUntilChanged(),
         conversationMessageSelectionDelegate.state,
         dialogUiState,
-    ) { metadataState, messagesUiState, composerUiState, selectionUiState, dialogUiState ->
+    ) { metadataState, messagesUiState, simSelectorUiState, selectionUiState, dialogUiState ->
         buildScaffoldUiState(
             metadataState = metadataState,
             messagesUiState = messagesUiState,
-            composerUiState = composerUiState,
+            simSelectorUiState = simSelectorUiState,
             selectionUiState = selectionUiState,
-            attachmentLimitWarning = dialogUiState.attachmentLimitWarning,
-            isDeleteConversationConfirmationVisible = dialogUiState
-                .isDeleteConversationConfirmationVisible,
-            isSubjectDialogVisible = dialogUiState.isSubjectDialogVisible,
-            linkConfirmation = dialogUiState.linkConfirmation,
+            dialogUiState = dialogUiState,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -271,25 +272,25 @@ internal class ConversationViewModel @Inject constructor(
         initialValue = buildScaffoldUiState(
             metadataState = conversationMetadataDelegate.state.value,
             messagesUiState = conversationMessagesDelegate.state.value,
-            composerUiState = composerUiState.value,
+            simSelectorUiState = composerUiState.value.simSelector,
             selectionUiState = conversationMessageSelectionDelegate.state.value,
-            attachmentLimitWarning = conversationDraftDelegate.attachmentLimitWarning.value,
-            isDeleteConversationConfirmationVisible =
-                conversationMetadataDelegate.isDeleteConversationConfirmationVisible.value,
-            isSubjectDialogVisible = conversationDraftDelegate.isSubjectDialogVisible.value,
-            linkConfirmation = conversationLinkDelegate.state.value,
+            dialogUiState = ConversationScreenDialogUiState(
+                attachmentLimitWarning = conversationDraftDelegate.attachmentLimitWarning.value,
+                isDeleteConversationConfirmationVisible =
+                    conversationMetadataDelegate.isDeleteConversationConfirmationVisible.value,
+                isSubjectDialogVisible = conversationDraftDelegate.isSubjectDialogVisible.value,
+                subjectText = composerUiState.value.subjectText,
+                linkConfirmation = conversationLinkDelegate.state.value,
+            ),
         ),
     )
 
     private fun buildScaffoldUiState(
         metadataState: ConversationMetadataUiState,
         messagesUiState: ConversationMessagesUiState,
-        composerUiState: ConversationComposerUiState,
+        simSelectorUiState: ConversationSimSelectorUiState,
         selectionUiState: ConversationMessageSelectionUiState,
-        attachmentLimitWarning: ConversationAttachmentLimitWarning?,
-        isDeleteConversationConfirmationVisible: Boolean,
-        isSubjectDialogVisible: Boolean,
-        linkConfirmation: ConversationLinkConfirmationUiState?,
+        dialogUiState: ConversationScreenDialogUiState,
     ): ConversationScreenScaffoldUiState {
         val isPresent = metadataState is ConversationMetadataUiState.Present
         val presentMetadata = metadataState as? ConversationMetadataUiState.Present
@@ -301,16 +302,18 @@ internal class ConversationViewModel @Inject constructor(
             canUnarchive = isPresent && presentMetadata?.isArchived == true,
             canAddContact = isAddContactAvailable(metadataState = metadataState),
             canDeleteConversation = isPresent,
-            canEditSubject = metadataState.composerAvailability is
-                ConversationComposerAvailability.Editable,
             isBlocked = presentMetadata?.isBlocked == true,
-            attachmentLimitWarning = attachmentLimitWarning,
-            isDeleteConversationConfirmationVisible = isDeleteConversationConfirmationVisible,
-            isSubjectDialogVisible = isSubjectDialogVisible,
-            linkConfirmation = linkConfirmation,
+            isComposerEditable = metadataState.composerAvailability is
+                ConversationComposerAvailability.Editable,
+            attachmentLimitWarning = dialogUiState.attachmentLimitWarning,
+            isDeleteConversationConfirmationVisible = dialogUiState
+                .isDeleteConversationConfirmationVisible,
+            isSubjectDialogVisible = dialogUiState.isSubjectDialogVisible,
+            subjectText = dialogUiState.subjectText,
+            linkConfirmation = dialogUiState.linkConfirmation,
             metadata = metadataState,
             messages = messagesUiState,
-            composer = composerUiState,
+            simSelector = simSelectorUiState,
             selection = selectionUiState,
         )
     }
@@ -867,6 +870,7 @@ private data class ConversationScreenDialogUiState(
     val attachmentLimitWarning: ConversationAttachmentLimitWarning?,
     val isDeleteConversationConfirmationVisible: Boolean,
     val isSubjectDialogVisible: Boolean,
+    val subjectText: String,
     val linkConfirmation: ConversationLinkConfirmationUiState?,
 )
 

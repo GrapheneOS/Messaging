@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -61,12 +62,21 @@ internal fun ConversationMessageBubblePreviewItem(
             bubbleLayoutMode = bubbleLayoutMode,
             showSender = showSender,
         ),
-        maxBubbleWidth = 320.dp,
+        maxBubbleWidth = rememberPreviewMaxBubbleWidth(),
         simDisplayName = simDisplayName,
         onAttachmentClick = { _, _, _ -> },
         onExternalUriClick = {},
         onMessageLongClick = {},
     )
+}
+
+@Composable
+internal fun rememberPreviewMaxBubbleWidth(): MeasuredWidthLimit {
+    return remember {
+        MeasuredWidthLimit().apply {
+            set(isLookingAhead = false, limit = 320.dp)
+        }
+    }
 }
 
 internal fun conversationMessageBubbleMmsDownloadPreviewItems():

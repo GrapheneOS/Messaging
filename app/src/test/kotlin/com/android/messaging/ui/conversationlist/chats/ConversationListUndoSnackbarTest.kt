@@ -17,7 +17,10 @@ import com.android.messaging.ui.conversationlist.chats.model.ConversationListEff
 import com.android.messaging.ui.conversationlist.chats.model.ConversationListNavEvent as NavEvent
 import com.android.messaging.ui.conversationlist.chats.model.ConversationListUiState as State
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItem
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListContentUiState
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.core.AppTheme
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -182,6 +185,12 @@ internal class ConversationListUndoSnackbarTest {
 
         override fun onAction(action: Action) {
             onAction.invoke(action)
+        }
+
+        override fun resolveQuickActions(
+            item: ConversationListItemUiModel,
+        ): ConversationListQuickActionsUiModel {
+            return previewConversationListQuickActions(item)
         }
     }
 

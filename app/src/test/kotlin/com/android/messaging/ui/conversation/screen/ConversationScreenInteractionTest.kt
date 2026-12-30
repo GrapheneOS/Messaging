@@ -35,20 +35,18 @@ internal class ConversationScreenInteractionTest : BaseConversationScreenTest() 
     fun longPressingRecordButton_whenAudioPermissionGrantedStartsUnlockedRecording() {
         grantAudioRecordingPermission()
         val screenModel = createScreenModel()
-        val uiState = createPresentUiState(
+        every { screenModel.model.tryStartAddingAttachment() } returns true
+        screenModel.scaffoldUiStateFlow.value = createPresentUiState(
             messages = createMessages(
                 count = 2,
                 latestMessageId = "message-2",
                 latestMessageIncoming = false,
             ),
         )
-        every { screenModel.model.tryStartAddingAttachment() } returns true
-        screenModel.scaffoldUiStateFlow.value = uiState.copy(
-            composer = uiState.composer.copy(
-                isSendEnabled = false,
-                isRecordActionEnabled = true,
-                shouldShowRecordAction = true,
-            ),
+        screenModel.composerUiStateFlow.value = createComposerUiState().copy(
+            isSendEnabled = false,
+            isRecordActionEnabled = true,
+            shouldShowRecordAction = true,
         )
 
         setContent(screenModel = screenModel.model)
@@ -78,20 +76,18 @@ internal class ConversationScreenInteractionTest : BaseConversationScreenTest() 
     fun clickingAudioAttachmentMenuItem_whenAudioPermissionGrantedStartsLockedRecording() {
         grantAudioRecordingPermission()
         val screenModel = createScreenModel()
-        val uiState = createPresentUiState(
+        every { screenModel.model.tryStartAddingAttachment() } returns true
+        screenModel.scaffoldUiStateFlow.value = createPresentUiState(
             messages = createMessages(
                 count = 2,
                 latestMessageId = "message-2",
                 latestMessageIncoming = false,
             ),
         )
-        every { screenModel.model.tryStartAddingAttachment() } returns true
-        screenModel.scaffoldUiStateFlow.value = uiState.copy(
-            composer = uiState.composer.copy(
-                isAttachmentActionEnabled = true,
-                isRecordActionEnabled = true,
-                messageText = "Message",
-            ),
+        screenModel.composerUiStateFlow.value = createComposerUiState().copy(
+            isAttachmentActionEnabled = true,
+            isRecordActionEnabled = true,
+            messageText = "Message",
         )
 
         setContent(screenModel = screenModel.model)

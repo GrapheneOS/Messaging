@@ -1,15 +1,23 @@
 package com.android.messaging.ui.conversation.messages.ui.message.rendering
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.android.common.test.helpers.targetContext
 import com.android.messaging.R
+import com.android.messaging.data.conversation.model.MessageId
+import com.android.messaging.ui.conversation.conversationMessageBubbleTestTag
 import com.android.messaging.ui.conversation.messages.model.message.ConversationMessageUiModel
 import com.android.messaging.ui.conversation.messages.model.message.MmsDownloadUiModel
+import com.android.messaging.ui.conversation.messages.ui.message.CONVERSATION_MESSAGE_AVATAR_GUTTER_WIDTH
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 internal class ConversationMessageBubbleRenderingTest : BaseConversationMessageRenderingTest() {
@@ -137,6 +145,46 @@ internal class ConversationMessageBubbleRenderingTest : BaseConversationMessageR
             .assertDoesNotExist()
     }
 
+    @Test
+    @Config(qualifiers = "w400dp-h800dp")
+    fun longMessage_takesUpToFourFifthsOfTheWidth() {
+        setConversationMessageContent(message = message(text = LONG_BODY_TEXT))
+
+        assertBubbleWidth(expectedWidth = 320.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp")
+    fun longIncomingMessage_leavesRoomForTheAvatar() {
+        setConversationMessageContent(
+            message = message(
+                text = LONG_BODY_TEXT,
+                status = ConversationMessageUiModel.Status.Incoming.Complete,
+                isIncoming = true,
+                senderDisplayName = SENDER_DISPLAY_NAME,
+            ),
+        )
+
+        assertBubbleWidth(expectedWidth = 320.dp - CONVERSATION_MESSAGE_AVATAR_GUTTER_WIDTH)
+    }
+
+    @Test
+    @Config(qualifiers = "w900dp-h900dp")
+    fun longMessage_inWideWindow_staysReadable() {
+        setConversationMessageContent(message = message(text = LONG_BODY_TEXT))
+
+        assertBubbleWidth(expectedWidth = 360.dp)
+    }
+
+    private fun assertBubbleWidth(expectedWidth: Dp) {
+        composeTestRule
+            .onNodeWithTag(
+                testTag = conversationMessageBubbleTestTag(MessageId(DEFAULT_MESSAGE_ID)),
+                useUnmergedTree = true,
+            )
+            .assertWidthIsEqualTo(expectedWidth)
+    }
+
     private companion object {
         private const val ATTACHMENT_BODY_TEXT = "Photo caption body"
         private const val HIDDEN_MMS_TEXT = "This text should not render for MMS notification"
@@ -144,5 +192,6 @@ internal class ConversationMessageBubbleRenderingTest : BaseConversationMessageR
         private const val MMS_SUBJECT = "Trip photos"
         private const val OUTGOING_BODY_TEXT = "Outgoing message body"
         private const val SENDER_DISPLAY_NAME = "Alice Rivera"
+        private val LONG_BODY_TEXT = "Long enough to fill the widest bubble. ".repeat(n = 20)
     }
 }

@@ -11,6 +11,7 @@ import android.provider.ContactsContract.Directory
 import com.android.messaging.data.contact.formatter.ContactDestinationFormatter
 import com.android.messaging.data.contact.model.Contact
 import com.android.messaging.data.contact.model.ContactDestination
+import com.android.messaging.data.contact.model.ContactsContinuation
 import com.android.messaging.data.contact.model.ContactsPage
 import com.android.messaging.di.core.IoDispatcher
 import com.android.messaging.util.core.extension.typedFlow
@@ -24,10 +25,11 @@ import kotlinx.coroutines.flow.flowOn
 
 internal interface ContactsRepository {
 
-    fun searchContacts(
-        query: String,
-        offset: Int,
-    ): Flow<ContactsPage>
+    /** Reads the contacts anew and returns the first page. */
+    fun searchContacts(query: String): Flow<ContactsPage>
+
+    /** Returns the page after the one that [continuation] came with, from the same reading. */
+    fun loadNextPage(continuation: ContactsContinuation): Flow<ContactsPage>
 }
 
 internal class ContactsRepositoryImpl @Inject constructor(
@@ -37,29 +39,26 @@ internal class ContactsRepositoryImpl @Inject constructor(
     private val ioDispatcher: CoroutineDispatcher,
 ) : ContactsRepository {
 
-    override fun searchContacts(
-        query: String,
-        offset: Int,
-    ): Flow<ContactsPage> {
+    override fun searchContacts(query: String): Flow<ContactsPage> {
         return typedFlow {
-            queryContactsPage(
-                query = query,
-                offset = offset,
-            )
+            queryFirstPage(query = query)
         }.flowOn(ioDispatcher)
     }
 
-    private fun queryContactsPage(
-        query: String,
-        offset: Int,
-    ): ContactsPage {
+    override fun loadNextPage(continuation: ContactsContinuation): Flow<ContactsPage> {
+        return typedFlow {
+            createPage(listing = continuation as ContactListing<*>)
+        }.flowOn(ioDispatcher)
+    }
+
+    private fun queryFirstPage(query: String): ContactsPage {
         return when {
-            query.isBlank() -> queryAllContacts(offset = offset)
-            else -> queryMatchedContacts(query = query, offset = offset)
+            query.isBlank() -> queryAllContacts()
+            else -> queryMatchedContacts(query = query)
         }
     }
 
-    private fun queryAllContacts(offset: Int): ContactsPage {
+    private fun queryAllContacts(): ContactsPage {
         val phoneRows = readDestinationRows(
             uri = createDefaultPhoneQueryUri(),
             kind = ContactDestination.Kind.PHONE,
@@ -79,13 +78,15 @@ internal class ContactsRepositoryImpl @Inject constructor(
             else -> groupRowsByContactPreservingOrder(rows = mergedRows)
         }
 
-        return paginateAndBuildContacts(
-            contactGroups = contactGroups,
-            offset = offset,
+        return createPage(
+            listing = ContactListing(
+                contacts = contactGroups,
+                loadDestinations = { pageGroups -> pageGroups },
+            ),
         )
     }
 
-    private fun queryMatchedContacts(query: String, offset: Int): ContactsPage {
+    private fun queryMatchedContacts(query: String): ContactsPage {
         val phoneMatches = readDestinationRows(
             uri = createPhoneFilterUri(query = query),
             kind = ContactDestination.Kind.PHONE,
@@ -104,15 +105,15 @@ internal class ContactsRepositoryImpl @Inject constructor(
             val hasDigits = query.any { character -> character.isDigit() }
 
             return when {
-                hasDigits -> queryDigitsFallback(query = query, offset = offset)
+                hasDigits -> queryDigitsFallback(query = query)
                 else -> emptyContactsPage()
             }
         }
 
-        return paginateMatchedContactIds(matchRows = mergedMatches, offset = offset)
+        return createMatchedContactsPage(matchRows = mergedMatches)
     }
 
-    private fun queryDigitsFallback(query: String, offset: Int): ContactsPage {
+    private fun queryDigitsFallback(query: String): ContactsPage {
         val queryDigits = extractDigits(value = query)
 
         val phoneRows = readDestinationRows(
@@ -127,44 +128,45 @@ internal class ContactsRepositoryImpl @Inject constructor(
 
         return when {
             matchingRows.isEmpty() -> emptyContactsPage()
-            else -> paginateMatchedContactIds(matchRows = matchingRows, offset = offset)
+            else -> createMatchedContactsPage(matchRows = matchingRows)
         }
     }
 
-    private fun paginateMatchedContactIds(
-        matchRows: List<DestinationRow>,
-        offset: Int,
-    ): ContactsPage {
+    private fun createMatchedContactsPage(matchRows: List<DestinationRow>): ContactsPage {
         val orderedContactIds = matchRows
             .map(DestinationRow::contactId)
             .distinct()
 
-        val pageStart = offset.coerceAtMost(maximumValue = orderedContactIds.size)
-        val pageEndExclusive = (pageStart + PAGE_SIZE)
-            .coerceAtMost(maximumValue = orderedContactIds.size)
-
-        val pageContactIds = orderedContactIds.subList(
-            fromIndex = pageStart,
-            toIndex = pageEndExclusive,
+        return createPage(
+            listing = ContactListing(
+                contacts = orderedContactIds,
+                loadDestinations = ::loadAndGroupDestinationsForContacts,
+            ),
         )
+    }
 
-        val pageGroups = when {
-            pageContactIds.isEmpty() -> emptyList()
-            else -> {
-                loadAndGroupDestinationsForContacts(contactIds = pageContactIds)
-            }
-        }
-
+    private fun <T> createPage(listing: ContactListing<T>): ContactsPage {
+        val pageGroups = listing.loadDestinations(listing.contacts.take(PAGE_SIZE))
         val pagedContacts = when {
             pageGroups.isEmpty() -> persistentListOf()
             else -> buildPageContacts(pageGroups = pageGroups)
         }
 
-        val nextOffset = pageEndExclusive.takeIf { it < orderedContactIds.size }
+        // drop() copies, so the contacts of this page don't stay in memory with the rest
+        val remainingContacts = listing.contacts.drop(PAGE_SIZE)
+        val continuation = when {
+            remainingContacts.isEmpty() -> null
+            else -> {
+                ContactListing(
+                    contacts = remainingContacts,
+                    loadDestinations = listing.loadDestinations,
+                )
+            }
+        }
 
         return ContactsPage(
             contacts = pagedContacts,
-            nextOffset = nextOffset,
+            continuation = continuation,
         )
     }
 
@@ -202,7 +204,7 @@ internal class ContactsRepositoryImpl @Inject constructor(
     private fun emptyContactsPage(): ContactsPage {
         return ContactsPage(
             contacts = persistentListOf(),
-            nextOffset = null,
+            continuation = null,
         )
     }
 
@@ -404,29 +406,6 @@ internal class ContactsRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun paginateAndBuildContacts(
-        contactGroups: List<List<DestinationRow>>,
-        offset: Int,
-    ): ContactsPage {
-        val pageStart = offset.coerceAtMost(maximumValue = contactGroups.size)
-        val pageEndExclusive = (pageStart + PAGE_SIZE)
-            .coerceAtMost(maximumValue = contactGroups.size)
-
-        val pageGroups = contactGroups.subList(fromIndex = pageStart, toIndex = pageEndExclusive)
-
-        val pagedContacts = when {
-            pageGroups.isEmpty() -> persistentListOf()
-            else -> buildPageContacts(pageGroups = pageGroups)
-        }
-
-        val nextOffset = pageEndExclusive.takeIf { it < contactGroups.size }
-
-        return ContactsPage(
-            contacts = pagedContacts,
-            nextOffset = nextOffset,
-        )
-    }
-
     private fun buildPageContacts(
         pageGroups: List<List<DestinationRow>>,
     ): PersistentList<Contact> {
@@ -503,6 +482,16 @@ internal class ContactsRepositoryImpl @Inject constructor(
     private fun extractDigits(value: String): String {
         return value.filter { character -> character.isDigit() }
     }
+
+    /**
+     * The contacts of one search that no page has returned yet, in list order. They are rows
+     * grouped by contact, or contact IDs when only the matching destinations were read;
+     * [loadDestinations] turns those of one page into rows grouped by contact.
+     */
+    private class ContactListing<T>(
+        val contacts: List<T>,
+        val loadDestinations: (List<T>) -> List<List<DestinationRow>>,
+    ) : ContactsContinuation
 
     private data class DestinationRow(
         val dataId: Long,

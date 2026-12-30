@@ -45,7 +45,10 @@ import com.android.messaging.ui.conversationlist.common.pane.listPaneContentColo
 import com.android.messaging.ui.conversationlist.common.status.ConversationListLoadingIndicator
 import com.android.messaging.ui.conversationlist.common.status.ConversationListStatusMessage
 import com.android.messaging.ui.conversationlist.common.support.previewConversationListItems
+import com.android.messaging.ui.conversationlist.common.support.previewConversationListQuickActions
 import com.android.messaging.ui.conversationlist.model.ConversationListContentUiState
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel as Model
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.core.CollectEvents
 import com.android.messaging.ui.core.MessagingPreviewTheme
 import kotlinx.collections.immutable.toImmutableList
@@ -110,6 +113,7 @@ internal fun ArchivedConversationListScreen(
         listState = listState,
         snackbarHostState = snackbarHostState,
         onAction = screenModel::onAction,
+        resolveQuickActions = screenModel::resolveQuickActions,
         onNavigateBack = onNavigateBack,
         onDeleteClick = { pendingDelete = true },
         modifier = modifier,
@@ -174,6 +178,7 @@ private fun ArchivedConversationListScaffold(
     listState: LazyListState,
     snackbarHostState: SnackbarHostState,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
     onNavigateBack: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -214,6 +219,7 @@ private fun ArchivedConversationListScaffold(
                 isSelectionMode = isSelectionMode,
                 scaffoldContentPadding = contentPadding,
                 onAction = onAction,
+                resolveQuickActions = resolveQuickActions,
             )
         }
     }
@@ -249,6 +255,7 @@ private fun ArchivedConversationListContent(
     isSelectionMode: Boolean,
     scaffoldContentPadding: PaddingValues,
     onAction: (Action) -> Unit,
+    resolveQuickActions: (Model) -> ConversationListQuickActionsUiModel,
 ) {
     when (content) {
         ConversationListContentUiState.Loading -> {
@@ -273,6 +280,7 @@ private fun ArchivedConversationListContent(
                 fabBottomReserve = 0.dp,
                 pinAnimationController = null,
                 swipeSpec = ArchivedSwipeSpec,
+                resolveQuickActions = resolveQuickActions,
                 onItemEvent = { onAction(it.toArchivedAction()) },
             )
         }
@@ -339,6 +347,7 @@ private fun ArchivedConversationListScaffoldItemsPreview() {
             listState = rememberLazyListState(),
             snackbarHostState = remember { SnackbarHostState() },
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             onNavigateBack = {},
             onDeleteClick = {},
         )
@@ -354,6 +363,7 @@ private fun ArchivedConversationListScaffoldEmptyPreview() {
             listState = rememberLazyListState(),
             snackbarHostState = remember { SnackbarHostState() },
             onAction = {},
+            resolveQuickActions = ::previewConversationListQuickActions,
             onNavigateBack = {},
             onDeleteClick = {},
         )

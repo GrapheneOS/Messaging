@@ -7,14 +7,19 @@ import com.android.messaging.data.conversation.model.draft.ConversationDraft
 import com.android.messaging.data.conversation.model.metadata.ConversationComposerAvailability
 import com.android.messaging.data.conversation.model.metadata.ConversationComposerDisabledReason
 import com.android.messaging.domain.conversation.usecase.participant.CanAddMoreConversationParticipants
+import com.android.messaging.domain.conversation.usecase.telephony.CanPlacePhoneCall
+import com.android.messaging.ui.conversation.composer.mapper.ConversationComposerUiStateMapper
 import com.android.messaging.ui.conversation.composer.model.ConversationComposerUiState
 import com.android.messaging.ui.conversation.composer.model.ConversationDraftState
+import com.android.messaging.ui.conversation.composer.model.ConversationSimSelectorUiState
 import com.android.messaging.ui.conversation.messages.model.message.ConversationMessagesUiState
 import com.android.messaging.ui.conversation.metadata.model.ConversationMetadataUiState
 import com.android.messaging.ui.conversation.screen.model.ConversationMessageSelectionUiState
 import com.android.messaging.ui.conversation.screen.model.ConversationScreenScaffoldUiState
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
@@ -35,6 +40,8 @@ internal class ConversationViewModelUiStateTest : BaseConversationViewModelTest(
         runTest(context = mainDispatcherRule.testDispatcher) {
             val composerUiState = ConversationComposerUiState(
                 messageText = "Mapped text",
+                subjectText = "Mapped subject",
+                simSelector = ConversationSimSelectorUiState(isLoading = true),
                 isSendEnabled = true,
             )
             val draftDelegate = createDraftDelegateMock()
@@ -86,7 +93,8 @@ internal class ConversationViewModelUiStateTest : BaseConversationViewModelTest(
             viewModel.scaffoldUiState.test {
                 assertEquals(
                     ConversationScreenScaffoldUiState(
-                        composer = composerUiState,
+                        subjectText = "Mapped subject",
+                        simSelector = ConversationSimSelectorUiState(isLoading = true),
                     ),
                     awaitItem(),
                 )
@@ -97,14 +105,55 @@ internal class ConversationViewModelUiStateTest : BaseConversationViewModelTest(
                         canAddPeople = false,
                         canArchive = true,
                         canDeleteConversation = true,
-                        canEditSubject = true,
+                        isComposerEditable = true,
+                        subjectText = "Mapped subject",
                         metadata = metadataState,
                         messages = messagesState,
-                        composer = composerUiState,
+                        simSelector = ConversationSimSelectorUiState(isLoading = true),
                         selection = selectionState,
                     ),
                     expectMostRecentItem(),
                 )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+    }
+
+    @Test
+    fun messageTextChange_updatesComposerUiStateAndLeavesScaffoldUiStateAlone() {
+        runTest(context = mainDispatcherRule.testDispatcher) {
+            val draftDelegate = createDraftDelegateMock()
+            val composerUiStateMapper = mockk<ConversationComposerUiStateMapper>()
+            every {
+                composerUiStateMapper.map(any(), any(), any(), any(), any(), any(), any())
+            } answers {
+                val draftState = secondArg<ConversationDraftState>()
+                ConversationComposerUiState(messageText = draftState.draft.messageText)
+            }
+            val canPlacePhoneCall = mockk<CanPlacePhoneCall>()
+            every { canPlacePhoneCall(any()) } returns true
+            val metadataDelegate = createMetadataDelegateMock()
+            metadataDelegate.stateFlow.value = createOneOnOneMetadataState()
+            val viewModel = createViewModel(
+                draftDelegate = draftDelegate.mock,
+                metadataDelegate = metadataDelegate.mock,
+                composerUiStateMapper = composerUiStateMapper,
+                canPlacePhoneCall = canPlacePhoneCall,
+            )
+
+            viewModel.scaffoldUiState.test {
+                awaitItem()
+                advanceUntilIdle()
+                clearMocks(canPlacePhoneCall, answers = false)
+
+                draftDelegate.stateFlow.value = ConversationDraftState(
+                    draft = ConversationDraft(messageText = "Typed text"),
+                )
+                advanceUntilIdle()
+
+                assertEquals("Typed text", viewModel.composerUiState.value.messageText)
+                expectNoEvents()
+                verify(exactly = 0) { canPlacePhoneCall(any()) }
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -272,7 +321,7 @@ internal class ConversationViewModelUiStateTest : BaseConversationViewModelTest(
                 assertEquals(
                     "a conversation that can't be replied to offers no subject to edit",
                     false,
-                    uiState.canEditSubject,
+                    uiState.isComposerEditable,
                 )
                 cancelAndIgnoreRemainingEvents()
             }

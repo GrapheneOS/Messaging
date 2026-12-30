@@ -3,7 +3,6 @@ package com.android.messaging.ui.conversation.messages.ui.message
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.messaging.data.conversation.model.MessageId
 import com.android.messaging.ui.conversation.messages.model.message.ConversationMessageContent
@@ -49,14 +47,14 @@ internal fun ConversationMessageBubble(
     isSelected: Boolean,
     isSelectionMode: Boolean,
     layout: ConversationMessageLayout,
-    maxBubbleWidth: Dp,
+    maxBubbleWidth: MeasuredWidthLimit,
     simDisplayName: String?,
     onAttachmentClick: OnConversationAttachmentClick?,
     onExternalUriClick: (String) -> Unit,
     onMessageLongClick: () -> Unit,
 ) {
     val bubbleModifier = Modifier
-        .widthIn(max = maxBubbleWidth)
+        .widthAtMost(limit = maxBubbleWidth)
         .then(other = modifier)
 
     ConversationTextSelectionContainer(

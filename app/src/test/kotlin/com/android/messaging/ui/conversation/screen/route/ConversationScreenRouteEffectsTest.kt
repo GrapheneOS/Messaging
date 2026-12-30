@@ -259,16 +259,13 @@ internal class ConversationScreenRouteEffectsTest : BaseConversationScreenTest()
                 latestMessageId = "message-1",
                 latestMessageIncoming = false,
             ),
-        ).let { uiState ->
-            uiState.copy(
-                composer = uiState.composer.copy(
-                    audioRecording = ConversationAudioRecordingUiState(
-                        phase = ConversationAudioRecordingPhase.Recording,
-                        isLocked = true,
-                    ),
-                ),
-            )
-        }
+        )
+        screenModel.composerUiStateFlow.value = createComposerUiState().copy(
+            audioRecording = ConversationAudioRecordingUiState(
+                phase = ConversationAudioRecordingPhase.Recording,
+                isLocked = true,
+            ),
+        )
 
         composeTestRule.runOnIdle {
             lifecycleOwner = TestLifecycleOwner(

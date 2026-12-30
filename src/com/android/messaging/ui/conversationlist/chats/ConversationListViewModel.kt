@@ -24,7 +24,10 @@ import com.android.messaging.ui.conversationlist.delegate.ConversationListAction
 import com.android.messaging.ui.conversationlist.delegate.ConversationListOptimisticSnapshotDelegate
 import com.android.messaging.ui.conversationlist.delegate.ConversationListSearchDelegate
 import com.android.messaging.ui.conversationlist.delegate.ConversationListSelectionDelegate
+import com.android.messaging.ui.conversationlist.mapper.ConversationListItemUiMapper
 import com.android.messaging.ui.conversationlist.model.ConversationListAvatarUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.collections.immutable.persistentListOf
@@ -48,12 +51,15 @@ internal interface ConversationListScreenModel {
     val uiState: StateFlow<State>
 
     fun onAction(action: Action)
+
+    fun resolveQuickActions(item: ConversationListItemUiModel): ConversationListQuickActionsUiModel
 }
 
 @HiltViewModel
 internal class ConversationListViewModel @Inject constructor(
     private val repository: ConversationListRepository,
     uiStateMapper: ConversationListUiStateMapper,
+    private val itemUiMapper: ConversationListItemUiMapper,
     private val selectionDelegate: ConversationListSelectionDelegate,
     private val actionsDelegate: ConversationListActionsDelegate,
     private val optimisticSnapshotDelegate: ConversationListOptimisticSnapshotDelegate,
@@ -121,6 +127,12 @@ internal class ConversationListViewModel @Inject constructor(
             snapshot = snapshot,
         )
         offerUndoForArchivesOutsideList()
+    }
+
+    override fun resolveQuickActions(
+        item: ConversationListItemUiModel,
+    ): ConversationListQuickActionsUiModel {
+        return itemUiMapper.mapQuickActions(item)
     }
 
     override fun onAction(action: Action) {

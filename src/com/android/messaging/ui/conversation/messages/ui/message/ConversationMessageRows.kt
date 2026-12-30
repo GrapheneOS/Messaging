@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +41,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.android.messaging.R
@@ -73,7 +71,7 @@ internal fun ConversationMessageBubbleRow(
     isSelectionMode: Boolean,
     isHighlighted: Boolean,
     layout: ConversationMessageLayout,
-    maxBubbleWidth: Dp,
+    maxBubbleWidth: MeasuredWidthLimit,
     simDisplayName: String?,
     bubbleRipple: ConversationMessageBubbleRipple,
     onAttachmentClick: OnConversationAttachmentClick,
@@ -455,7 +453,7 @@ internal fun ConversationMessageMetadataRow(
     message: ConversationMessageUiModel,
     isSelectionMode: Boolean,
     layout: ConversationMessageLayout,
-    maxBubbleWidth: Dp,
+    maxBubbleWidth: MeasuredWidthLimit,
     simDisplayName: String?,
     onSimSelectorClick: () -> Unit,
 ) {
@@ -480,7 +478,7 @@ internal fun ConversationMessageMetadataRow(
             )
 
             Column(
-                modifier = Modifier.widthIn(max = maxBubbleWidth),
+                modifier = Modifier.widthAtMost(limit = maxBubbleWidth),
                 horizontalAlignment = when {
                     message.isIncoming -> Alignment.Start
                     else -> Alignment.End
@@ -850,6 +848,7 @@ private fun ConversationMessageRowsPreviewItem(
         showIncomingParticipantIdentity = showIncomingParticipantIdentity,
         metadataText = metadataText,
     )
+    val maxBubbleWidth = rememberPreviewMaxBubbleWidth()
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -863,7 +862,7 @@ private fun ConversationMessageRowsPreviewItem(
             isSelectionMode = isSelectionMode,
             isHighlighted = false,
             layout = layout,
-            maxBubbleWidth = 320.dp,
+            maxBubbleWidth = maxBubbleWidth,
             simDisplayName = simDisplayName,
             bubbleRipple = rememberConversationMessageBubbleRipple(),
             onAttachmentClick = { _, _, _ -> },
@@ -878,7 +877,7 @@ private fun ConversationMessageRowsPreviewItem(
             message = message,
             isSelectionMode = isSelectionMode,
             layout = layout,
-            maxBubbleWidth = 320.dp,
+            maxBubbleWidth = maxBubbleWidth,
             simDisplayName = simDisplayName,
             onSimSelectorClick = {},
         )

@@ -15,6 +15,7 @@ import com.android.messaging.ui.recipientselection.model.selection.OnRecipientDe
 import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionContentUiState
 import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionPrimaryActionUiState
 import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionRowDecorators
+import com.android.messaging.ui.recipientselection.model.selection.RecipientSelectionTopList
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -27,7 +28,7 @@ internal fun PreviewRecipientSelectionContactsContent(
     modifier: Modifier = Modifier,
     loadingDestination: String? = null,
     onRecipientDestinationLongClick: OnRecipientDestinationAction? = { _, _ -> },
-    topListContent: (@Composable () -> Unit)? = null,
+    topList: RecipientSelectionTopList? = null,
 ) {
     RecipientSelectionContactsContent(
         modifier = modifier,
@@ -40,7 +41,7 @@ internal fun PreviewRecipientSelectionContactsContent(
         onRecipientDestinationClick = { _, _ -> },
         onRecipientDestinationLongClick = onRecipientDestinationLongClick,
         emptyStateText = R.string.contact_list_empty_text,
-        topListContent = topListContent,
+        topList = topList,
     )
 }
 

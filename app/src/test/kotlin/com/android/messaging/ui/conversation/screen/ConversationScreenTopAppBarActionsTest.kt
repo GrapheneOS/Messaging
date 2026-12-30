@@ -114,7 +114,7 @@ internal class ConversationScreenTopAppBarActionsTest : BaseConversationScreenTe
             canArchive = true,
             canAddContact = true,
             canDeleteConversation = true,
-            canEditSubject = true,
+            isComposerEditable = true,
         )
 
         openOverflowMenuAndClickItem(menuItemTestTag = CONVERSATION_ARCHIVE_BUTTON_TEST_TAG)
@@ -166,7 +166,7 @@ internal class ConversationScreenTopAppBarActionsTest : BaseConversationScreenTe
         canUnarchive: Boolean = false,
         canAddContact: Boolean = false,
         canDeleteConversation: Boolean = false,
-        canEditSubject: Boolean = false,
+        isComposerEditable: Boolean = false,
         isArchived: Boolean = false,
     ) {
         screenModel.scaffoldUiStateFlow.value = createPresentUiState(
@@ -180,7 +180,7 @@ internal class ConversationScreenTopAppBarActionsTest : BaseConversationScreenTe
             canAddContact = canAddContact,
             canDeleteConversation = canDeleteConversation,
             isArchived = isArchived,
-        ).copy(canEditSubject = canEditSubject)
+        ).copy(isComposerEditable = isComposerEditable)
 
         setContent(screenModel = screenModel.model)
     }

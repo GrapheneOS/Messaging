@@ -202,7 +202,7 @@ private fun shouldShowConversationScreenLoadingContent(
     uiState: ConversationScreenScaffoldUiState,
 ): Boolean {
     return uiState.messages is ConversationMessagesUiState.Loading ||
-        uiState.composer.simSelector.isLoading
+        uiState.simSelector.isLoading
 }
 
 @Composable
@@ -260,13 +260,13 @@ private fun ConversationScreenPresentContent(
     val showIncomingParticipantIdentity = shouldShowIncomingParticipantIdentity(
         metadata = uiState.metadata,
     )
-    val shouldShowSendSimIndicator = uiState.composer.isMessageFieldEnabled &&
-        uiState.composer.simSelector.isAvailable
+    val shouldShowSendSimIndicator = uiState.isComposerEditable &&
+        uiState.simSelector.isAvailable
 
     val currentSendSimDisplayName = when {
         // It sits below the newest message, so not below a window that stops short of it.
         shouldShowSendSimIndicator && !messagesState.hasNewerMessages -> {
-            uiState.composer.simSelector.selectedSubscription
+            uiState.simSelector.selectedSubscription
                 ?.label
                 ?.resolveDisplayName()
         }
@@ -348,7 +348,7 @@ private fun ConversationScreenPresentContent(
             showIncomingParticipantIdentity = showIncomingParticipantIdentity,
             youTubeLinkPreviewsEnabled = messagesState.youTubeLinkPreviewsEnabled,
             linkOpeningMode = messagesState.linkOpeningMode,
-            subscriptions = uiState.composer.simSelector.subscriptions,
+            subscriptions = uiState.simSelector.subscriptions,
             currentSendSimDisplayName = currentSendSimDisplayName,
             additionalTopContentPadding = additionalTopContentPadding,
             onAttachmentClick = onAttachmentClick,

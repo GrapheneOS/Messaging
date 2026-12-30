@@ -6,6 +6,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 @Immutable
 internal data class SelectionListItemColors(
@@ -15,7 +16,43 @@ internal data class SelectionListItemColors(
     val selectedPrimaryTextColor: Color,
     val secondaryTextColor: Color,
     val selectedSecondaryTextColor: Color,
-)
+) {
+    fun containerColor(progress: SelectionProgress): Color {
+        return colorAt(
+            progress = progress,
+            unselected = containerColor,
+            selected = selectedContainerColor,
+        )
+    }
+
+    fun primaryTextColor(progress: SelectionProgress): Color {
+        return colorAt(
+            progress = progress,
+            unselected = primaryTextColor,
+            selected = selectedPrimaryTextColor,
+        )
+    }
+
+    fun secondaryTextColor(progress: SelectionProgress): Color {
+        return colorAt(
+            progress = progress,
+            unselected = secondaryTextColor,
+            selected = selectedSecondaryTextColor,
+        )
+    }
+
+    private fun colorAt(
+        progress: SelectionProgress,
+        unselected: Color,
+        selected: Color,
+    ): Color {
+        return when (val fraction = progress.value) {
+            0f -> unselected
+            1f -> selected
+            else -> lerp(start = unselected, stop = selected, fraction = fraction)
+        }
+    }
+}
 
 internal val LocalSelectionListItemColors = compositionLocalOf<SelectionListItemColors?> { null }
 

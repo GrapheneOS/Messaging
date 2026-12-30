@@ -6,6 +6,7 @@ import com.android.messaging.ui.conversationlist.mapper.conversationListMmsDownl
 import com.android.messaging.ui.conversationlist.model.ConversationListAvatarUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListItemUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListPreviewUiModel
+import com.android.messaging.ui.conversationlist.model.ConversationListQuickActionsUiModel
 import com.android.messaging.ui.conversationlist.model.ConversationListSnippetUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -41,8 +42,6 @@ internal fun previewConversationListItem(
             lookupKey = null,
             normalizedDestination = normalizedDestination,
             isGroup = isGroup,
-            subtitle = normalizedDestination,
-            canCall = !isGroup,
             canShowContact = !isGroup,
             isContactSaved = false,
         ),
@@ -67,6 +66,15 @@ internal fun previewConversationListItem(
         isPinned = isPinned,
         isSelected = isSelected,
         isOpened = false,
+    )
+}
+
+internal fun previewConversationListQuickActions(
+    item: ConversationListItemUiModel,
+): ConversationListQuickActionsUiModel {
+    return ConversationListQuickActionsUiModel(
+        subtitle = item.avatar.normalizedDestination,
+        canCall = !item.avatar.isGroup,
     )
 }
 

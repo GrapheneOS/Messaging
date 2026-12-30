@@ -16,18 +16,13 @@ internal abstract class BaseConversationScreenSimSelectorIntegrationTest :
         screenModel: ScreenModelHandle,
         simSelector: ConversationSimSelectorUiState,
     ) {
-        val uiState = createPresentUiState(
+        screenModel.scaffoldUiStateFlow.value = createPresentUiState(
             messages = createMessages(
                 count = 2,
                 latestMessageId = "message-2",
                 latestMessageIncoming = false,
             ),
-        )
-        screenModel.scaffoldUiStateFlow.value = uiState.copy(
-            composer = uiState.composer.copy(
-                simSelector = simSelector,
-            ),
-        )
+        ).copy(simSelector = simSelector)
         setContent(screenModel = screenModel.model)
     }
 

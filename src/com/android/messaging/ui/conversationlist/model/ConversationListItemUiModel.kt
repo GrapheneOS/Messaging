@@ -33,10 +33,18 @@ internal data class ConversationListAvatarUiModel(
     val lookupKey: String?,
     val normalizedDestination: String?,
     val isGroup: Boolean,
-    val subtitle: String?,
-    val canCall: Boolean,
     val canShowContact: Boolean,
     val isContactSaved: Boolean,
+)
+
+/**
+ * What only the popup of an avatar shows. Formatting the number and asking the phone process about
+ * it is too slow to do for every conversation in the list, so it waits until the popup opens.
+ */
+@Immutable
+internal data class ConversationListQuickActionsUiModel(
+    val subtitle: String?,
+    val canCall: Boolean,
 )
 
 @Immutable

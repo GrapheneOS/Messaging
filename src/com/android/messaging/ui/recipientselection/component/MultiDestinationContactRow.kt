@@ -5,7 +5,6 @@ import android.provider.ContactsContract.CommonDataKinds.Phone
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
@@ -48,10 +48,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.android.messaging.ui.common.components.selection.SelectionAnimatedVisibility
 import com.android.messaging.ui.common.components.selection.SelectionListTrailingIndicator
-import com.android.messaging.ui.common.components.selection.animateSelectionContainerColor
-import com.android.messaging.ui.common.components.selection.animateSelectionPrimaryTextColor
-import com.android.messaging.ui.common.components.selection.animateSelectionSecondaryTextColor
 import com.android.messaging.ui.common.components.selection.currentSelectionListItemColors
+import com.android.messaging.ui.common.components.selection.rememberSelectionProgress
 import com.android.messaging.ui.common.text.asLtrText
 import com.android.messaging.ui.contact.model.ContactDestinationUiModel
 import com.android.messaging.ui.core.MessagingPreviewColumn
@@ -176,15 +174,8 @@ private fun MultiDestinationMiniRow(
     rowDecorators: RecipientSelectionRowDecorators,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    val selectionTransition = updateTransition(
-        targetState = isSelected,
-        label = "recipientSelectionContactDestinationSelection",
-    )
-
+    val selectionProgress = rememberSelectionProgress(isSelected = isSelected)
     val colors = currentSelectionListItemColors()
-    val containerColor by selectionTransition.animateSelectionContainerColor(colors)
-    val primaryTextColor by selectionTransition.animateSelectionPrimaryTextColor(colors)
-    val secondaryTextColor by selectionTransition.animateSelectionSecondaryTextColor(colors)
     val highlightShape = rememberDestinationHighlightShape(
         isSelected = isSelected,
         isPrevSelected = isPrevSelected,
@@ -200,7 +191,7 @@ private fun MultiDestinationMiniRow(
             .testTag(rowDecorators.destinationRowTestTag(item, destination.value))
             .semantics { selected = isSelected }
             .clip(shape = highlightShape)
-            .background(color = containerColor)
+            .drawBehind { drawRect(color = colors.containerColor(selectionProgress)) }
             .combinedClickable(
                 enabled = enabled,
                 onClick = {
@@ -229,8 +220,8 @@ private fun MultiDestinationMiniRow(
             item = item,
             destination = destination,
             label = label,
-            primaryTextColor = primaryTextColor,
-            secondaryTextColor = secondaryTextColor,
+            primaryTextColor = { colors.primaryTextColor(selectionProgress) },
+            secondaryTextColor = { colors.secondaryTextColor(selectionProgress) },
             rowDecorators = rowDecorators,
         )
     }
@@ -241,8 +232,8 @@ private fun RowScope.MultiDestinationMiniRowContent(
     item: RecipientPickerListItem.Contact,
     destination: ContactDestinationUiModel,
     label: String,
-    primaryTextColor: Color,
-    secondaryTextColor: Color,
+    primaryTextColor: ColorProducer,
+    secondaryTextColor: ColorProducer,
     rowDecorators: RecipientSelectionRowDecorators,
 ) {
     Text(

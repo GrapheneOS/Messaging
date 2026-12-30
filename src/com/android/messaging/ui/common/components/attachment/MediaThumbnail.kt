@@ -14,16 +14,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -31,6 +33,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.android.messaging.ui.core.MessagingPreviewColumn
@@ -95,31 +98,34 @@ internal fun MediaThumbnail(
 }
 
 @Composable
-internal fun rememberMediaThumbnailBitmap(
-    contentUri: Uri,
-    contentType: String,
-    size: IntSize,
-    softenBitmap: Boolean = false,
-): Bitmap? {
-    val context = LocalContext.current
-
-    val bitmap by produceState<Bitmap?>(
-        initialValue = null,
-        contentUri,
-        contentType,
-        size,
-        softenBitmap,
-    ) {
-        value = loadMediaThumbnailBitmap(
-            contentResolver = context.contentResolver,
-            contentUri = contentUri,
-            contentType = contentType,
-            size = size,
-            softenBitmap = softenBitmap,
-        )
+private fun rememberMediaThumbnailBitmap(request: MediaThumbnailRequest): Bitmap? {
+    val bitmapCache = rememberMediaThumbnailBitmapCache()
+    val cachedBitmap = remember(request) {
+        bitmapCache.get(request = request)
     }
 
-    return bitmap
+    val loadedBitmap by produceState(initialValue = cachedBitmap, request) {
+        value = cachedBitmap ?: bitmapCache.getOrLoad(request = request)
+    }
+
+    // When the request changes, loadedBitmap is the previous thumbnail until the new one is loaded
+    return cachedBitmap ?: loadedBitmap
+}
+
+@Composable
+internal fun rememberMediaThumbnailBitmapCache(): MediaThumbnailBitmapCache {
+    val context = LocalContext.current
+    val isInspectionMode = LocalInspectionMode.current
+
+    return remember(context, isInspectionMode) {
+        MediaThumbnailBitmapCache(
+            context = context,
+            imageLoader = when {
+                isInspectionMode -> null
+                else -> SingletonImageLoader.get(context = context)
+            },
+        )
+    }
 }
 
 @Composable
@@ -134,17 +140,21 @@ private fun BitmapThumbnail(
     softenBitmap: Boolean,
     useBitmapLoader: Boolean,
 ) {
-    val bitmap = rememberMediaThumbnailBitmap(
+    val request = MediaThumbnailRequest(
         contentUri = contentUri,
         contentType = contentType,
         size = size,
         softenBitmap = softenBitmap,
     )
-    val bitmapAlpha = rememberThumbnailAlpha(
-        crossfadeEnabled = crossfadeEnabled,
-        isLoaded = bitmap != null,
-        animationLabel = "mediaThumbnailBitmapAlpha",
-    )
+    val bitmap = rememberMediaThumbnailBitmap(request = request)
+    // Each request starts with a new alpha, so that a cached thumbnail never fades in
+    val bitmapAlpha = key(request) {
+        rememberThumbnailAlpha(
+            crossfadeEnabled = crossfadeEnabled,
+            isLoaded = bitmap != null,
+            animationLabel = "mediaThumbnailBitmapAlpha",
+        )
+    }
     val filterQuality = resolveBitmapFilterQuality(useBitmapLoader = useBitmapLoader)
 
     Box(modifier = modifier) {
@@ -161,7 +171,7 @@ private fun BitmapThumbnail(
                 filterQuality = filterQuality,
                 modifier = Modifier
                     .fillMaxSize()
-                    .alpha(alpha = bitmapAlpha),
+                    .thumbnailAlpha(alpha = bitmapAlpha),
             )
         }
     }
@@ -202,7 +212,7 @@ private fun CoilThumbnail(
         contentDescription = null,
         contentScale = contentScale,
         filterQuality = FilterQuality.Low,
-        modifier = modifier.alpha(alpha = visibilityAlpha),
+        modifier = modifier.thumbnailAlpha(alpha = visibilityAlpha),
         onError = {
             isImageLoaded.value = true
         },
@@ -244,19 +254,25 @@ private fun rememberThumbnailAlpha(
     crossfadeEnabled: Boolean,
     isLoaded: Boolean,
     animationLabel: String,
-): Float {
+): State<Float> {
     val targetAlpha = when {
         !crossfadeEnabled || isLoaded -> 1f
         else -> 0f
     }
 
-    val animatedAlpha by animateFloatAsState(
+    return animateFloatAsState(
         targetValue = targetAlpha,
         animationSpec = tween(durationMillis = THUMBNAIL_FADE_IN_DURATION_MILLIS),
         label = animationLabel,
     )
+}
 
-    return animatedAlpha
+/** Read while drawing, so the fade does not recompose the thumbnail on every frame. */
+private fun Modifier.thumbnailAlpha(alpha: State<Float>): Modifier {
+    return graphicsLayer {
+        this.alpha = alpha.value
+        clip = true
+    }
 }
 
 @Composable
