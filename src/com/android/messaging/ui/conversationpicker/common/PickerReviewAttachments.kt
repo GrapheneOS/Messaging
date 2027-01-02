@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -39,7 +40,7 @@ private val ReviewPageSpacing = 12.dp
 private val ReviewPageHorizontalPadding = 24.dp
 private val ReviewPageVerticalPadding = 12.dp
 private val ReviewDeleteChipPadding = 8.dp
-private val ReviewPageIndicatorPadding = 12.dp
+private val ReviewPageIndicatorHeight = 32.dp
 
 @Composable
 internal fun PickerReviewAttachments(
@@ -57,6 +58,8 @@ internal fun PickerReviewAttachments(
         pagerState = pagerState,
         pageCount = attachments.size,
     )
+    // Kept while attachments are removed, or the preview moves down when the dots disappear.
+    val shouldReserveIndicatorSpace = remember { attachments.size > 1 }
 
     Column(
         modifier = modifier,
@@ -90,12 +93,16 @@ internal fun PickerReviewAttachments(
             )
         }
 
-        if (attachments.size > 1) {
-            PagerIndicator(
-                pagerState = pagerState,
-                pageCount = attachments.size,
-                modifier = Modifier.padding(vertical = ReviewPageIndicatorPadding),
-            )
+        if (shouldReserveIndicatorSpace) {
+            Box(
+                modifier = Modifier.height(height = ReviewPageIndicatorHeight),
+                contentAlignment = Alignment.Center,
+            ) {
+                PagerIndicator(
+                    pagerState = pagerState,
+                    pageCount = attachments.size,
+                )
+            }
         }
     }
 }
