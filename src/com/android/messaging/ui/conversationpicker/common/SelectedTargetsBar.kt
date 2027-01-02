@@ -2,6 +2,7 @@ package com.android.messaging.ui.conversationpicker.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -34,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +56,7 @@ import com.android.messaging.ui.conversationpicker.model.TargetUiState
 import com.android.messaging.ui.core.MessagingPreviewColumn
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.first
 
 private val SelectedBarBottomPadding = 8.dp
 private val SelectedChipSpacing = 8.dp
@@ -94,7 +98,7 @@ internal fun SelectedTargetsBar(
         previousCount = targets.size
 
         if (shouldScrollToLastItem) {
-            listState.animateScrollToItem(targets.lastIndex)
+            listState.animateScrollToLastItem(itemCount = targets.size)
         }
     }
 
@@ -138,6 +142,22 @@ internal fun SelectedTargetsBar(
                 )
             }
         }
+    }
+}
+
+// animateScrollToItem() resets item animations when it ends, cutting the new chip's fade-in.
+private suspend fun LazyListState.animateScrollToLastItem(itemCount: Int) {
+    val layoutInfo = snapshotFlow { layoutInfo }.first { it.totalItemsCount >= itemCount }
+    val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull() ?: return
+    // Chips share one size, which gives the end of the chips that are not laid out.
+    val hiddenItemCount = layoutInfo.totalItemsCount - 1 - lastVisibleItem.index
+    val itemsEnd = lastVisibleItem.offset + lastVisibleItem.size +
+        hiddenItemCount * (lastVisibleItem.size + layoutInfo.mainAxisItemSpacing)
+    val contentEnd = layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding
+    val overflow = itemsEnd - contentEnd
+
+    if (overflow > 0) {
+        animateScrollBy(value = overflow.toFloat())
     }
 }
 
